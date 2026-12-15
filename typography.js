@@ -103,7 +103,7 @@ function autoFill(options=fillDefaults){
  doc.pages.length=target
  delete doc.targetPages
  setAdjust(shiftType(delta,options.text,options.formula))
- const movable=boxes().filter(b=>!locked(b)&&!b.elements.some(e=>e.locked))
+ const movable=boxes().filter(b=>!locked(b)&&!fixedGeometry(b)&&!b.elements.some(e=>e.locked||fixedGeometry(e)))
  if(options.gutters)doc.layout={...layoutOf(),columnGap:layoutOf().columnGap+space}
  for(const b of movable){
  const s=style(b)

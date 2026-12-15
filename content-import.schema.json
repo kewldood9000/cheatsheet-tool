@@ -315,6 +315,12 @@
                     "name": {
                       "type": "string"
                     },
+                    "title": {
+                      "type": "string"
+                    },
+                    "example": {
+                      "type": "string"
+                    },
                     "headers": {
                       "type": "array",
                       "items": {

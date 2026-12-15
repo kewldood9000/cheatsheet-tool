@@ -33,12 +33,12 @@ function inspect(){
  html+='<p>'+pageSummary()+'<br>'+doc.width+' × '+doc.height+' inches</p>'
  }else{
  html+=field('Locked',o.locked,'locked')+'<fieldset style="padding:0;border:0" '+(locked(o)?'disabled':'')+'>'
- if(b===o)html+=field('Topic',o.title,'title')+field('Resize',b.resize,'resize',['Preserve','Reflow','Scale','Repack'])+buttons('Fit box|Repack box')+sectionControls(b)+'<details><summary>＋ Add content</summary><div class=row>'+Object.keys(types).map(t=>btn('+ '+t,'add:'+t)).join('')+'</div></details>'
+ if(b===o)html+=field('Topic',o.title,'title')+field('Resize',b.resize,'resize',['Preserve','Reflow','Scale','Repack'])+buttons('Fit box|Repack box')+groupTools(b)+sectionControls(b)+'<details><summary>＋ Add content</summary><div class=row>'+Object.keys(types).map(t=>btn('+ '+t,'add:'+t)).join('')+'</div></details>'
  else{
  html+=field('Name',d.name,'data.name')+frameControls(o)
  if(['table','graph'].includes(d.type))html+='<div id=matrixEditor></div>'
  for(let [k,v] of Object.entries(types[d.type])){
- if(d.type==='table'||['points','curves'].includes(k))continue
+ if(d.type==='table'&&!['title','example'].includes(k)||['points','curves'].includes(k))continue
  let value=d[k]
  if(k==='src'){html+='<input type=file id=asset accept="image/*">';continue}
  if(isImage(o)&&['ratio','crop'].includes(k))continue
@@ -120,7 +120,7 @@ function paste(){
  change(()=>{let ids=[]
  for(let o of copy(clip)){
  function renew(t){t.id=uid();(t.boxes||t.elements||[]).forEach(renew)}
- renew(o);insert(o);ids.push(o.id)
+ if(o.elements)o.foundation=false;renew(o);insert(o);ids.push(o.id)
  }selection=ids})
 }
 function layout(fitOnly){
@@ -167,7 +167,7 @@ document.onkeydown=e=>{
  let cmd=e.ctrlKey&&!e.key.startsWith('Arrow')?({s:'Save',z:e.shiftKey?'Redo':'Undo',y:'Redo',c:'Copy',v:'Paste',d:'Duplicate'})[e.key.toLowerCase()]:e.key
  if(actions[cmd]){e.preventDefault();actions[cmd]()}
  if(cmd==='Escape')choose()
- if(cmd?.startsWith('Arrow')&&selected()&&!selected().boxes){e.preventDefault();change(()=>selection.map(find).forEach(o=>{if(!locked(o)){o[/Left|Right/.test(cmd)?'x':'y']+=(/Up|Left/.test(cmd)?-1:1)*(e.shiftKey?10:e.ctrlKey?.1:1);clamp(o)}}))}
+ if(cmd?.startsWith('Arrow')&&selected()&&!selected().boxes){e.preventDefault();change(()=>selection.map(find).forEach(o=>{if(!locked(o)&&!o.positionLock){o[/Left|Right/.test(cmd)?'x':'y']+=(/Up|Left/.test(cmd)?-1:1)*(e.shiftKey?10:e.ctrlKey?.1:1);clamp(o)}}))}
 }
 $('article').onpointerdown=e=>{
  if(columnDrag(e))return
@@ -175,9 +175,9 @@ $('article').onpointerdown=e=>{
  if(!handle&&o?.data&&doublePress(o.id,e)){if(isImage(o)){choose(o);if(!locked(o))expandImage(o)}else openInline(o);return}
  if(!o||o.boxes){drag={pan:true,x:e.clientX,y:e.clientY};if(o)choose(o);return}
  if(e.ctrlKey||!selection.includes(o.id))choose(o,false,e.ctrlKey)
- if(e.ctrlKey||locked(o)||document.body.classList.contains('clean'))return
+ if(e.ctrlKey||locked(o)||(!handle&&o.positionLock)||document.body.classList.contains('clean'))return
  if(isImage(o)){e.preventDefault();$('article').setPointerCapture(e.pointerId)}
- drag={x:e.clientX,y:e.clientY,old:copy(doc),edge:e.target.dataset.edge,ratio:isImage(o)?naturalSize(o).ratio:null,items:(handle?[o]:selection.map(find)).filter(i=>!locked(i)).map(i=>[i,copy(i)]),handle}
+ drag={x:e.clientX,y:e.clientY,old:copy(doc),edge:e.target.dataset.edge,ratio:isImage(o)?naturalSize(o).ratio:null,items:(handle?[o]:selection.map(find)).filter(i=>!locked(i)&&(handle||!i.positionLock)).map(i=>[i,copy(i)]),handle}
  if(o.elements&&!handle&&drag.items.length===1)startTopicMove(e,o)
  if(handle&&o.elements){e.preventDefault();$('article').setPointerCapture(e.pointerId)}
 }
@@ -223,6 +223,7 @@ document.onpointerup=e=>{
  if(state.ghost&&!dropTopic(state)){doc=state.old;refresh();notice('Drop inside a page with room for the topic.');return}
  if(state.column)remeasure(state.items[0][0])
  else if(!state.ghost&&!state.handle)transfer(e,state)
+ if(!state.column&&state.items.some(([o])=>!o.overlap&&siblings(o).some(t=>t!==o&&!t.overlap&&hit(o,t)&&!state.items.some(([v])=>v===t)))){doc=state.old;refresh();notice('Overlap prevented. Enable Allow overlap to place here.');return}
  remember(state.old);refresh()
 }
 async function ready(){await Promise.all([document.fonts.ready,...all('#pages img').map(i=>i.decode().catch(()=>{}))])}

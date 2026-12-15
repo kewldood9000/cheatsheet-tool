@@ -1,0 +1,1515 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "style": {
+      "type": "object",
+      "properties": {
+        "font": {
+          "type": "string"
+        },
+        "body": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "minimum": {
+          "type": "number",
+          "minimum": 0
+        },
+        "formula": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "heading": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "line": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "paragraph": {
+          "type": "number",
+          "minimum": 0
+        },
+        "padding": {
+          "type": "number",
+          "minimum": 0
+        },
+        "gap": {
+          "type": "number",
+          "minimum": 0
+        },
+        "spacing": {
+          "type": "number",
+          "minimum": 0
+        },
+        "border": {
+          "type": "number",
+          "minimum": 0
+        },
+        "borderStyle": {
+          "type": "string"
+        },
+        "edge": {
+          "type": "string"
+        },
+        "header": {
+          "type": "string"
+        },
+        "background": {
+          "type": "string"
+        },
+        "ink": {
+          "type": "string"
+        },
+        "graphColor": {
+          "type": "string"
+        },
+        "cell": {
+          "type": "number",
+          "minimum": 0
+        },
+        "names": {
+          "type": "boolean"
+        },
+        "align": {
+          "type": "string"
+        },
+        "scale": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "2.0"
+    },
+    "document": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "requestedPages": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "importMode": {
+          "enum": [
+            "new",
+            "append",
+            "update"
+          ]
+        },
+        "width": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 50
+        },
+        "height": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 50
+        },
+        "margins": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0
+          },
+          "minItems": 4,
+          "maxItems": 4
+        },
+        "layout": {
+          "type": "object",
+          "properties": {
+            "inside": {
+              "enum": [
+                0,
+                1,
+                2,
+                3
+              ]
+            },
+            "columns": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 32
+            },
+            "columnGap": {
+              "type": "number",
+              "minimum": 0
+            },
+            "behavior": {
+              "enum": [
+                "Flexible",
+                "Strict"
+              ]
+            },
+            "span": {
+              "type": "boolean"
+            },
+            "balance": {
+              "enum": [
+                "Even",
+                "Sequential"
+              ]
+            },
+            "order": {
+              "enum": [
+                "Auto",
+                "Horizontal",
+                "Vertical"
+              ]
+            },
+            "density": {
+              "type": "string"
+            },
+            "reduce": {
+              "type": "boolean"
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "style": {
+          "type": "object",
+          "properties": {
+            "font": {
+              "type": "string"
+            },
+            "body": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "minimum": {
+              "type": "number",
+              "minimum": 0
+            },
+            "formula": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "heading": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "line": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "paragraph": {
+              "type": "number",
+              "minimum": 0
+            },
+            "padding": {
+              "type": "number",
+              "minimum": 0
+            },
+            "gap": {
+              "type": "number",
+              "minimum": 0
+            },
+            "spacing": {
+              "type": "number",
+              "minimum": 0
+            },
+            "border": {
+              "type": "number",
+              "minimum": 0
+            },
+            "borderStyle": {
+              "type": "string"
+            },
+            "edge": {
+              "type": "string"
+            },
+            "header": {
+              "type": "string"
+            },
+            "background": {
+              "type": "string"
+            },
+            "ink": {
+              "type": "string"
+            },
+            "graphColor": {
+              "type": "string"
+            },
+            "cell": {
+              "type": "number",
+              "minimum": 0
+            },
+            "names": {
+              "type": "boolean"
+            },
+            "align": {
+              "type": "string"
+            },
+            "scale": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          "required": [],
+          "additionalProperties": false
+        },
+        "adjustments": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "number"
+            },
+            "formula": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "text",
+            "formula"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [],
+      "additionalProperties": false
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number"
+          },
+          "preferredPage": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "layout": {
+            "type": "object",
+            "properties": {
+              "inside": {
+                "enum": [
+                  0,
+                  1,
+                  2,
+                  3
+                ]
+              },
+              "columns": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 32
+              },
+              "columnGap": {
+                "type": "number",
+                "minimum": 0
+              },
+              "behavior": {
+                "enum": [
+                  "Flexible",
+                  "Strict"
+                ]
+              },
+              "span": {
+                "type": "boolean"
+              },
+              "balance": {
+                "enum": [
+                  "Even",
+                  "Sequential"
+                ]
+              },
+              "order": {
+                "enum": [
+                  "Auto",
+                  "Horizontal",
+                  "Vertical"
+                ]
+              },
+              "density": {
+                "type": "string"
+              },
+              "reduce": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "divider": {
+            "type": "object",
+            "properties": {
+              "visible": {
+                "type": "boolean"
+              },
+              "weight": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "outline": {
+                "type": "boolean"
+              },
+              "offset": {
+                "type": "number"
+              },
+              "inset": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "boxes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                },
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "w": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "h": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "manual": {
+                  "type": "boolean"
+                },
+                "positionLock": {
+                  "type": "boolean"
+                },
+                "sizeLock": {
+                  "type": "boolean"
+                },
+                "locked": {
+                  "type": "boolean"
+                },
+                "style": {
+                  "$ref": "#/$defs/style"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "page": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "foundation": {
+                  "type": "boolean"
+                },
+                "layout": {
+                  "type": "object",
+                  "properties": {
+                    "inside": {
+                      "enum": [
+                        0,
+                        1,
+                        2,
+                        3
+                      ]
+                    },
+                    "columns": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 32
+                    },
+                    "columnGap": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "behavior": {
+                      "enum": [
+                        "Flexible",
+                        "Strict"
+                      ]
+                    },
+                    "span": {
+                      "type": "boolean"
+                    },
+                    "balance": {
+                      "enum": [
+                        "Even",
+                        "Sequential"
+                      ]
+                    },
+                    "order": {
+                      "enum": [
+                        "Auto",
+                        "Horizontal",
+                        "Vertical"
+                      ]
+                    },
+                    "density": {
+                      "type": "string"
+                    },
+                    "reduce": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [],
+                  "additionalProperties": false
+                },
+                "resize": {
+                  "enum": [
+                    "Preserve",
+                    "Scale",
+                    "Reflow",
+                    "Repack"
+                  ]
+                },
+                "elements": {
+                  "type": "array",
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                          },
+                          "type": {
+                            "const": "formula"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "latex": {
+                            "type": "string"
+                          },
+                          "display": {
+                            "type": "boolean"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "variables": {
+                            "type": "string"
+                          },
+                          "conditions": {
+                            "type": "string"
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "w": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "h": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "manual": {
+                            "type": "boolean"
+                          },
+                          "positionLock": {
+                            "type": "boolean"
+                          },
+                          "sizeLock": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          },
+                          "style": {
+                            "$ref": "#/$defs/style"
+                          },
+                          "vertical": {
+                            "enum": [
+                              "top",
+                              "middle",
+                              "bottom"
+                            ]
+                          },
+                          "role": {
+                            "enum": [
+                              "main",
+                              "supporting"
+                            ]
+                          },
+                          "boxed": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "latex",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                          },
+                          "type": {
+                            "const": "text"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "w": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "h": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "manual": {
+                            "type": "boolean"
+                          },
+                          "positionLock": {
+                            "type": "boolean"
+                          },
+                          "sizeLock": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          },
+                          "style": {
+                            "$ref": "#/$defs/style"
+                          },
+                          "vertical": {
+                            "enum": [
+                              "top",
+                              "middle",
+                              "bottom"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "text",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                          },
+                          "type": {
+                            "const": "definition"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "w": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "h": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "manual": {
+                            "type": "boolean"
+                          },
+                          "positionLock": {
+                            "type": "boolean"
+                          },
+                          "sizeLock": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          },
+                          "style": {
+                            "$ref": "#/$defs/style"
+                          },
+                          "vertical": {
+                            "enum": [
+                              "top",
+                              "middle",
+                              "bottom"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "text",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                          },
+                          "type": {
+                            "const": "procedure"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "steps": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "w": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "h": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "manual": {
+                            "type": "boolean"
+                          },
+                          "positionLock": {
+                            "type": "boolean"
+                          },
+                          "sizeLock": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          },
+                          "style": {
+                            "$ref": "#/$defs/style"
+                          },
+                          "vertical": {
+                            "enum": [
+                              "top",
+                              "middle",
+                              "bottom"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "steps",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                          },
+                          "type": {
+                            "const": "graph"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "curves": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "points": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "minItems": 2,
+                              "maxItems": 2,
+                              "items": {
+                                "type": "number"
+                              }
+                            }
+                          },
+                          "stem": {
+                            "type": "boolean"
+                          },
+                          "grid": {
+                            "type": "boolean"
+                          },
+                          "xMin": {
+                            "type": "number"
+                          },
+                          "xMax": {
+                            "type": "number"
+                          },
+                          "yMin": {
+                            "type": "number"
+                          },
+                          "yMax": {
+                            "type": "number"
+                          },
+                          "xLabel": {
+                            "type": "string"
+                          },
+                          "yLabel": {
+                            "type": "string"
+                          },
+                          "annotation": {
+                            "type": "string"
+                          },
+                          "ratio": {
+                            "type": "number"
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "w": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "h": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "manual": {
+                            "type": "boolean"
+                          },
+                          "positionLock": {
+                            "type": "boolean"
+                          },
+                          "sizeLock": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          },
+                          "style": {
+                            "$ref": "#/$defs/style"
+                          },
+                          "vertical": {
+                            "enum": [
+                              "top",
+                              "middle",
+                              "bottom"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "id"
+                        ],
+                        "anyOf": [
+                          {
+                            "required": [
+                              "curves"
+                            ],
+                            "properties": {
+                              "curves": {
+                                "minItems": 1
+                              }
+                            }
+                          },
+                          {
+                            "required": [
+                              "points"
+                            ],
+                            "properties": {
+                              "points": {
+                                "minItems": 1
+                              }
+                            }
+                          }
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                          },
+                          "type": {
+                            "const": "diagram"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "src": {
+                            "type": "string"
+                          },
+                          "caption": {
+                            "type": "string"
+                          },
+                          "ratio": {
+                            "type": "number"
+                          },
+                          "crop": {
+                            "type": "boolean"
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "w": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "h": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "manual": {
+                            "type": "boolean"
+                          },
+                          "positionLock": {
+                            "type": "boolean"
+                          },
+                          "sizeLock": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          },
+                          "style": {
+                            "$ref": "#/$defs/style"
+                          },
+                          "vertical": {
+                            "enum": [
+                              "top",
+                              "middle",
+                              "bottom"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "src",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                          },
+                          "type": {
+                            "const": "image"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "src": {
+                            "type": "string"
+                          },
+                          "caption": {
+                            "type": "string"
+                          },
+                          "ratio": {
+                            "type": "number"
+                          },
+                          "crop": {
+                            "type": "boolean"
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "w": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "h": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "manual": {
+                            "type": "boolean"
+                          },
+                          "positionLock": {
+                            "type": "boolean"
+                          },
+                          "sizeLock": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          },
+                          "style": {
+                            "$ref": "#/$defs/style"
+                          },
+                          "vertical": {
+                            "enum": [
+                              "top",
+                              "middle",
+                              "bottom"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "src",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                          },
+                          "type": {
+                            "const": "table"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "example": {
+                            "type": "string"
+                          },
+                          "headers": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "rows": {
+                            "type": "array",
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "string"
+                              }
+                            }
+                          },
+                          "widths": {
+                            "type": "array",
+                            "items": {
+                              "type": "number"
+                            }
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "w": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "h": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "manual": {
+                            "type": "boolean"
+                          },
+                          "positionLock": {
+                            "type": "boolean"
+                          },
+                          "sizeLock": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          },
+                          "style": {
+                            "$ref": "#/$defs/style"
+                          },
+                          "vertical": {
+                            "enum": [
+                              "top",
+                              "middle",
+                              "bottom"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "rows",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                          },
+                          "type": {
+                            "const": "example"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "problem": {
+                            "type": "string"
+                          },
+                          "given": {
+                            "type": "string"
+                          },
+                          "formulas": {
+                            "type": "string"
+                          },
+                          "calculations": {
+                            "type": "string"
+                          },
+                          "answer": {
+                            "type": "string"
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "w": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "h": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "manual": {
+                            "type": "boolean"
+                          },
+                          "positionLock": {
+                            "type": "boolean"
+                          },
+                          "sizeLock": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          },
+                          "style": {
+                            "$ref": "#/$defs/style"
+                          },
+                          "vertical": {
+                            "enum": [
+                              "top",
+                              "middle",
+                              "bottom"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "problem",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                          },
+                          "type": {
+                            "const": "warning"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "w": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "h": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "manual": {
+                            "type": "boolean"
+                          },
+                          "positionLock": {
+                            "type": "boolean"
+                          },
+                          "sizeLock": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          },
+                          "style": {
+                            "$ref": "#/$defs/style"
+                          },
+                          "vertical": {
+                            "enum": [
+                              "top",
+                              "middle",
+                              "bottom"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "text",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                          },
+                          "type": {
+                            "const": "condition"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "w": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "h": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "manual": {
+                            "type": "boolean"
+                          },
+                          "positionLock": {
+                            "type": "boolean"
+                          },
+                          "sizeLock": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          },
+                          "style": {
+                            "$ref": "#/$defs/style"
+                          },
+                          "vertical": {
+                            "enum": [
+                              "top",
+                              "middle",
+                              "bottom"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "text",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                          },
+                          "type": {
+                            "const": "variables"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "definitions": {
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "w": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "h": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "manual": {
+                            "type": "boolean"
+                          },
+                          "positionLock": {
+                            "type": "boolean"
+                          },
+                          "sizeLock": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          },
+                          "style": {
+                            "$ref": "#/$defs/style"
+                          },
+                          "vertical": {
+                            "enum": [
+                              "top",
+                              "middle",
+                              "bottom"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "definitions",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                          },
+                          "type": {
+                            "const": "subheading"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "text": {
+                            "type": "string"
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "w": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "h": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "manual": {
+                            "type": "boolean"
+                          },
+                          "positionLock": {
+                            "type": "boolean"
+                          },
+                          "sizeLock": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          },
+                          "style": {
+                            "$ref": "#/$defs/style"
+                          },
+                          "vertical": {
+                            "enum": [
+                              "top",
+                              "middle",
+                              "bottom"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "text",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                          },
+                          "type": {
+                            "const": "divider"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "x": {
+                            "type": "number"
+                          },
+                          "y": {
+                            "type": "number"
+                          },
+                          "w": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "h": {
+                            "type": "number",
+                            "exclusiveMinimum": 0
+                          },
+                          "manual": {
+                            "type": "boolean"
+                          },
+                          "positionLock": {
+                            "type": "boolean"
+                          },
+                          "sizeLock": {
+                            "type": "boolean"
+                          },
+                          "locked": {
+                            "type": "boolean"
+                          },
+                          "style": {
+                            "$ref": "#/$defs/style"
+                          },
+                          "vertical": {
+                            "enum": [
+                              "top",
+                              "middle",
+                              "bottom"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "type",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "elements"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "boxes"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "groups"
+  ],
+  "additionalProperties": false
+}

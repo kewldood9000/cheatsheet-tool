@@ -55,7 +55,7 @@ function localStyles(o){
  const keys=['font','line','ink','scale','align']
  if(o.data){
  keys.push(o.data.type==='formula'?'formula':o.data.type==='subheading'?'heading':'body')
- if(o.data.type==='formula')keys.push('names')
+ if(o.data.type==='formula')keys.push('names','body')
  if(o.data.type==='table')keys.push('cell')
  if(o.data.type==='graph')keys.push('graphColor')
  if(o.data.type==='procedure')keys.push('paragraph')
@@ -71,6 +71,9 @@ function localLayout(o){
  else if(o.elements)inside=field('Internal columns',l.inside||'Auto','inside',['Auto',1,2,3])+(multi?buttons('Pack selected|Fit selected'):'')
  else if(multi)inside=buttons('Pack selected|Fit selected')
  if(!multi&&!o.boxes){
+ inside+=field('Manual layout',!!o.manual,'manual')+field('Lock position',!!o.positionLock,'positionLock')+field('Lock size',!!o.sizeLock,'sizeLock')
+ if(o.data)inside+=field('Vertical alignment',o.vertical||'top','vertical',['top','middle','bottom'])
+ if(o.data?.type==='formula')inside+=field('Formula role',o.role||'supporting','role',['main','supporting'])
  inside+='<div class=geometry>'+field('X',+o.x.toFixed(2),'x')+field('Y',+o.y.toFixed(2),'y')
  if(!isImage(o))inside+=field('Width',+o.w.toFixed(2),'w')+field('Height',+o.h.toFixed(2),'h')
  inside+='</div>'
@@ -99,7 +102,7 @@ function bindInspector(o){
  if(typeof v==='number')check(v>=0&&(!['scale','line','body','heading','formula'].includes(key)||v>0),'Check size and spacing.')
  t.style[key]=v
  }
- if(['x','y','w','h','resize','overlap','aspectLocked'].includes(k))t[k]=v
+ if(['manual','positionLock','sizeLock','vertical','role','x','y','w','h','resize','overlap','aspectLocked'].includes(k))t[k]=v
  if(k==='inside')t.layout={...t.layout,inside:Number(v)||0}
  if(k==='pageLayout')t.layout={...t.layout,...v}
  if(k.startsWith('frame.'))t.frame[k.slice(6)]=v
@@ -108,7 +111,7 @@ function bindInspector(o){
  const [w,h,mode]=pending.get('image')
  check(w>0&&h>0&&w/h>=.1&&w/h<=30,'Check image size and ratio.')
  shapeImage(t,w,h,mode)
- }else if(t.data&&!pending.has('h')&&[...pending.keys()].some(k=>k.startsWith('style.')||k.startsWith('frame.')||k==='clear'||k==='w'))t.h=measure(t,style(t)).h
+ }else if(t.data&&!t.sizeLock&&!pending.has('h')&&[...pending.keys()].some(k=>k.startsWith('style.')||k.startsWith('frame.')||k==='clear'||k==='w'))t.h=measure(t,style(t)).h
  if(!t.boxes&&['w','h','x','y'].some(k=>pending.has(k)))resize(t,findBefore(t))
  if(t.elements&&pending.has('inside'))fit(t)
  if(t.elements&&pending.has('style.spacing')&&!pending.has('inside'))fit(t)
@@ -145,8 +148,9 @@ function bindInspector(o){
  actions['Reset selection']=()=>{if($('#imageEdit'))modal.close();refresh()}
  actions['Apply selection']=()=>{if(apply.disabled)return;finish();if($('#imageEdit'))modal.close();change(run)}
  for(const n of fields){
+ if(o.positionLock&&['x','y'].includes(n.dataset.key)||o.sizeLock&&['w','h','imageWidth','imageHeight'].includes(n.dataset.key))n.disabled=true
  const k=n.dataset.key,frame=n.closest('#frame')
- if(!frame&&!k.startsWith('style.')&&!['columns','customColumns','behavior','order','span','columnGap','inside','x','y','w','h','resize','overlap','imageMode','imageWidth','imageHeight','aspectLocked'].includes(k))continue
+ if(!frame&&!k.startsWith('style.')&&!['manual','positionLock','sizeLock','vertical','role','columns','customColumns','behavior','order','span','columnGap','inside','x','y','w','h','resize','overlap','imageMode','imageWidth','imageHeight','aspectLocked'].includes(k))continue
  n.oninput=e=>{
  e.stopPropagation()
  if(n.type==='number'&&!n.value){apply.disabled=true;reset.disabled=false;return}

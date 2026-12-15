@@ -50,20 +50,22 @@ function exportSheet(full=true,embed=false){
  revisionOperations:opFields}
 }
 actions['Export Content']=()=>{
- show('Export Content',field('Export format','AI Editable Document','kind',['AI Editable Document','Content Only','Full Project Backup'])+field('Embed image data',false,'embed')+'<p id=exportHelp></p>'+btn('Download JSON','Download export','primary'))
+ show('Export Content',field('Export format','AI Editable Document','kind',['AI Editable Document','Content Only','Full Project Backup','Grouped layout (2.0)'])+field('Embed image data',false,'embed')+'<p id=exportHelp></p>'+btn('Download JSON','Download export','primary'))
  const mode=$('[data-key=kind]',modal)
  mode.onchange=()=>{
  $('[data-key=embed]',modal).parentElement.hidden=mode.selectedIndex!==0
  $('#exportHelp').textContent=[
  'Includes content, IDs, layout, drawings and revision information. Keep this project open or save a backup before asking for changes. Image references require the original project unless embedded.',
  'Academic content and embedded images for a new import. Layout and revision information are omitted.',
- 'Exact editable project with images, drawings and layout. Restore with File → Open.'
+ 'Exact editable project with images, drawings and layout. Restore with File → Open.',
+ 'Portable grouped content, exact geometry, embedded images and typography. Use a native backup for drawings and full project recovery.'
  ][mode.selectedIndex]
  };mode.onchange()
 }
 actions['Download export']=()=>{
  const v=values(),full=v.kind==='AI Editable Document'
- if(v.kind==='Full Project Backup')download(doc.title+'.project.json',doc)
+ if(v.kind==='Grouped layout (2.0)'){try{download(doc.title+'.groups.json',groupExport())}catch(e){return alert(e.message)}}
+ else if(v.kind==='Full Project Backup')download(doc.title+'.project.json',doc)
  else download(doc.title+(full?'.editable.json':'.cheatsheet.json'),exportSheet(full,v.embed))
  modal.close()
 }
@@ -180,7 +182,7 @@ function applyOperations(ops,mode){
  o.style={...o.style,...c}
  }else for(const [f,v] of Object.entries(c)){
  check(Number.isFinite(v),'Expected numeric layout value')
- if(!o.boxes&&['x','y','w','h'].includes(f))o[f]=v
+ if(!o.boxes&&['x','y','w','h'].includes(f)){check(!(['x','y'].includes(f)?o.positionLock:o.sizeLock),'Locked geometry');o[f]=v}
  else{check(!o.data&&['columns','inside','columnGap'].includes(f),'Unsupported layout field');o.layout={...o.layout,[f]:v}}
  }
  if(o.boxes){affected.add(o.id);o.boxes.forEach(mark)}else mark(o.data?parent(o):o)
