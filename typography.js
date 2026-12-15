@@ -111,7 +111,8 @@ function autoFill(options=fillDefaults){
  if(space&&options.padding)b.style.padding=s.padding+space
  }
  try{
- pack(movable,doc.pages.slice())
+ if(boxes().some(b=>b.groupId))organizeTopics(boxes(),movable)
+ else pack(movable,doc.pages.slice())
  draw()
  if(validate().some(([,m])=>!['Small heading','Below minimum font','Empty topic'].includes(m)))return false
  }catch(err){if(/Cannot fit|too narrow/.test(err.message))return false;throw err}

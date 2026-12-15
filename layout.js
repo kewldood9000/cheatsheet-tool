@@ -34,13 +34,13 @@ function place(o,a,used,g,vertical=false){
  let r={...o,x:vertical?i:j,y:vertical?j:i}
  if(!outside(r,a)&&!used.some(u=>hit(r,u,g)))return r
  }}
-function fit(b,how='pack',subset=false,maxW){
+function fit(b,how='pack',subset=false,maxW,exactWidth=false){
  if(locked(b)||fixedGeometry(b))return
  if(how==='fit')return shrinkBox(b)
  let s=style(b),a=safe(parent(b)),g=s.spacing
  let fixed=e=>fixedGeometry(e)||e.locked||subset&&!selection.includes(e.id)
  let candidates=[],cfg=layoutOf(b)
- for(let w of new Set(maxW?cfg.behavior==='Strict'||!cfg.span?[maxW]:[maxW,Math.min(a.w,2*maxW+cfg.columnGap),a.w]:[b.w])){
+ for(let w of new Set(exactWidth?[maxW]:maxW?cfg.behavior==='Strict'||!cfg.span?[maxW]:[maxW,Math.min(a.w,2*maxW+cfg.columnGap),a.w]:[b.w])){
  if(!b.groupId&&candidates.some(c=>c.score<5000))break
  let r=room({...b,w})
  for(let cols of how==='pack'&&cfg.inside?[cfg.inside]:how==='pack'&&r.w>225?[1,2]:[1]){
@@ -145,7 +145,7 @@ function validate(){
  items.forEach((o,i)=>{
  if(o.elements&&room(o).h<0)warn(o,'Content overflow')
  if(outside(o,a))warn(o,o.data?'Outside topic':'Outside margins')
- if(!o.overlap&&items.slice(0,i).some(u=>!u.overlap&&hit(u,o)))warn(o,'Overlap')
+ if(items.slice(0,i).some(u=>hit(u,o)))warn(o,'Overlap')
  if(o.elements){
  const cfg=layoutOf(o)
  if(cfg.behavior==='Strict'&&doc.mode!=='Manual'){
@@ -325,7 +325,7 @@ function overflowIds(warnings){
 function repairTopic(b,ids){
  const p=parent(b),a=safe(p),start=copy(b),inner=room(b)
  const others=obstacles(p,p.boxes.filter(t=>t!==b))
- const free=(t,items)=>t.overlap||!items.some(u=>!u.overlap&&hit(t,u))
+ const free=(t,items)=>!items.some(u=>hit(t,u))
  const canGrow=(h,w=b.w)=>!fixedGeometry(b)&&!outside({...b,h,w},a)&&free({...b,h,w},others)
  const changed=[]
  for(const e of b.elements){
@@ -428,4 +428,99 @@ async function fixAllOverflow(){
  button.dataset.reportFor=String(remaining.size)
  result.textContent='Fixed '+count+' · '+remaining.size+' remaining'+(scaled?' · '+scaled+' locally scaled':'')+' · Ctrl+Z to undo'
  }catch(err){doc=old;refresh();result.textContent=err.message}
+}
+
+// Try several box widths and group arrangements before giving up on the page budget.
+function organizeTopics(targets,eligible=targets){
+ const pages=doc.pages,allBoxes=boxes(),requested=new Set(targets),allowed=new Set(eligible)
+ const movable=b=>allowed.has(b)&&!locked(b)&&!fixedGeometry(b)
+ const units=new Map()
+ for(const b of allBoxes){
+ if(!requested.has(b))continue
+ const key=b.groupId||b.id
+ if(!units.has(key))units.set(key,[])
+ units.get(key).push(b)
+ }
+ const ordered=[...units.values()].sort((a,b)=>(groupFor(a[0])?.order??Infinity)-(groupFor(b[0])?.order??Infinity))
+ for(const list of ordered)list.sort((a,b)=>Number(!!b.foundation)-Number(!!a.foundation))
+ const variants=new Map()
+ function shape(b,w){
+ let cache=variants.get(b)
+ if(!cache){cache=new Map();variants.set(b,cache)}
+ if(cache.has(w))return cache.get(w)
+ const baseline=copy(b)
+ let result
+ try{
+ fit(b,'pack',false,w,true)
+ const r=room(b)
+ if(!b.elements.some((e,i)=>outside(e,r)||measure(e,style(e)).wide||b.elements.slice(0,i).some(t=>hit(e,t))))result=copy(b)
+ }catch(e){if(!e.message.includes('too narrow'))throw e}
+ finally{Object.assign(b,baseline)}
+ cache.set(w,result)
+ return result
+ }
+ const baseBins=pages.map(p=>p.boxes.filter(b=>!movable(b)))
+ const logical=(a,b)=>a.y<b.y-.05||Math.abs(a.y-b.y)<=.05&&a.x<=b.x+.05
+ const pending=ordered.filter(list=>list.some(movable))
+ const previousMeasurements=measurements
+ measurements=new Map()
+ try{
+ for(const strategy of [0,1,2,3,4,5,6,7]){
+ const bins=baseBins.map(x=>x.slice())
+ const queues=strategy>=6&&targets.length===allBoxes.length?pending.flatMap(list=>{
+ const parts=new Map()
+ for(const b of list){const p=parent(b);if(!parts.has(p))parts.set(p,[]);parts.get(p).push(b)}
+ return [...parts.values()]
+ }):pending
+ const queue=strategy===5?[...pending].sort((a,b)=>sum(b.map(t=>t.w*t.h))-sum(a.map(t=>t.w*t.h))):queues
+ let success=true
+ for(const list of queue){
+ const ids=new Set(list.map(b=>b.id)),prefs=groupFor(list[0])?.preferredPage||list[0].meta?.preferredPage
+ const anchored=list.filter(b=>!movable(b)).map(parent)
+ const source=parent(list[0])
+ const choices=[...pages].sort((p,q)=>Number(pages.indexOf(q)+1===prefs)-Number(pages.indexOf(p)+1===prefs)||Number(q===source)-Number(p===source))
+ let placed=false
+ for(const p of choices){
+ if(locked(p)||anchored.some(q=>q!==p))continue
+ if(list.some(b=>p!==parent(b)&&JSON.stringify(style(p))!==JSON.stringify(style(parent(b)))))continue
+ const index=pages.indexOf(p),area=safe(p),used=obstacles(p,bins[index].filter(b=>!ids.has(b.id)))
+ const gap=strategy>=3?0:style(p).gap
+ const target=[]
+ for(const b of list){
+ if(!movable(b)){target.push(b);continue}
+ const cfg=layoutOf(b),col=columnWidth(b,p)
+ const widths=cfg.behavior==='Strict'?[col]:[b.w,col,area.w/3,area.w/4,area.w/5,area.w,area.w/2]
+ const candidates=[...new Set(widths)].filter(w=>w<=area.w+.01&&w>=28).map(w=>shape(b,w)).filter(Boolean)
+ const inner=room(b)
+ if(cfg.behavior!=='Strict'&&!b.elements.some((e,i)=>outside(e,inner)||measure(e,style(e)).h>e.h+1||measure(e,style(e)).wide||b.elements.slice(0,i).some(t=>hit(t,e))))candidates.unshift(b)
+ const floor=target.at(-1)
+ const xs=[area.x,...[...used,...target].map(o=>o.x+o.w+gap)]
+ const ys=[area.y,...[...used,...target].map(o=>o.y+o.h+gap),...target.map(o=>o.y)]
+ let best,cost=Infinity
+ for(const c of candidates)for(const x of new Set(xs))for(const y of new Set(ys)){
+ const r={...c,x,y}
+ if(cfg.behavior==='Strict'){
+ const offset=(x-area.x)/(col+cfg.columnGap)
+ if(Math.abs(offset-Math.round(offset))>.001)continue
+ }
+ if(outside(r,area)||floor&&!logical(floor,r)||[...used,...target].some(o=>hit(o,r,gap)))continue
+ const frame=bounds([...target,r])
+ if(list.length>1&&used.some(o=>hit(o,frame)))continue
+ const score=(strategy%3===0?frame.w*frame.h:strategy%3===1?frame.h*area.w+frame.w:frame.w*area.h+frame.h)+y*2+x
+ if(score<cost){best=r;cost=score}
+ }
+ if(!best)break
+ target.push(best)
+ }
+ if(target.length!==list.length||target.some((b,i)=>i&&!logical(target[i-1],b)))continue
+ if(target.some((b,i)=>target.slice(0,i).some(t=>hit(b,t))))continue
+ bins[index]=[...bins[index].filter(b=>!ids.has(b.id)),...target]
+ placed=true;break
+ }
+ if(!placed){success=false;break}
+ }
+ if(success){pages.forEach((p,i)=>p.boxes=bins[i]);return}
+ }
+ throw Error('Cannot fit all groups: Auto-Pack could not fit every group on the existing pages at its current font size. Check locked boxes and page space.')
+ }finally{measurements=previousMeasurements}
 }

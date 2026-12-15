@@ -127,7 +127,7 @@ function layout(fitOnly){
  propose(()=>{
  check(boxes().length,'Add a topic first.')
  if(fitOnly)boxes().forEach(b=>fit(b,'fit'))
- else pack(boxes(),doc.pages)
+ else organizeTopics(boxes())
  })
 }
 Object.assign(actions,{
@@ -254,4 +254,3 @@ document.onpointerup=e=>{
  remember(state.old);refresh()
 }
 async function ready(){await Promise.all([document.fonts.ready,...all('#pages img').map(i=>i.decode().catch(()=>{}))])}
-

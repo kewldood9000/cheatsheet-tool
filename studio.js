@@ -65,6 +65,7 @@ function layoutMetrics(warnings){
  'Overlap':count(/Overlap/),'Clipping risk':count(/overflow|Outside topic/),'Margin issues':count(/margin|outside page/),'Smallest body or math':sizes.length?+Math.min(...sizes).toFixed(2)+' pt':'—','Total issues':warnings.length}
 }
 function optimize(){
+ if(boxes().some(b=>b.groupId)){organizeTopics(boxes());return}
  measurements=new Map()
  try{compareLayouts()}finally{measurements=null}
 }

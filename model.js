@@ -13,7 +13,7 @@ const types={
 const base={font:'Arial',body:6,minimum:6,formula:6,heading:8,line:1.22,paragraph:1,padding:5,gap:6,spacing:4,border:1,borderStyle:'solid',edge:'#64748b',header:'#dce8f3',background:'#ffffff',ink:'#15283c',graphColor:'#007a72',cell:2,names:true,align:'left',scale:1}
 const page=()=>({id:uid(),title:'Page',style:{},boxes:[]})
 const fresh=()=>({documentId:uid(),version:1,title:'Untitled cheatsheet',subject:'',width:8.5,height:11,margins:[.1,.1,.1,.1],even:null,duplex:false,style:{...base},pages:[page()],mode:'Balanced'})
-const rect=(w,h)=>({id:uid(),x:0,y:0,w,h,style:{},locked:false})
+const rect=(w,h)=>({id:uid(),x:0,y:0,w,h,style:{},overlap:true,locked:false})
 const box=()=>({...rect(340,152),title:'New topic',elements:[],resize:'Preserve'})
 const element=type=>({...rect(150,30),data:{type,name:'',...copy(types[type])}})
 let doc=fresh(),selection=[],zoom=.85,heat=false,sensitivity=4,grid=false,snap=true
@@ -128,6 +128,7 @@ function checkProject(a){
  }
  for(let p of a.pages)for(let o of [p,...p.boxes.flatMap(b=>[b,...b.elements])]){
  checkLayout(o.layout)
+ if(o!==p)o.overlap??=true
  if(o.groupId)check(groupIds.has(o.groupId),'Unknown group '+o.groupId)
  check(typeof o.id==='string'&&validId.test(o.id)&&!ids.has(o.id),'Invalid project ID');ids.add(o.id)
  if(o!==p)check([o.x,o.y,o.w,o.h].every(Number.isFinite)&&o.w>0&&o.h>0,'Invalid geometry')
