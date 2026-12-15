@@ -48,6 +48,7 @@ function graph(d,s,w){
 const math=(v,displayMode=false)=>{try{return katex.renderToString(v,{displayMode,trust:false,maxSize:15,maxExpand:500,strict:'ignore'})}catch{return '<span class=bad>'+esc(v||'Invalid equation')+'</span>'}}
 function markdownRich(v){return String(v??'').split(/(\$[^$\n]+\$)/).map((x,i)=>i%2?math(x.slice(1,-1)):esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/^- /gm,'• ')).join('')}
 function content(e,s){
+ s=printed(e,s)
  let d=e.data,w=e.w/s.scale
  let title=d.name&&(s.names||d.type!=='formula')?'<b>'+rich(d.name).replace(/:?\s*$/,':')+'</b> ':'',body=rich(d.text)
  try{switch(d.type){
@@ -63,11 +64,11 @@ function content(e,s){
  case 'diagram':case 'image':body=(d.src?'<img style="aspect-ratio:'+d.ratio+';object-fit:'+(e.imageMode==='Stretch'?'fill':e.imageMode==='Crop'||!e.imageMode&&d.crop?'cover':'contain')+'" src="'+esc(d.src)+'">':'<span class=bad>Choose image</span>')+rich(d.caption);break
  case 'table':body='<table>'+[d.headers,...d.rows].map((r,i)=>'<tr>'+r.map((v,j)=>{let tag=i?'td':'th';return '<'+tag+' style="padding:'+s.cell+'px;width:'+(d.widths[j]?d.widths[j]+'%':'auto')+'">'+rich(v)+'</'+tag+'>'}).join('')+'</tr>').join('')+'</table>'
  }}catch(err){body='<span class=bad>'+esc(err.message)+'</span>'}
- return '<div class="content" style="'+frameCSS(e)+'font:'+ (d.type==='formula'?s.formula:s.body)+'pt/'+s.line+' '+s.font+';color:'+s.ink+';text-align:'+s.align+';width:'+w+'px;transform:scale('+s.scale+')">'+title+body+'</div>'
+ return '<div class="content" style="'+frameCSS(e)+'--math-size:'+s.formula+'pt;font:'+s.body+'pt/'+s.line+' '+s.font+';color:'+s.ink+';text-align:'+s.align+';width:'+w+'px;transform:scale('+s.scale+')">'+title+body+'</div>'
 }
 const pos=o=>'left:'+o.x+'px;top:'+o.y+'px;width:'+o.w+'px;height:'+o.h+'px;'
 const node=o=>$('[data-id="'+o.id+'"]', $('#pages'))
-function head(b,s){return '<div class=head style="background:'+s.header+';color:'+s.ink+';font-size:'+s.heading+'pt;font-family:'+s.font+'">'+esc((b.sectionTitle&&b.section?b.section+' · ':'')+b.title)+'</div>'}
+function head(b,s){s=printed(b,s);return '<div class=head style="background:'+s.header+';color:'+s.ink+';font-size:'+s.heading+'pt;font-family:'+s.font+'">'+esc((b.sectionTitle&&b.section?b.section+' · ':'')+b.title)+'</div>'}
 const handle=o=>selection.includes(o.id)&&!locked(o)?isImage(o)?imageHandles():'<span class=handle></span>':''
 function boxMarkup(b){
  let s=style(b)

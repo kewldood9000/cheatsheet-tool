@@ -12,7 +12,7 @@ const types={
  warning:{text:'Common mistake'},condition:{text:'Applies when…'},variables:{definitions:['$F_s$: sampling frequency']},subheading:{text:'Section'},divider:{}}
 const base={font:'Arial',body:6,minimum:6,formula:6,heading:8,line:1.22,paragraph:1,padding:5,gap:6,spacing:4,border:1,borderStyle:'solid',edge:'#64748b',header:'#dce8f3',background:'#ffffff',ink:'#15283c',graphColor:'#007a72',cell:2,names:true,align:'left',scale:1}
 const page=()=>({id:uid(),title:'Page',style:{},boxes:[]})
-const fresh=()=>({version:1,title:'Untitled cheatsheet',subject:'',width:8.5,height:11,margins:[.1,.1,.1,.1],even:null,duplex:false,style:{...base},pages:[page()],mode:'Balanced'})
+const fresh=()=>({documentId:uid(),version:1,title:'Untitled cheatsheet',subject:'',width:8.5,height:11,margins:[.1,.1,.1,.1],even:null,duplex:false,style:{...base},pages:[page()],mode:'Balanced'})
 const rect=(w,h)=>({id:uid(),x:0,y:0,w,h,style:{},locked:false})
 const box=()=>({...rect(340,152),title:'New topic',elements:[],resize:'Preserve'})
 const element=type=>({...rect(150,30),data:{type,name:'',...copy(types[type])}})
@@ -105,6 +105,8 @@ function checkLayout(v){
  if(v.columnGap!==undefined)check(Number.isFinite(v.columnGap)&&v.columnGap>=0,'Invalid column gap')
 }
 function checkProject(a){
+ if(a.adjustments)check(['text','formula'].every(k=>Number.isFinite(a.adjustments[k])),'Invalid type adjustment')
+ if(a.documentId!==undefined)check(validId.test(a.documentId),'Invalid document ID')
  checkLayout(a.layout)
  if(a.view)check([2,4,8,16].includes(a.view.sensitivity)&&typeof a.view.grid==='boolean'&&typeof a.view.snap==='boolean','Invalid grid preferences')
  if(a.targetPages!==undefined)check(Number.isInteger(a.targetPages)&&a.targetPages>=1&&a.targetPages<=a.pages.length,'Invalid page target')
