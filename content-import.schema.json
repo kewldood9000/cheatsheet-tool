@@ -25,7 +25,8 @@
         "importMode": {
           "enum": [
             "append",
-            "new"
+            "new",
+            "update"
           ]
         }
       },

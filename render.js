@@ -60,7 +60,7 @@ function content(e,s){
  case 'subheading':body='<b style="font-size:'+s.heading+'pt">'+body+'</b>';break
  case 'divider':body='<div style="border-top:1px solid"></div>';break
  case 'graph':body=graph(d,s,w);break
- case 'diagram':case 'image':body=(d.src?'<img style="aspect-ratio:'+d.ratio+';object-fit:'+(d.crop?'cover':'contain')+'" src="'+esc(d.src)+'">':'<span class=bad>Choose image</span>')+rich(d.caption);break
+ case 'diagram':case 'image':body=(d.src?'<img style="aspect-ratio:'+d.ratio+';object-fit:'+(e.imageMode==='Stretch'?'fill':e.imageMode==='Crop'||!e.imageMode&&d.crop?'cover':'contain')+'" src="'+esc(d.src)+'">':'<span class=bad>Choose image</span>')+rich(d.caption);break
  case 'table':body='<table>'+[d.headers,...d.rows].map((r,i)=>'<tr>'+r.map((v,j)=>{let tag=i?'td':'th';return '<'+tag+' style="padding:'+s.cell+'px;width:'+(d.widths[j]?d.widths[j]+'%':'auto')+'">'+rich(v)+'</'+tag+'>'}).join('')+'</tr>').join('')+'</table>'
  }}catch(err){body='<span class=bad>'+esc(err.message)+'</span>'}
  return '<div class="content" style="'+frameCSS(e)+'font:'+ (d.type==='formula'?s.formula:s.body)+'pt/'+s.line+' '+s.font+';color:'+s.ink+';text-align:'+s.align+';width:'+w+'px;transform:scale('+s.scale+')">'+title+body+'</div>'
@@ -68,7 +68,7 @@ function content(e,s){
 const pos=o=>'left:'+o.x+'px;top:'+o.y+'px;width:'+o.w+'px;height:'+o.h+'px;'
 const node=o=>$('[data-id="'+o.id+'"]', $('#pages'))
 function head(b,s){return '<div class=head style="background:'+s.header+';color:'+s.ink+';font-size:'+s.heading+'pt;font-family:'+s.font+'">'+esc((b.sectionTitle&&b.section?b.section+' · ':'')+b.title)+'</div>'}
-const handle=o=>selection.includes(o.id)&&!locked(o)?'<span class=handle></span>':''
+const handle=o=>selection.includes(o.id)&&!locked(o)?isImage(o)?imageHandles():'<span class=handle></span>':''
 function draw(){
  $('#paper').textContent='@page{size:'+doc.width+'in '+doc.height+'in;margin:0}'
  $('#pages').className=grid?'grid':''
@@ -82,4 +82,3 @@ function draw(){
  decoratePages()
  for(let id of selection)find(id)&&node(find(id))?.classList.add('sel')
 }
-

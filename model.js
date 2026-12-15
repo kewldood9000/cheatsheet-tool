@@ -16,7 +16,7 @@ const fresh=()=>({version:1,title:'Untitled cheatsheet',subject:'',width:8.5,hei
 const rect=(w,h)=>({id:uid(),x:0,y:0,w,h,style:{},locked:false})
 const box=()=>({...rect(340,152),title:'New topic',elements:[],resize:'Preserve'})
 const element=type=>({...rect(150,30),data:{type,name:'',...copy(types[type])}})
-let doc=fresh(),selection=[],zoom=.85,heat=false,sensitivity=4,grid=false,snap=true,scope='Document',unit=1
+let doc=fresh(),selection=[],zoom=.85,heat=false,sensitivity=4,grid=false,snap=true
 const boxes=()=>doc.pages.flatMap(p=>p.boxes), objects=()=>doc.pages.flatMap(p=>[p,...p.boxes.flatMap(b=>[b,...b.elements])])
 const find=id=>objects().find(o=>o.id===id), selected=()=>find(selection[0]), parent=o=>o?.data?boxes().find(b=>b.elements.includes(o)):o?.elements?doc.pages.find(p=>p.boxes.includes(o)):null
 const currentBox=()=>selected()?.data?parent(selected()):selected()?.elements?selected():null
@@ -40,7 +40,7 @@ function importSchema(){
  return item
  })
  let topic=record({id,title:{type:'string',minLength:1},elements:{type:'array',items:{oneOf}}},['title','elements'])
- return {$schema:'https://json-schema.org/draft/2020-12/schema',...record({schemaVersion:{const:'1.0'},document:record({title:{type:'string'},subject:{type:'string'},requestedPages:{type:'integer',minimum:1,maximum:100},duplex:{type:'boolean'},importMode:{enum:['append','new']}},[]),topics:{type:'array',minItems:1,items:topic}},['schemaVersion','topics'])}
+ return {$schema:'https://json-schema.org/draft/2020-12/schema',...record({schemaVersion:{const:'1.0'},document:record({title:{type:'string'},subject:{type:'string'},requestedPages:{type:'integer',minimum:1,maximum:100},duplex:{type:'boolean'},importMode:{enum:['append','new','update']}},[]),topics:{type:'array',minItems:1,items:topic}},['schemaVersion','topics'])}
 }
 function validateData(d){
  check(d&&typeof d.type==='string'&&Object.hasOwn(types,d.type),'Unsupported type '+d?.type)
@@ -98,7 +98,15 @@ const targetCount=()=>doc.targetPages??doc.pages.length
 const excess=()=>doc.pages.length-targetCount()
 const pageSummary=()=>excess()?targetCount()+' target + '+excess()+' placeholder'+(excess()===1?'':'s'):doc.pages.length+' pages'
 const pageLabel=p=>(doc.pages.indexOf(p)>=targetCount()?'Placeholder '+(doc.pages.indexOf(p)-targetCount()+1)+' · ':'')+p.title
+function checkLayout(v){
+ if(!v)return
+ if(v.columns!==undefined)check(Number.isInteger(v.columns)&&v.columns>=0&&v.columns<=32,'Invalid page columns')
+ if(v.inside!==undefined)check([0,1,2,3].includes(v.inside),'Invalid internal columns')
+ if(v.columnGap!==undefined)check(Number.isFinite(v.columnGap)&&v.columnGap>=0,'Invalid column gap')
+}
 function checkProject(a){
+ checkLayout(a.layout)
+ if(a.view)check([2,4,8,16].includes(a.view.sensitivity)&&typeof a.view.grid==='boolean'&&typeof a.view.snap==='boolean','Invalid grid preferences')
  if(a.targetPages!==undefined)check(Number.isInteger(a.targetPages)&&a.targetPages>=1&&a.targetPages<=a.pages.length,'Invalid page target')
  check(a.version===1&&a.pages?.length&&[a.width,a.height].every(n=>Number.isFinite(n)&&n>=2&&n<=50),'Invalid project version or size')
  for(let m of [a.margins,a.even||a.margins])check(m.length===4&&m.every(n=>Number.isFinite(n)&&n>=0)&&m[0]+m[2]<a.height-.5&&m[1]+m[3]<a.width-.5,'Margins leave insufficient space')
@@ -109,6 +117,7 @@ function checkProject(a){
  check(validId.test(drawing.id)&&/^#[\da-f]{6}$/i.test(drawing.color)&&Number.isFinite(drawing.weight)&&drawing.points?.length&&drawing.points.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(Number.isFinite)),'Invalid drawing')
  }
  for(let p of a.pages)for(let o of [p,...p.boxes.flatMap(b=>[b,...b.elements])]){
+ checkLayout(o.layout)
  check(typeof o.id==='string'&&validId.test(o.id)&&!ids.has(o.id),'Invalid project ID');ids.add(o.id)
  if(o!==p)check([o.x,o.y,o.w,o.h].every(Number.isFinite)&&o.w>0&&o.h>0,'Invalid geometry')
  check(Array.isArray(o.boxes)+Array.isArray(o.elements)+!!o.data===1,'Invalid project hierarchy')

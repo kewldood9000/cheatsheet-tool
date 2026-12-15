@@ -27,6 +27,7 @@ for(let [i,name] of ['circuit','signals','final'].entries()){
 console.log(await p.evaluate(()=>{
  let b=boxes()[0],e=b.elements[0];e.locked=true;let before=JSON.stringify(e);actions['Auto-Pack']();actions['Apply layout']();let result=JSON.stringify(find(e.id))===before;if(!result)throw Error('lock');actions.Undo();return [result,objects().length,alerts.length]}))
 await p.getByRole('button',{name:'Generate AI Prompt',exact:true}).first().click()
+await p.locator('#promptMode select').selectOption('Standalone Chat')
 await p.locator('#prompt').waitFor({timeout:2000})
 let promptText=await p.locator('#prompt').inputValue()
 assert(promptText.includes('1.0')&&promptText.includes('downloadable'))
@@ -128,7 +129,7 @@ await p.evaluate(async()=>{
  console.log('spill',pageSummary())
 })
 await p.locator('#file [data-cmd="Generate AI Prompt"]').click()
-await p.locator('#promptMode select').selectOption({index:1})
+await p.locator('#promptMode select').selectOption('Project — Current Chat')
 let topicPrompt=await p.locator('#prompt').inputValue()
 assert(topicPrompt.includes('THIS conversation only')&&topicPrompt.includes('"Printable pages":1')&&topicPrompt.includes('Course_Topic'))
 await p.keyboard.press('Escape')
@@ -159,6 +160,7 @@ assert.equal(await proof.locator('#diagonal').inputValue(),'27')
 await proof.locator('#close').click()
 await proof.waitFor({state:'detached'})
 await p.locator('#file [data-cmd="Generate AI Prompt"]').click()
+await p.locator('#promptMode select').selectOption('Standalone Chat')
 await p.locator('#prompt').waitFor()
 await p.keyboard.press('Escape')
 await p.evaluate(async()=>{
@@ -172,5 +174,3 @@ await p.evaluate(async()=>{
 console.log('Integration checks passed')
 }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})
-
-
