@@ -107,6 +107,7 @@
           "enum": [
             "new",
             "append",
+            "fill",
             "update"
           ]
         },

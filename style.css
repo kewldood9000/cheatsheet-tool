@@ -230,3 +230,9 @@
 .content caption{font-weight:bold;text-align:left;padding-bottom:2px}
 .groupLine{position:absolute;pointer-events:none;z-index:4}
 .groupTools{border-top:1px solid #425063;margin-top:10px;padding:8px 0}
+
+@media screen{
+ #treeTools #fixOverflow{width:100%;margin:7px 0 3px;padding:7px;font-size:12px;font-weight:600;color:#89f0d6;background:#193e3c;border-color:#387a71}
+ #treeTools #fixOverflow:hover:enabled{background:#225653}
+ #fixResult{display:block;color:#b9d5dd;line-height:1.4}
+}

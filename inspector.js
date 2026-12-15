@@ -117,6 +117,11 @@ function bindInspector(o){
  if(t.elements&&pending.has('style.spacing')&&!pending.has('inside'))fit(t)
  if(t.boxes&&pending.has('pageLayout'))pack(t.boxes,[t],true,false,true)
  }
+ if(objects[0]?.elements&&['w','h','x','y'].some(k=>pending.has(k))){
+ const plan=pushPlan(parent(objects[0]),objects)
+ check(plan,'No room at this position or size. Check locked boxes and margins.')
+ applyPush(plan)
+ }
  }
  let baseline
  function findBefore(t){return baseline.get(t.id)}

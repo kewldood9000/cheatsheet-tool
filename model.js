@@ -40,7 +40,7 @@ function importSchema(){
  return item
  })
  let topic=record({id,title:{type:'string',minLength:1},elements:{type:'array',items:{oneOf}}},['title','elements'])
- return {$schema:'https://json-schema.org/draft/2020-12/schema',...record({schemaVersion:{const:'1.0'},document:record({title:{type:'string'},subject:{type:'string'},requestedPages:{type:'integer',minimum:1,maximum:100},duplex:{type:'boolean'},importMode:{enum:['append','new','update']}},[]),topics:{type:'array',minItems:1,items:topic}},['schemaVersion','topics'])}
+ return {$schema:'https://json-schema.org/draft/2020-12/schema',...record({schemaVersion:{const:'1.0'},document:record({title:{type:'string'},subject:{type:'string'},requestedPages:{type:'integer',minimum:1,maximum:100},duplex:{type:'boolean'},importMode:{enum:['append','new','fill','update']}},[]),topics:{type:'array',minItems:1,items:topic}},['schemaVersion','topics'])}
 }
 function validateData(d){
  check(d&&typeof d.type==='string'&&Object.hasOwn(types,d.type),'Unsupported type '+d?.type)

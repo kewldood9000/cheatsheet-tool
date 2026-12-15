@@ -27,7 +27,7 @@ function schema2(){
  const boxSpec=record({...geometry,title:str,label:str,page:integer,foundation:bool,layout,resize:{enum:['Preserve','Scale','Reflow','Repack']},elements:arr({oneOf:elements})},['id','title','elements'])
  const divider=record({visible:bool,weight:positive,color:{type:'string',pattern:'^#[0-9a-fA-F]{6}$'},outline:bool,offset:num,inset:{...num,minimum:0}})
  const group=record({id,title:str,reference:str,order:num,preferredPage:integer,layout,divider,boxes:arr(boxSpec)},['id','title','boxes'])
- const document=record({title:str,subject:str,requestedPages:integer,importMode:{enum:['new','append','update']},width:{...num,minimum:2,maximum:50},height:{...num,minimum:2,maximum:50},margins:{...arr({...num,minimum:0}),minItems:4,maxItems:4},layout,style,adjustments:record({text:num,formula:num},['text','formula'])})
+ const document=record({title:str,subject:str,requestedPages:integer,importMode:{enum:['new','append','fill','update']},width:{...num,minimum:2,maximum:50},height:{...num,minimum:2,maximum:50},margins:{...arr({...num,minimum:0}),minItems:4,maxItems:4},layout,style,adjustments:record({text:num,formula:num},['text','formula'])})
  return { $schema:old.$schema,$defs:{style},...record({schemaVersion:{const:'2.0'},document,groups:{...arr(group),minItems:1}},['schemaVersion','groups'])}
 }
 function validateV2(a){

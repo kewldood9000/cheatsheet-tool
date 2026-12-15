@@ -117,6 +117,7 @@ function moveTopic(state,x,y){
  Object.assign(state.extension.style,{left:r.left+'px',width:r.width+'px',top:(top<begin?top:end)+'px',height:Math.max(0,begin-top,bottom-end)+'px'})
  all('#pages .dropTarget').forEach(n=>n.classList.remove('dropTarget'))
  if(state.target)node(dest).classList.add('dropTarget')
+ planMove(state)
  const rate=y<a.top+45?-16:y>a.bottom-45?16:0
  if(rate&&!state.raf)state.raf=requestAnimationFrame(()=>{
  state.raf=0
@@ -128,28 +129,14 @@ function moveTopic(state,x,y){
 }
 function dropTopic(state){
  state.ghost.remove();state.extension.remove()
- if(!state.target)return false
+ if(!state.target||state.validMove?.page!==state.target)return false
  const [o]=state.items[0],dest=state.target,src=parent(o)
  if(src!==dest){
  src.boxes.splice(src.boxes.indexOf(o),1);dest.boxes.push(o)
  }
- o.x=state.location.x;o.y=state.location.y
- if(snap&&!state.alt){
- for(const k of ['x','y']){
- if(grid)o[k]=Math.round(o[k]/8)*8
- o[k]=alignGuide(o,k,o[k])?.v??o[k]
- }
- }
- clamp(o)
- if(src!==dest){
- const others=dest.boxes.filter(t=>t!==o),occupied=obstacles(dest,others)
- if(occupied.some(t=>hit(o,t))){
- const free=place(o,safe(dest),occupied,0)
- if(!free)return false
- Object.assign(o,free)
- }
- reveal(o)
- }
+ o.x=state.validMove.dest.x;o.y=state.validMove.dest.y
+ applyPush(state.validMove.plan)
+ if(src!==dest)reveal(o)
  return true
 }
 function cancelMove(){
@@ -214,4 +201,117 @@ actions['Auto-Cram']=()=>{
  info.className='cramNote'
  info.textContent=result?'Auto-Cram · '+result.cols+' columns · '+typeSummary(proposal)+'. Check readability before printing. '+(result.scale<1?'Applying accepts smaller type, including any below-minimum warnings.':''):'Already within the page target.'
  $('#delta').parentElement.after(info)
+}
+
+// Plan from the original positions on every pointer frame. Only commit on release.
+function pushPlan(page,anchors){
+ const bounds=safe(page),active=new Set(anchors.map(b=>b.id))
+ const neighbors=page.boxes.filter(b=>!active.has(b.id)&&!b.overlap)
+ const immovable=obstacles(page,neighbors.filter(b=>b.locked||b.positionLock||b.manual))
+ const mobile=neighbors.filter(b=>!immovable.includes(b))
+ const fixed=anchors.filter(b=>!b.overlap)
+ if(fixed.some(b=>outside(b,bounds)||immovable.some(t=>hit(t,b))))return null
+ let budget=180
+ function solve(front,placed,remaining,plan){
+ if(--budget<0)return null
+ const b=remaining.find(o=>front.some(a=>hit(o,a)))
+ if(!b)return plan
+ if(plan.size>90)return null
+ const rest=remaining.filter(t=>t!==b)
+ const options=[]
+ for(const a of front.filter(t=>hit(t,b))){
+ for(const [k,size] of [['x','w'],['y','h']]){
+ for(const edge of [a[k]+a[size],a[k]-b[size]]){
+ const next={...b,[k]:edge}
+ if(outside(next,bounds)||placed.some(t=>hit(t,next)))continue
+ options.push({next,distance:Math.abs(edge-b[k])})
+ }
+ }
+ }
+ function attempt(next){
+ const updated=new Map(plan);updated.set(b,{x:next.x,y:next.y})
+ return solve([...front,next],[...placed,next],rest,updated)
+ }
+ for(const {next} of options.sort((a,b)=>a.distance-b.distance)){
+ const answer=attempt(next)
+ if(answer)return answer
+ if(budget<0)return null
+ }
+ // A blocked chain can also use a nearby vacant region, including the vacated slot.
+ const occupied=[...placed,...rest]
+ const xs=new Set([bounds.x,b.x]),ys=new Set([bounds.y,b.y])
+ for(const t of occupied){xs.add(t.x+t.w);xs.add(t.x-b.w);ys.add(t.y+t.h);ys.add(t.y-b.h)}
+ const nearest=(s,v)=>[...s].sort((a,b)=>Math.abs(a-v)-Math.abs(b-v)).slice(0,24)
+ let best,dist=Infinity
+ for(const x of nearest(xs,b.x))for(const y of nearest(ys,b.y)){
+ const d=Math.hypot(x-b.x,y-b.y)
+ if(d>=dist)continue
+ const r={...b,x,y}
+ if(!outside(r,bounds)&&!occupied.some(t=>hit(t,r))){best=r;dist=d}
+ }
+ return best?attempt(best):null
+ }
+ return solve(fixed,[...fixed,...immovable],mobile,new Map())
+}
+function applyPush(plan){
+ for(const [box,xy] of plan)Object.assign(box,xy)
+}
+function previewPush(state,plan){
+ for(const b of state.previewed||[])node(b).style.removeProperty('transform')
+ state.previewed=[]
+ if(!plan)return
+ for(const [b,xy] of plan){
+ node(b).style.transform='translate('+(xy.x-b.x)+'px,'+(xy.y-b.y)+'px)'
+ state.previewed.push(b)
+ }
+}
+function planMove(state){
+ const [b,start]=state.items[0],page=state.target
+ if(!page){previewPush(state,null);return}
+ const a=safe(page),dest={...state.location}
+ for(const [key,size] of [['x','w'],['y','h']]){
+ if(snap&&!state.alt){
+ if(grid)dest[key]=Math.round(dest[key]/8)*8
+ if(page===parent(b))dest[key]=alignGuide(b,key,dest[key])?.v??dest[key]
+ }
+ dest[key]=Math.max(a[key],Math.min(a[key]+a[size]-b[size],dest[key]))
+ }
+ const plan=pushPlan(page,[dest])
+ if(plan)state.validMove={page,dest,plan}
+ else if(page===parent(b)){
+ const from=state.validMove?.page===page?state.validMove.dest:start
+ let lo=0,hi=1
+ for(let i=0;i<10;i++){
+ const mid=(lo+hi)/2,trial={...dest,x:from.x+(dest.x-from.x)*mid,y:from.y+(dest.y-from.y)*mid}
+ const partial=pushPlan(page,[trial])
+ if(partial){lo=mid;state.validMove={page,dest:trial,plan:partial}}else hi=mid
+ }
+ }
+ const best=state.validMove?.page===page?state.validMove:null
+ previewPush(state,best?.plan)
+ if(!plan)state.ghost.classList.add('beyond')
+ if(best){
+ const rect=node(page).getBoundingClientRect()
+ state.ghost.style.left=rect.left+best.dest.x*zoom+'px'
+ state.ghost.style.top=rect.top+best.dest.y*zoom+'px'
+ }
+}
+function resizeWithPush(state,dx,dy){
+ const [b,start]=state.items[0],page=parent(b)
+ const trySize=f=>{
+ constrainTopic(b,start,start.w+dx*f,start.h+dy*f)
+ const plan=pushPlan(page,[b])
+ if(!plan)return false
+ state.validSize={box:copy(b),plan};return true
+ }
+ if(!trySize(1)){
+ let lo=0,hi=1
+ for(let i=0;i<8;i++){
+ const mid=(lo+hi)/2
+ if(trySize(mid))lo=mid;else hi=mid
+ }
+ }
+ Object.assign(b,state.validSize?.box||copy(start))
+ node(b).outerHTML=boxMarkup(b);node(b).classList.add('sel')
+ previewPush(state,state.validSize?.plan)
 }

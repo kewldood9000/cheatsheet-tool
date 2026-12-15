@@ -26,6 +26,7 @@
           "enum": [
             "append",
             "new",
+            "fill",
             "update"
           ]
         }

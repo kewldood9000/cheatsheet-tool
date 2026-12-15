@@ -317,3 +317,115 @@ function sectionPlace(b,p,items,g,vertical){
  }
  return best
 }
+
+// Count an element once even when both its formula and its frame overflow.
+function overflowIds(warnings){
+ return new Set(warnings.filter(([,m])=>/^(Content overflow|Formula overflow|Outside topic)/.test(m)).map(([id])=>id))
+}
+function repairTopic(b,ids){
+ const p=parent(b),a=safe(p),start=copy(b),inner=room(b)
+ const others=obstacles(p,p.boxes.filter(t=>t!==b))
+ const free=(t,items)=>t.overlap||!items.some(u=>!u.overlap&&hit(t,u))
+ const canGrow=(h,w=b.w)=>!fixedGeometry(b)&&!outside({...b,h,w},a)&&free({...b,h,w},others)
+ const changed=[]
+ for(const e of b.elements){
+ if(!ids.has(e.id)||locked(e)||fixedGeometry(e))continue
+ const s=style(e),siblings=b.elements.filter(t=>t!==e)
+ const floor=Math.min(s.scale,s.scale*doc.style.minimum/Math.max(.1,smallestType(e)))
+ const widths=[Math.min(e.w,inner.w),inner.w-e.x,inner.w]
+ for(const t of siblings)if(t.x>e.x)widths.push(t.x-e.x)
+ const options=[...new Set(widths.filter(w=>w>0&&w<=inner.w))].sort((x,y)=>Math.abs(x-e.w)-Math.abs(y-e.w))
+ function attempt(scale){
+ const st={...s,scale}
+ for(const w of options){
+ const m=measure({...e,w},st)
+ if(m.wide)continue
+ const h=Math.max(m.h,Math.min(e.h,inner.h))
+ const next={...e,w,h}
+ if(!outside(next,inner)&&free(next,siblings))return next
+ const loc=place({...next,h:m.h},inner,siblings,0)
+ if(loc)return loc
+ const needed=e.y+m.h+inner.extra
+ if(e.x+w<=inner.w&&needed>b.h&&canGrow(needed)&&free({...next,h:m.h},siblings))return {...next,h:m.h}
+ }
+ }
+ let scale=s.scale,candidate=attempt(scale)
+ if(!candidate&&layoutOf(b).behavior!=='Strict'&&canGrow(b.h)){
+ let lo=0,hi=Math.floor(a.x+a.w-b.x)
+ while(lo<hi){
+ const mid=Math.ceil((lo+hi)/2)
+ if(canGrow(b.h,b.w+mid))lo=mid;else hi=mid-1
+ }
+ const max=inner.w+lo-e.x
+ if(max>e.w&&!measure({...e,w:max},s).wide){
+ let left=Math.ceil(e.w),right=Math.floor(max)
+ while(left<right){
+ const mid=Math.floor((left+right)/2)
+ if(measure({...e,w:mid},s).wide)left=mid+1;else right=mid
+ }
+ const w=Math.min(max,right+2),m=measure({...e,w},s)
+ const growth=Math.max(0,e.x+w-inner.w)
+ if(!m.wide&&free({...e,w,h:m.h},siblings)&&canGrow(Math.max(b.h,inner.extra+e.y+m.h),b.w+growth)){
+ b.w+=growth;inner.w+=growth;candidate={...e,w,h:m.h}
+ }
+ }
+ }
+ if(!candidate&&floor<s.scale&&!isImage(e)){
+ let lo=floor,hi=s.scale
+ candidate=attempt(lo)
+ if(candidate){
+ for(let j=0;j<7;j++){
+ const mid=(lo+hi)/2,trial=attempt(mid)
+ if(trial){candidate=trial;lo=mid}else hi=mid
+ }
+ scale=lo
+ }
+ }
+ if(candidate){
+ Object.assign(e,candidate)
+ if(scale!==s.scale)e.style.scale=scale
+ const needed=e.y+e.h+inner.extra
+ if(needed>b.h){b.h=needed;inner.h=b.h-inner.extra}
+ changed.push(e.id)
+ }
+ }
+ // Try reflowing a crowded box if local repairs still leave content outside.
+ if(!fixedGeometry(b)&&!b.elements.some(e=>e.locked||fixedGeometry(e))&&
+ (ids.has(b.id)||b.elements.some(e=>ids.has(e.id)&&!changed.includes(e.id)))){
+ const local=copy(b)
+ try{
+ fit(b,'pack')
+ b.x=start.x;b.y=start.y
+ if(!canGrow(b.h)||b.elements.some(e=>outside(e,room(b))||measure(e,style(e)).wide))Object.assign(b,local)
+ }catch{Object.assign(b,local)}
+ }
+}
+async function fixAllOverflow(){
+ const button=$('#fixOverflow'),result=$('#fixResult')
+ button.disabled=true;result.textContent='Checking all pages…'
+ await ready()
+ const before=validate(),ids=overflowIds(before),old=copy(doc)
+ const known=new Set(before.map(w=>JSON.stringify(w)))
+ try{
+ const candidates=boxes().filter(b=>!locked(b)&&(ids.has(b.id)||b.elements.some(e=>ids.has(e.id))))
+ for(const b of candidates)repairTopic(b,ids)
+ checkProject(doc);draw()
+ let after=validate()
+ // Reject any box whose proposed fix introduces another layout warning.
+ const revert=new Set()
+ for(const w of after)if(!known.has(JSON.stringify(w))){
+ const o=find(w[0]);revert.add(o.data?parent(o).id:o.id)
+ }
+ for(const p of old.pages)for(const b of p.boxes)if(revert.has(b.id))Object.assign(find(b.id),b)
+ draw();after=validate()
+ const remaining=overflowIds(after)
+ const count=[...ids].filter(id=>!remaining.has(id)).length
+ const scales=new Map(boxes().flatMap(b=>b.elements.map(e=>[e.id,e.style.scale])))
+ const scaled=old.pages.flatMap(p=>p.boxes).flatMap(b=>b.elements).filter(e=>scales.get(e.id)!==e.style.scale).length
+ if(count&&after.every(w=>known.has(JSON.stringify(w))))remember(old)
+ else{doc=old;refresh();button.dataset.reportFor=String(ids.size);result.textContent=ids.size?'No safe repair. Check locks, available space and minimum size.':'No content overflow.';return}
+ refresh()
+ button.dataset.reportFor=String(remaining.size)
+ result.textContent='Fixed '+count+' · '+remaining.size+' remaining'+(scaled?' · '+scaled+' locally scaled':'')+' · Ctrl+Z to undo'
+ }catch(err){doc=old;refresh();result.textContent=err.message}
+}

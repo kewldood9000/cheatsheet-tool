@@ -167,7 +167,22 @@ document.onkeydown=e=>{
  let cmd=e.ctrlKey&&!e.key.startsWith('Arrow')?({s:'Save',z:e.shiftKey?'Redo':'Undo',y:'Redo',c:'Copy',v:'Paste',d:'Duplicate'})[e.key.toLowerCase()]:e.key
  if(actions[cmd]){e.preventDefault();actions[cmd]()}
  if(cmd==='Escape')choose()
- if(cmd?.startsWith('Arrow')&&selected()&&!selected().boxes){e.preventDefault();change(()=>selection.map(find).forEach(o=>{if(!locked(o)&&!o.positionLock){o[/Left|Right/.test(cmd)?'x':'y']+=(/Up|Left/.test(cmd)?-1:1)*(e.shiftKey?10:e.ctrlKey?.1:1);clamp(o)}}))}
+ if(cmd?.startsWith('Arrow')&&selected()&&!selected().boxes){
+ e.preventDefault()
+ change(()=>{
+ const items=selection.map(find).filter(o=>!locked(o)&&!o.positionLock)
+ const initial=items.map(({x,y})=>({x,y}))
+ for(const o of items){
+ o[/Left|Right/.test(cmd)?'x':'y']+=(/Up|Left/.test(cmd)?-1:1)*(e.shiftKey?10:e.ctrlKey?.1:1)
+ clamp(o)
+ }
+ if(items[0]?.elements){
+ const plan=pushPlan(parent(items[0]),items)
+ if(plan)applyPush(plan)
+ else items.forEach((o,i)=>Object.assign(o,initial[i]))
+ }
+ })
+ }
 }
 $('article').onpointerdown=e=>{
  if(columnDrag(e))return
@@ -193,7 +208,7 @@ document.onpointermove=e=>{
  if(!dx&&!dy&&!drag.moved)return
  if(drag.column){drag.moved=true;drag.update(e.clientX);return}
  if(drag.anchor){drag.moved=true;drag.alt=e.altKey;moveTopic(drag,e.clientX,e.clientY);return}
- if(drag.handle&&drag.items[0][0].elements){const [b,old]=drag.items[0];drag.moved=true;constrainTopic(b,old,old.w+dx/zoom,old.h+dy/zoom);node(b).outerHTML=boxMarkup(b);node(b).classList.add("sel");return}
+ if(drag.handle&&drag.items[0][0].elements){drag.moved=true;resizeWithPush(drag,dx/zoom,dy/zoom);return}
  if(!drag.handle){let art=$('article'),r=art.getBoundingClientRect();if(e.clientY>r.bottom-32||e.clientY<r.top+32)art.scrollBy(0,e.clientY>r.bottom-32?28:-28)}
  if(drag.items.length>1&&!drag.handle){
 
@@ -216,14 +231,27 @@ document.onpointermove=e=>{
  o[key]=v
  }
  clamp(o);let n=node(o);for(let key of ['left','top','width','height'])n.style[key]=o[{left:'x',top:'y',width:'w',height:'h'}[key]]+'px'
- }}
+ }
+ if(drag.items.length>1&&drag.items[0][0].elements){
+ const group=drag.items.map(([o])=>o),plan=pushPlan(parent(group[0]),group)
+ if(plan)drag.groupMove={positions:group.map(({x,y})=>({x,y})),plan}
+ else group.forEach((b,i)=>{
+ const {x,y}=drag.groupMove?.positions[i]||drag.items[i][1]
+ Object.assign(b,{x,y});node(b).style.cssText=pos(b)
+ })
+ previewPush(drag,drag.groupMove?.plan)
+ }
+}
 document.onpointerup=e=>{
  const state=drag;drag=null
  if(!state?.moved)return
  if(state.ghost&&!dropTopic(state)){doc=state.old;refresh();notice('Drop inside a page with room for the topic.');return}
+ if(state.validSize)applyPush(state.validSize.plan)
+ if(state.groupMove)applyPush(state.groupMove.plan)
  if(state.column)remeasure(state.items[0][0])
  else if(!state.ghost&&!state.handle)transfer(e,state)
  if(!state.column&&state.items.some(([o])=>!o.overlap&&siblings(o).some(t=>t!==o&&!t.overlap&&hit(o,t)&&!state.items.some(([v])=>v===t)))){doc=state.old;refresh();notice('Overlap prevented. Enable Allow overlap to place here.');return}
  remember(state.old);refresh()
 }
 async function ready(){await Promise.all([document.fonts.ready,...all('#pages img').map(i=>i.decode().catch(()=>{}))])}
+

@@ -95,10 +95,22 @@ for(const name of ['Preview Schema','Preview Example'])actions[name]=()=>{
 let pending,rawSource=''
 function importDialog(raw=rawSource,exampleFile=false){
  pending=null
- show('Import content',ai+'<p>Choose a JSON, Markdown or text file, or paste its contents.</p><input id=upload type=file accept=".json,.md,.txt"><textarea id=raw style="height:22vh">'+esc(raw)+'</textarea>'+field('Import into',exampleFile?'New document':boxes().length||targetCount()>1||sourceMode===projectMode?'Append':'New document','target',['New document','Append','Selected page','Selected topic','Update by ID','Apply Revision'])+presetField()+importOptions()+btn('Preview import')+'<p>Append keeps your layout and '+targetCount()+'-page target. Extra topics go on placeholder pages. New document replaces the current project.</p><div id=report></div>')
+ show('Import content',ai+'<p>Choose a JSON, Markdown or text file, or paste its contents.</p><input id=upload type=file accept=".json,.md,.txt"><textarea id=raw style="height:22vh">'+esc(raw)+'</textarea>'+'<label>Import mode<select data-key=target><option value="New document">Replace</option><option>Append</option><option>Fill Empty Space</option><optgroup label="Advanced"><option>Selected page</option><option>Selected topic</option><option>Update by ID</option><option>Apply Revision</option></optgroup></select></label><p id=modeHelp></p>'+presetField()+importOptions()+btn('Preview import')+'<div id=report></div>')
  const modeField=$('[data-key=target]',modal)
+ const occupied=boxes().length||doc.pages.some(p=>p.ink?.length)||targetCount()>1
+ modeField.value=occupied||sourceMode===projectMode&&!exampleFile?'Append':'New document'
+ modeField.oninput=()=>modeField.dataset.chosen='yes'
  modeField.onchange=()=>{
  let target=modeField.value
+ $('#modeHelp').textContent=({
+ 'New document':'Replace the entire current sheet with the incoming document.',
+ 'Append':'Continue after the last occupied area. Add overflow pages as needed. Existing boxes stay in place.',
+ 'Fill Empty Space':'Search gaps on all existing pages. Only incoming boxes may be resized or repositioned. Ask before adding pages.',
+ 'Update by ID':'Revise matching IDs and add new IDs.',
+ 'Selected page':'Add topics on a specific page.',
+ 'Selected topic':'Insert elements into an existing topic.',
+ 'Apply Revision':'Review individual edits against the original sheet.'
+ })[target]
  $('[data-key=layoutPreset]',modal).parentElement.hidden=target==='Apply Revision'
  $('#where').parentElement.hidden=!['Selected topic','Selected page'].includes(target)
  for(let opt of $('#where').options)opt.disabled=target==='Selected topic'?!find(opt.value)?.elements:!find(opt.value)?.boxes
@@ -115,23 +127,39 @@ actions['Preview import']=()=>{
  rawSource=$('#raw').value;pending=null
  try{
  const incoming=rawSource.trim().startsWith('{')?JSON.parse(rawSource):null
+ const choice=$('[data-key=target]',modal)
+ if(!choice.dataset.chosen){
+ const hint=incoming?.document?.importMode
+ if(hint==='append')choice.value='Append'
+ if(hint==='fill')choice.value='Fill Empty Space'
+ if(hint==='update')choice.value='Update by ID'
+ }
+ choice.onchange()
  if(incoming?.schemaVersion==='2.0'){
  pending=validateV2(incoming)
- const target=$('[data-key=target]',modal)
- target.value=({append:'Append',new:'New document',update:'Update by ID'})[pending.document?.importMode]||target.value;target.onchange()
+
  $('#report').innerHTML='<h3>Grouped layout · 2.0</h3>'+pending.groups.map(g=>'<p>'+esc(g.title)+' · '+g.boxes.length+' boxes</p>').join('')+btn('Apply import','Apply import','primary')
  return
  }
  if(['editable','revision'].includes(incoming?.fileType))return reviewRevision(incoming)
  if($('[data-key=target]',modal).value==='Apply Revision')throw Error('Choose a content import mode for this file.')
- pending=parse(rawSource);if(pending.document?.importMode==='update')$('[data-key=target]',modal).value='Update by ID';else if(pending.document?.importMode==='append'&&$('[data-key=target]',modal).value!=='Update by ID')$('[data-key=target]',modal).value='Append';$('[data-key=target]',modal).onchange()
+ pending=parse(rawSource)
  $('#report').innerHTML='<h3>'+pending.topics.length+' topics</h3>'+duplicates(pending)+pending.topics.map(t=>'<div>'+esc(t.title)+' · '+t.elements.map(d=>esc(d.type)).join(', ')+'</div>').join('')+btn('Apply import','Apply import','primary')}
  catch(e){$('#report').textContent=e.message+' — source retained above.'}
 }
 async function applyImport(a,mode,opts={}){
+ if(mode==='Replace')mode='New document'
  check(mode!=='Apply Revision','Preview a revision JSON first.')
  let old=copy(doc),sel=selection.slice(),p=currentPage(),target=currentBox(),added=[]
  try{
+ if(['Append','Fill Empty Space'].includes(mode)){
+ doc=copy(old)
+ const result=await supplementalImport(a,mode,opts)
+ checkProject(doc);selection=[];remember(old);rawSource='';modal.close();refresh()
+ node(result.first)?.scrollIntoView({block:'nearest'})
+ notice('Added '+result.total+' boxes · '+result.extra+' extra pages')
+ return
+ }
  if(a.schemaVersion==='2.0'){
  await importGroups(a,mode);selection=[]
  if(mode==='New document')fileHandle=null
@@ -161,7 +189,132 @@ async function applyImport(a,mode,opts={}){
  checkProject(doc);if(mode==='New document')fileHandle=null;remember(old);rawSource='';modal.close();refresh();if(mode==='Append'&&added.length)node(find(added[0].id))?.scrollIntoView({block:'center'});else $('article').scrollTo(0,0)
  }catch(e){doc=old;selection=sel;refresh();throw e}
 }
-actions['Apply import']=async()=>{try{await applyImport(pending,values().target,importSettings())}catch(e){alert(e.message)}}
+actions['Apply import']=async()=>{
+ const mode=values().target
+ if(mode==='New document'&&(boxes().length||doc.pages.some(p=>p.ink?.length))&&!confirm('Replace the current sheet and all its content?'))return
+ const button=$('[data-cmd="Apply import"]',modal)
+ if(button)button.disabled=true
+ try{await applyImport(pending,mode,importSettings())}
+ catch(e){if(e.message.startsWith('Import canceled'))notice(e.message);else alert(e.message)}
+ finally{if(button)button.disabled=false}
+}
 for(let [i,name] of ['Circuit laws','Signals','Final exam'].entries())actions[name]=()=>importDialog(JSON.stringify(samples[i],null,2),true)
 try{let a=localStorage.getItem('sheet-v1');if(a)doc=checkProject(JSON.parse(a));else setPreset(doc,defaultPreset())}catch{notice('Recovery unavailable')}
 startStudio();refresh();ready().then(audit)
+
+// Supplemental imports are measured in isolation. Only the new boxes are candidates.
+async function supplementalImport(data,mode,opts){
+ const source=doc,fill=mode==='Fill Empty Space',a=copy(data)
+ const current=doc.pages.find(p=>!p.locked)
+ check(current,'Unlock a page before importing supplemental content.')
+ const stage=page()
+ doc={...source,pages:[stage],groups:[],targetPages:1}
+ try{
+ if(a.schemaVersion==='2.0'){
+ for(const g of a.groups){
+ delete g.preferredPage
+ for(const b of g.boxes){
+ delete b.page;delete b.x;delete b.y
+ if(opts.preset){b.style={...opts.preset.style,...b.style};b.layout={...opts.preset.layout,...b.layout}}
+ if(opts.section)b.section=opts.section
+ }
+ }
+ await importGroups(a,'Append')
+ }else{
+ for(const t of a.topics){
+ const {elements,...meta}=t
+ const b={...box(),title:t.title,id:t.id,meta,section:opts.section||''}
+ if(opts.preset){b.layout=copy(opts.preset.layout);b.style=copy(opts.preset.style)}
+ b.elements=elements.map(d=>({...element(d.type),id:d.id,data:imported(d)}))
+ stage.boxes.push(b)
+ }
+ draw();await ready()
+ pack(stage.boxes.slice(),[stage],true,true)
+ }
+ const incoming=boxes(),groups=doc.groups
+ doc=source
+ check(incoming.length,'There are no boxes to import.')
+ const taken=new Set([...objects(),...(doc.groups||[])].map(o=>o.id))
+ function unique(id){
+ while(taken.has(id))id=uid()
+ taken.add(id);return id
+ }
+ const map=new Map()
+ for(const g of groups){const id=g.id;g.id=unique(id);map.set(id,g.id)}
+ if(groups.length)(doc.groups??=[]).push(...groups)
+ for(const b of incoming){
+ if(b.groupId)b.groupId=map.get(b.groupId)
+ b.id=unique(b.id);if(b.meta)b.meta.id=b.id
+ for(const e of b.elements){e.id=unique(e.id);e.data.id=e.id}
+ }
+ const last=doc.pages.findLastIndex(p=>p.boxes.length||p.ink?.length)
+ const areas=new Map()
+ for(const [i,p] of doc.pages.entries()){
+ if(p.locked||!fill&&i<last)continue
+ const r=safe(p)
+ if(!fill&&i===last){
+ const y=Math.max(r.y,...p.boxes.map(b=>b.y+b.h+style(p).gap))
+ r.h-=y-r.y;r.y=y
+ }
+ areas.set(p,r)
+ }
+ const waiting=[]
+ const ordered=fill?[...incoming].sort((b,c)=>c.w*c.h-b.w*b.h):incoming
+ for(const b of ordered){
+ if(!seatSupplement(b,areas,fill))waiting.push(b)
+ }
+ if(waiting.length&&fill&&!confirm(waiting.length+' of '+incoming.length+' boxes did not fit. Add overflow pages for those boxes? Cancel keeps your original sheet unchanged.'))throw new Error('Import canceled. Your sheet is unchanged.')
+ const extra=new Map()
+ for(const b of waiting){
+ if(seatSupplement(b,extra,false))continue
+ const p=page()
+ doc.targetPages??=doc.pages.length
+ doc.pages.push(p);extra.set(p,safe(p))
+ check(seatSupplement(b,extra,false),'“'+b.title+'” is larger than the available page. Resize the incoming box and try again.')
+ }
+ return {first:incoming[0],total:incoming.length,extra:extra.size}
+ }finally{doc=source}
+}
+
+function seatSupplement(b,areas,fill){
+ for(const [p,r] of areas){
+ if(r.h<=0)continue
+ const used=obstacles(p,p.boxes.slice())
+ for(const ink of p.ink||[]){
+ if(!ink.points?.length)continue
+ const padding=(ink.weight||1)/2
+ used.push(bounds(ink.points.map(([x,y])=>({x:x-padding,y:y-padding,w:padding*2,h:padding*2}))))
+ }
+ // Measuring against the destination also accounts for page-specific typography.
+ p.boxes.push(b)
+ let accepted=false
+ try{
+ const original=copy(b),s=style(p)
+ const widths=[b.w]
+ const flexible=fill&&!fixedGeometry(b)&&!b.locked&&!b.elements.some(e=>e.locked||fixedGeometry(e))
+ if(flexible){
+ const edges=[r.x,...used.map(t=>t.x+t.w)]
+ const ends=[r.x+r.w,...used.map(t=>t.x)]
+ const gaps=new Set()
+ for(const x of edges)for(const end of ends){
+ const w=Math.floor((end-x)*100)/100
+ if(w>=48&&w<=r.w&&Math.abs(w-b.w)>1)gaps.add(w)
+ }
+ widths.push(...[...gaps].sort((x,y)=>Math.abs(b.w-x)-Math.abs(b.w-y)).slice(0,12))
+ }
+ for(const w of widths){
+ if(w>r.w+.01)continue
+ if(w!==original.w){
+ Object.assign(b,copy(original),{w})
+ try{fit(b)}catch{continue}
+ const inner=room(b)
+ if(b.elements.some(e=>outside(e,inner)||measure(e,style(e)).wide))continue
+ }
+ const spot=place(b,r,used,fill?0:s.gap)||(!fill&&place(b,r,used,0))
+ if(spot){Object.assign(b,spot);accepted=true;return true}
+ }
+ Object.assign(b,original)
+ }finally{if(!accepted)p.boxes.pop()}
+ }
+ return false
+}

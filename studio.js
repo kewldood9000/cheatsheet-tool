@@ -153,6 +153,10 @@ function transfer(e,drag){
  o.x=(e.clientX-r.left)/zoom-8;o.y=(e.clientY-r.top)/zoom-5;clamp(o);reveal(o)
 }
 function utilization(){
+ const count=overflowIds(alerts).size
+ const fix=$('#fixOverflow')
+ if(fix&&fix.dataset.reportFor!==String(count))$('#fixResult').textContent=''
+ if(fix){fix.disabled=!count;fix.textContent='Fix all overflow'+(count?' ('+count+')':'')}
  let viewport=$('article').getBoundingClientRect(),p=currentPage(),largest=0
  for(let t of doc.pages){let r=node(t).getBoundingClientRect(),h=Math.min(r.bottom,viewport.bottom)-Math.max(r.top,viewport.top);if(h>largest){p=t;largest=h}}
  let a=safe(p),used=sum(p.boxes.map(b=>b.w*b.h))
@@ -199,6 +203,7 @@ async function openProject(){
  }catch(err){if(err.name!=='AbortError'){if(err.name==='SecurityError')$('#open').click();else alert(err.message)}}
 }
 function startStudio(){
+ actions['Fix all overflow']=fixAllOverflow
  Object.assign(actions,{
  Open:openProject,Save:()=>manualSave(),'Save As':()=>manualSave(true),
  'Apply layout':()=>{modal.close();change(()=>doc=proposal)},
@@ -224,6 +229,7 @@ function startStudio(){
  treeLevel([-1,'less','more',3,-1][i])
  if(i===4){reveal(selected());navigate();$('#outline .on')?.scrollIntoView({block:'nearest'})}
  })
+ $('#usage').insertAdjacentHTML('afterend','<button id="fixOverflow" data-cmd="Fix all overflow" title="Repair overflowing content on every page. Locked items stay fixed. Undo with Ctrl+Z.">Fix all overflow</button><small id="fixResult" role="status"></small>')
  $('#outline').onclick=e=>{
  let key=e.target.dataset.cmd
  if(key?.startsWith('topicGroup:')){e.preventDefault();choose(find(key.slice(11)));actions['Select group']();return}
