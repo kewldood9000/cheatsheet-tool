@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "title": "Circuit analysis",
+  "subject": "",
+  "width": 8.5,
+  "height": 11,
+  "margins": [
+    0.35,
+    0.35,
+    0.35,
+    0.35
+  ],
+  "even": null,
+  "duplex": false,
+  "style": {
+    "font": "Arial",
+    "body": 6,
+    "minimum": 6,
+    "formula": 6,
+    "heading": 8,
+    "line": 1.22,
+    "paragraph": 1,
+    "padding": 5,
+    "gap": 6,
+    "spacing": 4,
+    "border": 1,
+    "borderStyle": "solid",
+    "edge": "#64748b",
+    "header": "#dce8f3",
+    "background": "#ffffff",
+    "ink": "#15283c",
+    "graphColor": "#007a72",
+    "cell": 2,
+    "names": true,
+    "align": "left",
+    "scale": 1
+  },
+  "pages": [
+    {
+      "id": "u26673d24-20fa-456c-9a71-fa24f7182373",
+      "title": "Page",
+      "style": {},
+      "boxes": [
+        {
+          "id": "laws",
+          "x": 33.599999999999994,
+          "y": 33.599999999999994,
+          "w": 371.4,
+          "h": 59,
+          "style": {},
+          "locked": false,
+          "title": "Circuit laws",
+          "elements": [
+            {
+              "id": "ohm",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "V=IR",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Ohm’s Law",
+                "id": "ohm",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "kcl",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\sum I_{in}=\\sum I_{out}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Kirchhoff’s Current Law",
+                "id": "kcl",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "kvl",
+              "x": 0,
+              "y": 16,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\sum V=0",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Loop voltage law",
+                "id": "kvl",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "laws",
+            "title": "Circuit laws"
+          }
+        },
+        {
+          "id": "divide",
+          "x": 411,
+          "y": 33.599999999999994,
+          "w": 371.4,
+          "h": 59,
+          "style": {},
+          "locked": false,
+          "title": "Divider rules",
+          "elements": [
+            {
+              "id": "divide-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "V_o=V_i\\frac{R_2}{R_1+R_2}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Voltage divider",
+                "id": "divide-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "divide-1",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Unloaded output across $R_2$.",
+                "name": "",
+                "id": "divide-1",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "divide-2",
+              "x": 0,
+              "y": 16,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "I_1=I_T\\frac{R_2}{R_1+R_2}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Parallel current",
+                "id": "divide-2",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "divide",
+            "title": "Divider rules",
+            "preferredPage": 1
+          }
+        },
+        {
+          "id": "nodes",
+          "x": 33.599999999999994,
+          "y": 98.6,
+          "w": 371.4,
+          "h": 80,
+          "style": {},
+          "locked": false,
+          "title": "Nodal analysis",
+          "elements": [
+            {
+              "id": "nodes-0",
+              "x": 0,
+              "y": 0,
+              "w": 359.4,
+              "h": 33,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Choose a reference node.",
+                  "Label voltages and write KCL.",
+                  "Solve the simultaneous equations."
+                ],
+                "name": "",
+                "id": "nodes-0",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "nodes-1",
+              "x": 0,
+              "y": 37,
+              "w": 359.4,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "I_{ab}=(V_a-V_b)/R",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Branch current",
+                "id": "nodes-1",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "nodes",
+            "title": "Nodal analysis",
+            "preferredPage": 1
+          }
+        },
+        {
+          "id": "mesh",
+          "x": 411,
+          "y": 98.6,
+          "w": 371.4,
+          "h": 80,
+          "style": {},
+          "locked": false,
+          "title": "Mesh analysis",
+          "elements": [
+            {
+              "id": "mesh-0",
+              "x": 0,
+              "y": 0,
+              "w": 359.4,
+              "h": 33,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Assign clockwise loop currents.",
+                  "Write KVL around each loop.",
+                  "Use differences on shared branches."
+                ],
+                "name": "",
+                "id": "mesh-0",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "mesh-1",
+              "x": 0,
+              "y": 37,
+              "w": 359.4,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "V=R(I_1-I_2)",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Shared resistor drop",
+                "id": "mesh-1",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "mesh",
+            "title": "Mesh analysis",
+            "preferredPage": 1
+          }
+        }
+      ]
+    }
+  ],
+  "mode": "Balanced"
+}

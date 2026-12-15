@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "1.0",
+  "document": {
+    "title": "Signals and systems",
+    "requestedPages": 1
+  },
+  "topics": [
+    {
+      "id": "dft",
+      "title": "Discrete Fourier transform",
+      "preferredPage": 1,
+      "elements": [
+        {
+          "id": "dft-0",
+          "type": "formula",
+          "name": "DFT",
+          "latex": "X[k]=\\sum_{n=0}^{N-1}x[n]e^{-j2\\pi kn/N}"
+        },
+        {
+          "id": "dft-1",
+          "type": "formula",
+          "name": "Inverse DFT",
+          "latex": "x[n]=\\frac1N\\sum_{k=0}^{N-1}X[k]e^{j2\\pi kn/N}"
+        },
+        {
+          "id": "dft-2",
+          "type": "condition",
+          "text": "Circular shift by $m$ multiplies each bin by $e^{-j2\\pi km/N}$."
+        }
+      ]
+    },
+    {
+      "id": "fourier",
+      "title": "Continuous Fourier transform",
+      "preferredPage": 1,
+      "elements": [
+        {
+          "id": "fourier-0",
+          "type": "formula",
+          "name": "Forward transform",
+          "latex": "X(f)=\\int_{-\\infty}^{\\infty}x(t)e^{-j2\\pi ft}\\,dt"
+        },
+        {
+          "id": "fourier-1",
+          "type": "formula",
+          "name": "Time delay",
+          "latex": "x(t-t_0)\\leftrightarrow X(f)e^{-j2\\pi ft_0}"
+        },
+        {
+          "id": "fourier-2",
+          "type": "graph",
+          "name": "Unit cosine spectrum",
+          "points": [
+            [
+              -1,
+              0.5
+            ],
+            [
+              1,
+              0.5
+            ]
+          ],
+          "curves": [],
+          "stem": true,
+          "xMin": -2,
+          "xMax": 2,
+          "yMin": 0,
+          "yMax": 1,
+          "xLabel": "f (Hz)",
+          "yLabel": "Weight"
+        }
+      ]
+    },
+    {
+      "id": "fft",
+      "title": "Radix-2 FFT",
+      "preferredPage": 1,
+      "elements": [
+        {
+          "id": "fft-0",
+          "type": "procedure",
+          "steps": [
+            "Split even and odd samples.",
+            "Transform each half recursively.",
+            "Combine using twiddle factors."
+          ]
+        },
+        {
+          "id": "fft-1",
+          "type": "formula",
+          "name": "Butterfly",
+          "latex": "X[k]=E[k]+W_N^k O[k]"
+        },
+        {
+          "id": "fft-2",
+          "type": "formula",
+          "name": "Paired bin",
+          "latex": "X[k+N/2]=E[k]-W_N^k O[k]"
+        }
+      ]
+    },
+    {
+      "id": "alias",
+      "title": "Sampling and aliasing",
+      "preferredPage": 1,
+      "elements": [
+        {
+          "id": "alias-0",
+          "type": "formula",
+          "name": "Sampling period",
+          "latex": "T_s=1/F_s"
+        },
+        {
+          "id": "alias-1",
+          "type": "formula",
+          "name": "Baseband alias",
+          "latex": "f_a=|f-kF_s|"
+        },
+        {
+          "id": "alias-2",
+          "type": "condition",
+          "text": "Choose nearest integer $k$ to $f/F_s$."
+        },
+        {
+          "id": "alias-3",
+          "type": "warning",
+          "text": "Sample above twice the highest baseband frequency to avoid overlap."
+        }
+      ]
+    }
+  ]
+}

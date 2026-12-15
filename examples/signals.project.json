@@ -1,0 +1,371 @@
+{
+  "version": 1,
+  "title": "Signals and systems",
+  "subject": "",
+  "width": 8.5,
+  "height": 11,
+  "margins": [
+    0.35,
+    0.35,
+    0.35,
+    0.35
+  ],
+  "even": null,
+  "duplex": false,
+  "style": {
+    "font": "Arial",
+    "body": 6,
+    "minimum": 6,
+    "formula": 6,
+    "heading": 8,
+    "line": 1.22,
+    "paragraph": 1,
+    "padding": 5,
+    "gap": 6,
+    "spacing": 4,
+    "border": 1,
+    "borderStyle": "solid",
+    "edge": "#64748b",
+    "header": "#dce8f3",
+    "background": "#ffffff",
+    "ink": "#15283c",
+    "graphColor": "#007a72",
+    "cell": 2,
+    "names": true,
+    "align": "left",
+    "scale": 1
+  },
+  "pages": [
+    {
+      "id": "u6e0a2f68-34d7-48d7-af40-e3f428af5249",
+      "title": "Page",
+      "style": {},
+      "boxes": [
+        {
+          "id": "dft",
+          "x": 33.599999999999994,
+          "y": 33.599999999999994,
+          "w": 371.4,
+          "h": 71,
+          "style": {},
+          "locked": false,
+          "title": "Discrete Fourier transform",
+          "elements": [
+            {
+              "id": "dft-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 13,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "X[k]=\\sum_{n=0}^{N-1}x[n]e^{-j2\\pi kn/N}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "DFT",
+                "id": "dft-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "dft-1",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 13,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "x[n]=\\frac1N\\sum_{k=0}^{N-1}X[k]e^{j2\\pi kn/N}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Inverse DFT",
+                "id": "dft-1",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "dft-2",
+              "x": 0,
+              "y": 17,
+              "w": 177.7,
+              "h": 23,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Circular shift by $m$ multiplies each bin by $e^{-j2\\pi km/N}$.",
+                "name": "",
+                "id": "dft-2",
+                "type": "condition"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "dft",
+            "title": "Discrete Fourier transform",
+            "preferredPage": 1
+          }
+        },
+        {
+          "id": "fourier",
+          "x": 411,
+          "y": 33.599999999999994,
+          "w": 371.4,
+          "h": 238,
+          "style": {},
+          "locked": false,
+          "title": "Continuous Fourier transform",
+          "elements": [
+            {
+              "id": "fourier-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "X(f)=\\int_{-\\infty}^{\\infty}x(t)e^{-j2\\pi ft}\\,dt",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Forward transform",
+                "id": "fourier-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "fourier-1",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "x(t-t_0)\\leftrightarrow X(f)e^{-j2\\pi ft_0}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Time delay",
+                "id": "fourier-1",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "fourier-2",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 191,
+              "style": {},
+              "locked": false,
+              "data": {
+                "curves": [],
+                "points": [
+                  [
+                    -1,
+                    0.5
+                  ],
+                  [
+                    1,
+                    0.5
+                  ]
+                ],
+                "stem": true,
+                "grid": true,
+                "xMin": -2,
+                "xMax": 2,
+                "yMin": 0,
+                "yMax": 1,
+                "xLabel": "f (Hz)",
+                "yLabel": "Weight",
+                "annotation": "",
+                "ratio": 2,
+                "name": "Unit cosine spectrum",
+                "id": "fourier-2",
+                "type": "graph"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "fourier",
+            "title": "Continuous Fourier transform",
+            "preferredPage": 1
+          }
+        },
+        {
+          "id": "fft",
+          "x": 33.599999999999994,
+          "y": 110.6,
+          "w": 371.4,
+          "h": 80,
+          "style": {},
+          "locked": false,
+          "title": "Radix-2 FFT",
+          "elements": [
+            {
+              "id": "fft-0",
+              "x": 0,
+              "y": 0,
+              "w": 359.4,
+              "h": 33,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Split even and odd samples.",
+                  "Transform each half recursively.",
+                  "Combine using twiddle factors."
+                ],
+                "name": "",
+                "id": "fft-0",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "fft-1",
+              "x": 0,
+              "y": 37,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "X[k]=E[k]+W_N^k O[k]",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Butterfly",
+                "id": "fft-1",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "fft-2",
+              "x": 181.7,
+              "y": 37,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "X[k+N/2]=E[k]-W_N^k O[k]",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Paired bin",
+                "id": "fft-2",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "fft",
+            "title": "Radix-2 FFT",
+            "preferredPage": 1
+          }
+        },
+        {
+          "id": "alias",
+          "x": 33.599999999999994,
+          "y": 196.6,
+          "w": 371.4,
+          "h": 68,
+          "style": {},
+          "locked": false,
+          "title": "Sampling and aliasing",
+          "elements": [
+            {
+              "id": "alias-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "T_s=1/F_s",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Sampling period",
+                "id": "alias-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "alias-1",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "f_a=|f-kF_s|",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Baseband alias",
+                "id": "alias-1",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "alias-2",
+              "x": 0,
+              "y": 16,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Choose nearest integer $k$ to $f/F_s$.",
+                "name": "",
+                "id": "alias-2",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "alias-3",
+              "x": 181.7,
+              "y": 16,
+              "w": 177.7,
+              "h": 21,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Sample above twice the highest baseband frequency to avoid overlap.",
+                "name": "",
+                "id": "alias-3",
+                "type": "warning"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "alias",
+            "title": "Sampling and aliasing",
+            "preferredPage": 1
+          }
+        }
+      ]
+    }
+  ],
+  "mode": "Balanced"
+}

@@ -1,0 +1,127 @@
+'use strict';
+const modal=$('dialog'),ai=btn('Generate AI Prompt','Generate AI Prompt','primary')
+$('#file').innerHTML=btn('Import Content')+ai
+buildToolbar()
+actions.Close=()=>modal.close()
+function show(title,html){
+ modal.innerHTML='<div style="float:right">'+btn('Close')+'</div><h2>'+title+'</h2>'+html
+ if(!modal.open)modal.showModal()
+}
+function values(){return Object.fromEntries(all('[data-key]',modal).map(n=>[n.dataset.key,val(n)]))}
+function preset(k,v){let name=prompt('Preset name');if(name)try{localStorage.setItem(k+'/'+name,JSON.stringify(v))}catch{alert('Could not save preset')}}
+function presets(k,apply){
+ try{return Object.keys(localStorage).filter(x=>x.startsWith(k+'/')).map(x=>{actions['load:'+x]=()=>apply(JSON.parse(localStorage.getItem(x)));return btn(x.slice(k.length+1),'load:'+x)}).join('')}catch{return ''}
+}
+const guide='<p>Study in ChatGPT. Generate and copy a prompt here, paste it into that same study conversation and download the resulting .cheatsheet.json. Use Import Content, check the preview and apply. Review packing and validation, refine individual boxes, save a project, then export a PDF.</p>'
+actions.Help=()=>show('Study session workflow',guide+ai+'<p>Ctrl + S save, Z undo, Y or Shift + Z redo, C copy, V paste, D duplicate. Delete removes a selection. Arrows move by one pixel, Shift by ten. Escape clears selection. Ctrl-click selects siblings. Hold Alt to bypass object snapping. Drag a header to move a topic. Use the corner handle to resize.</p><p>Use $math$, **bold**, *italic* and lines starting with - for bullets. See README for graph and import syntax. Geometry uses 96 px per inch. Preview opens a real-size window. Enter the monitor diagonal and native resolution, then check the one-inch line with a ruler. Print at actual size without browser headers, footers or extra margins.</p>')
+actions.New=()=>show('New project',field('Title','Untitled cheatsheet')+field('Printable pages',1)+field('Double sided',false)+buttons('Create|Import Content')+ai+'<h3>Try an example</h3>'+buttons('Circuit laws|Signals|Final exam'))
+actions.Create=()=>{let v=values();if(!Number.isInteger(v['Printable pages'])||v['Printable pages']<1||v['Printable pages']>100)return alert('Use 1–100 pages')
+ change(()=>{fileHandle=null;doc=fresh();doc.title=v.Title;doc.duplex=v['Double sided'];doc.pages=Array.from({length:v['Printable pages']},page)});modal.close()}
+function setup(v={}){
+ let m=v.margins||doc.margins,q=v.even||doc.even||m
+ let fields=(a,prefix)=>a.map((x,i)=>field(prefix+['Top','Right','Bottom','Left'][i],+(x*unit).toFixed(4),prefix+i)).join('')
+ show('Page setup',field('Paper','Custom','paper',['Custom','Letter','A4'])+field('Orientation',doc.width>doc.height?'Landscape':'Portrait','orientation',['Portrait','Landscape'])+field('Target pages',targetCount(),'count')+(excess()?'<p>'+pageSummary()+'. Extra pages remain editable until emptied.</p>':'')+field('Double sided',doc.duplex,'duplex')+field('Width in',doc.width,'width')+field('Height in',doc.height,'height')+'<h3>Printer margins · '+(unit===1?'inches':'millimeters')+'</h3>'+buttons('Switch units|Save margins')+presets('printer',setup)+field('Set all','', 'all')+'<div class=split><div>'+fields(m,'odd')+'</div><div>'+field('Separate even pages',!!(v.even||doc.even),'separate')+fields(q,'even')+'</div></div>'+btn('Apply page setup'))
+ $('[data-key=all]',modal).oninput=e=>all('[data-key^=odd],[data-key^=even]',modal).forEach(n=>n.value=e.target.value)
+}
+function margins(){let v=values(),get=p=>[0,1,2,3].map(i=>v[p+i]/unit);return {margins:get('odd'),even:v.separate?get('even'):null}}
+actions['Page setup']=()=>setup()
+actions['Switch units']=()=>{let v=margins();unit=unit===1?25.4:1;setup(v)}
+actions['Save margins']=()=>preset('printer',margins())
+actions['Apply page setup']=()=>{
+ let v=values(),[w,h]=v.paper==='A4'?[210/25.4,297/25.4]:v.paper==='Letter'?[8.5,11]:[v.width,v.height]
+ if((v.orientation==='Landscape')!==(w>h))[w,h]=[h,w]
+ if(!Number.isInteger(v.count)||v.count<1||v.count>100)return alert('Use 1–100 pages.')
+ change(()=>{Object.assign(doc,margins(),{width:w,height:h,duplex:v.duplex});doc.targetPages=v.count;while(doc.pages.length>v.count&&!doc.pages.at(-1).boxes.length&&!doc.pages.at(-1).ink?.length)doc.pages.pop();while(doc.pages.length<v.count)doc.pages.push(page());if(!excess())delete doc.targetPages;checkProject(doc);boxes().filter(b=>!locked(b)).forEach(clamp)})
+ modal.close()
+}
+const looks={Standard:base,Compact:{body:6,padding:3,spacing:2,gap:4},'High Density':{body:6,formula:6,heading:8,padding:2,spacing:2,gap:2,line:1.1},'Black and White':{header:'#ffffff',edge:'#000000',ink:'#000000',graphColor:'#000000'},'Color-Coded Topics':{}}
+function format(s=doc.style){
+ show('Global formatting',Object.keys(looks).map(k=>btn(k)).join('')+presets('format',format)+'<div style="columns:2;column-gap:30px">'+styleFields(null)+'</div>'+buttons('Save format|Apply style'))
+ all('[data-key]',modal).forEach(n=>{let v=s[n.dataset.key.slice(6)];if(n.type==='checkbox')n.checked=v;else n.value=v})
+}
+for(let k in looks)actions[k]=()=>{format({...base,...looks[k]});modal.dataset.palette=k}
+actions.Formatting=()=>{modal.dataset.palette='';format()}
+function readStyle(){return Object.fromEntries(Object.entries(values()).map(([k,v])=>[k.slice(6),v]))}
+actions['Save format']=()=>preset('format',readStyle())
+actions['Apply style']=()=>{change(()=>{doc.style=readStyle();if(modal.dataset.palette==='Color-Coded Topics')boxes().forEach((b,i)=>b.style.header??=['#e5dbff','#d2f0ed','#ffebc7'][i%3])});modal.close()}
+const prefs='Academic subject|Course|Exam|Printable pages|Physical sheets|Printing|Detail|Density|Preferred types|Grouping|Historical exam priorities|Formula naming|Additional instructions'.split('|')
+const toggles='Worked examples|Procedures|Definitions|Concepts|Short-answer theory|Common mistakes|Graphs|Tables|Conditions'.split('|')
+function schema(){
+ return 'Version 1.0. Root requires schemaVersion "1.0" and topics array. Optional document {title:string, subject:string, requestedPages:integer 1–100, duplex:boolean, importMode:"append" or "new"}. Each topic requires title and elements array. Optional priority high/medium/low, preferredPage (1-based), preferredWidth (px). Give each topic and element a globally unique stable id starting with a letter, then letters/digits/_/- up to 100 characters. Every element needs type; name optional. The following type registry shows field shapes and sample values. Replace sample content. Required fields by type are '+Object.entries(types).map(([t,f])=>[t,requiredFields.filter(k=>k in f).join(",")]).filter(([,k])=>k).map(a=>a.join(".")).join(", ")+'.  Graph needs curves or points. Other fields optional. Use only these types:\n'+JSON.stringify(types,null,1)+'\nArrays of strings for steps, headers, definitions, curves. Table rows are arrays of strings; widths are percentages. Graph curves use x, pi, + - * / ^, sin cos abs exp sqrt log tan, explicit multiplication. For piecewise use "x^2;0;3" (expression;min;max). points are numeric [x,y] pairs. Set curves:[] for data only, stem:true for spectra. Images require embedded base64 data URLs; omit images if unavailable.'
+}
+const directMode='Direct uploads · full study chat',projectMode='Project · this topic chat only'
+let sourceMode=directMode
+function makePrompt(v){
+ const topic=v['Study source']===projectMode
+ const intro=topic?'You are in an existing project. Extract everything learned in THIS conversation only, from the first exchange through the latest correction. Infer its specific topic or topics from our discussion. Use available project files and instructions to clarify notation, facts and conventions for these topics only. Exclude unrelated project material and other chats. Trace each question, follow-up, worked solution, misconception, correction, shortcut, edge case and exam hint. Consolidate repetitions, keep the final corrected reasoning and explain why common wrong approaches fail. This file will be appended alongside files from other topic chats. Set document.importMode to "append". Prefix all IDs with a short stable topic slug. The page budget applies to the combined sheet. Do not pad or truncate this topic to fill it. ':'Use the entire existing study conversation and all directly uploaded materials, including lectures, previous exam patterns, instructor conventions, corrections, problem-solving methods and my weak areas. '
+ return intro+'Infer unspecified preferences from context. Produce a complete academic import for Cheatsheet Builder, which handles layout locally. Group related content in logical exam order. Include descriptive formula names, units, symbols, assumptions, applicability, exceptions, common errors and ordered solution methods where relevant. Preserve important intermediate steps. Include complete formulas, variable definitions, relevant graphs and tables, worked examples, conceptual explanations and short-answer theory. Respect explicit preferences below. Prioritize past exam questions. Flag uncertainty separately. Do not invent facts or silently omit important topics to meet the page budget. Keep content editable. Use a separate formula element for each main equation, with a concise name, raw KaTeX-compatible latex, boolean display, and separate string fields for description, variables and conditions. Use inline math only for short references. Use text for prose, procedure.steps for ordered instructions and variables.definitions for glossaries. Use table elements for comparisons, never Markdown tables, screenshots or aligned spaces. Supply headers and rectangular rows of matching length, quote even numeric cells, and use widths:[] for automatic sizing or positive percentages totaling 100. Use graph elements for plots with explicit axis bounds and labels. Keep every type and its fields directly on the element, without a data wrapper. Do not supply coordinates, font sizes, styling or native project fields.\n'+JSON.stringify(Object.fromEntries(Object.entries(v).filter(([,x])=>x&&x!=='Infer')))+'\n'+schema()+'\nUse raw LaTeX without delimiters in latex, $...$ for inline math in prose. Escape every backslash in JSON (e.g. "\\\\frac{a}{b}"). Example valid file:\n'+JSON.stringify(example)+'\nValidate by parsing JSON, checking version, fields, unique stable IDs, escaping, complete coverage and math. Create and attach an actual downloadable UTF-8 file named '+(topic?'Course_Topic.cheatsheet.json':'Course_Exam.cheatsheet.json')+', substituting appropriate names. Return the download link and a short coverage summary with any omissions. Do not just paste JSON. Only if file creation is unavailable return the entire valid JSON in one code block without commentary inside.'
+}
+function generator(v={}){
+ show('Generate AI Prompt','<div id=promptMode>'+field('Study source',v['Study source']||sourceMode,'Study source',[directMode,projectMode])+'<p></p></div><div class=split><div>'+prefs.map(k=>field(k,v[k]??'',k)).join('')+toggles.map(k=>field(k,v[k]||'Infer',k,['Infer','Yes','No'])).join('')+'</div><div style="position:sticky;top:0;align-self:start"><textarea readonly id=prompt></textarea><div class=row>'+btn('Copy Prompt','Copy Prompt','primary')+buttons('Download TXT|Reset to Defaults|Use Current Project Settings|Preview Schema|Preview Example|Import Generated File|Save preset')+presets('prompt',generator)+'</div><p id=feedback></p></div></div>')
+ let update=()=>{
+  sourceMode=values()['Study source']
+  $('#promptMode p').textContent=sourceMode===projectMode?'Collect only what you learned in this chat. Append one file per topic to the same document.':'Cover the conversation and its directly uploaded study materials.'
+  $('#prompt').value=makePrompt(values())
+ }
+ all('[data-key]',modal).forEach(n=>n.oninput=update);update()
+}
+actions['Generate AI Prompt']=actions['Use Current Project Settings']=()=>generator({'Academic subject':doc.subject,Exam:doc.title,'Printable pages':targetCount(),'Physical sheets':Math.ceil(targetCount()/(doc.duplex?2:1)),Printing:doc.duplex?'Double sided':'Single sided',Density:doc.mode,'Additional instructions':'Paper '+doc.width+' × '+doc.height+' inches. Margins TRBL in inches '+doc.margins.join(', ')})
+actions['Reset to Defaults']=()=>generator()
+actions['Save preset']=()=>{let v=values();preset('prompt',v);generator(v)}
+actions['Copy Prompt']=async()=>{let t=makePrompt(values());$('#prompt').value=t;try{await navigator.clipboard.writeText(t);$('#feedback').textContent='Full prompt copied'}catch{$('#prompt').select();$('#feedback').textContent=document.execCommand('copy')?'Copied':'Press Ctrl+C'}}
+actions['Download TXT']=()=>download('Study-prompt.txt',makePrompt(values()))
+actions['Preview Schema']=()=>$('#prompt').value=JSON.stringify(importSchema(),null,2)
+actions['Preview Example']=()=>$('#prompt').value=JSON.stringify(example,null,2)
+let pending,rawSource=''
+function importDialog(raw=rawSource,exampleFile=false){
+ pending=null
+ show('Import content',ai+'<p>Choose a JSON, Markdown or text file, or paste its contents.</p><input id=upload type=file accept=".json,.md,.txt"><textarea id=raw style="height:22vh">'+esc(raw)+'</textarea>'+field('Import into',exampleFile?'New document':boxes().length||targetCount()>1||sourceMode===projectMode?'Append':'New document','target',['New document','Append','Selected page','Selected topic','Update by ID'])+importOptions()+btn('Preview import')+'<p>Append keeps your layout and '+targetCount()+'-page target. Extra topics go on placeholder pages. New document replaces the current project.</p><div id=report></div>')
+ const modeField=$('[data-key=target]',modal)
+ modeField.onchange=()=>{
+ let target=modeField.value
+ $('#where').parentElement.hidden=!['Selected topic','Selected page'].includes(target)
+ for(let opt of $('#where').options)opt.disabled=target==='Selected topic'?!find(opt.value)?.elements:!find(opt.value)?.boxes
+ $('#where').value=target==='Selected topic'?currentBox()?.id||boxes()[0]?.id:currentPage().id
+ $('#incoming').parentElement.hidden=target==='Selected topic'
+ }
+ modeField.onchange()
+ $('#upload').onchange=async e=>{$('#raw').value=await e.target.files[0].text();actions['Preview import']()}
+ $('#raw').oninput=()=>{pending=null;rawSource=$('#raw').value;$('#report').textContent=''}
+ if(raw)actions['Preview import']()
+}
+actions['Import Content']=actions['Import Generated File']=()=>importDialog()
+actions['Preview import']=()=>{
+ rawSource=$('#raw').value;pending=null
+ try{pending=parse(rawSource);if(pending.document?.importMode==='append')$('[data-key=target]',modal).value='Append';$('[data-key=target]',modal).onchange()
+ $('#report').innerHTML='<h3>'+pending.topics.length+' topics</h3>'+duplicates(pending)+pending.topics.map(t=>'<div>'+esc(t.title)+' · '+t.elements.map(d=>esc(d.type)).join(', ')+'</div>').join('')+btn('Apply import','Apply import','primary')}
+ catch(e){$('#report').textContent=e.message+' — source retained above.'}
+}
+async function applyImport(a,mode,opts={}){
+ let old=copy(doc),sel=selection.slice(),p=currentPage(),target=currentBox(),added=[]
+ try{
+ if(opts.where&&mode!=='New document'){let dest=find(opts.where);if(dest?.boxes)p=dest;else if(dest?.elements){target=dest;p=parent(dest)}}
+ if(mode==='New document'){
+ let v=a.document||{};doc={...fresh(),style:{...old.style},mode:old.mode,width:old.width,height:old.height,margins:old.margins,even:old.even,duplex:v.duplex??old.duplex,title:v.title||'Imported study sheet',subject:v.subject||'',pages:Array.from({length:v.requestedPages||old.targetPages||old.pages.length},page)};p=doc.pages[0]
+ }
+ let ids=new Set(objects().map(o=>o.id)),unique=id=>{if(ids.has(id)&&['Append','Selected page','Selected topic'].includes(mode))id=uid();check(!ids.has(id),'ID already present: '+id+'. Use Update by ID or change the identifier.');ids.add(id);return id}
+ for(let t of a.topics){
+ let {elements,...meta}=t,b=mode==='Selected topic'?target:mode==='Update by ID'?find(t.id):null
+ if(mode==='Selected topic')check(b,'Select a topic first')
+ if(!b){b={...box(),id:unique(t.id),title:t.title,meta};b.meta.id=b.id;if(opts.section)b.section=opts.section;p.boxes.push(b);added.push(b)}
+ else {check(b.elements&&!locked(b),'Locked or incompatible topic');if(mode==='Update by ID'){b.title=t.title;b.meta=meta}}
+ for(let d of elements){
+ let e=mode==='Update by ID'&&b.elements.find(x=>x.id===d.id)
+ if(e){check(!e.locked,'Locked element '+d.id);e.data=imported(d)}
+ else {let e={...element(d.type),id:unique(d.id),data:imported(d)};e.data.id=e.id;if(!added.includes(b)&&mode==='Update by ID'){e.y=Math.max(0,...b.elements.map(x=>x.y+x.h+style(b).spacing));e.w=room(b).w;e.h=measure(e,style(b)).h}b.elements.push(e)}
+ }}
+ checkProject(doc);selection=[];draw();await ready()
+ if(mode==='Selected topic')fit(target)
+ if(added.length)pack(added,mode==='Selected page'?[p]:doc.pages,true,true)
+ checkProject(doc);if(mode==='New document')fileHandle=null;remember(old);rawSource='';modal.close();refresh();if(mode==='Append'&&added.length)node(find(added[0].id))?.scrollIntoView({block:'center'});else $('article').scrollTo(0,0)
+ }catch(e){doc=old;selection=sel;refresh();throw e}
+}
+actions['Apply import']=async()=>{try{await applyImport(pending,values().target,importSettings())}catch(e){alert(e.message)}}
+for(let [i,name] of ['Circuit laws','Signals','Final exam'].entries())actions[name]=()=>importDialog(JSON.stringify(samples[i],null,2),true)
+try{let a=localStorage.getItem('sheet-v1');if(a)doc=checkProject(JSON.parse(a))}catch{notice('Recovery unavailable')}
+startStudio();refresh();ready().then(audit)
+

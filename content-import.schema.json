@@ -1,0 +1,502 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "document": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "requestedPages": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "duplex": {
+          "type": "boolean"
+        },
+        "importMode": {
+          "enum": [
+            "append",
+            "new"
+          ]
+        }
+      },
+      "required": []
+    },
+    "topics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "elements": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                    },
+                    "type": {
+                      "const": "formula"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "latex": {
+                      "type": "string"
+                    },
+                    "display": {
+                      "type": "boolean"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "variables": {
+                      "type": "string"
+                    },
+                    "conditions": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "latex"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                    },
+                    "type": {
+                      "const": "text"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "text"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                    },
+                    "type": {
+                      "const": "definition"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "text"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                    },
+                    "type": {
+                      "const": "procedure"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "steps": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "steps"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                    },
+                    "type": {
+                      "const": "graph"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "curves": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "points": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "minItems": 2,
+                        "maxItems": 2,
+                        "items": {
+                          "type": "number"
+                        }
+                      }
+                    },
+                    "stem": {
+                      "type": "boolean"
+                    },
+                    "grid": {
+                      "type": "boolean"
+                    },
+                    "xMin": {
+                      "type": "number"
+                    },
+                    "xMax": {
+                      "type": "number"
+                    },
+                    "yMin": {
+                      "type": "number"
+                    },
+                    "yMax": {
+                      "type": "number"
+                    },
+                    "xLabel": {
+                      "type": "string"
+                    },
+                    "yLabel": {
+                      "type": "string"
+                    },
+                    "annotation": {
+                      "type": "string"
+                    },
+                    "ratio": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ],
+                  "anyOf": [
+                    {
+                      "required": [
+                        "curves"
+                      ],
+                      "properties": {
+                        "curves": {
+                          "minItems": 1
+                        }
+                      }
+                    },
+                    {
+                      "required": [
+                        "points"
+                      ],
+                      "properties": {
+                        "points": {
+                          "minItems": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                    },
+                    "type": {
+                      "const": "diagram"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "src": {
+                      "type": "string"
+                    },
+                    "caption": {
+                      "type": "string"
+                    },
+                    "ratio": {
+                      "type": "number"
+                    },
+                    "crop": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "src"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                    },
+                    "type": {
+                      "const": "image"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "src": {
+                      "type": "string"
+                    },
+                    "caption": {
+                      "type": "string"
+                    },
+                    "ratio": {
+                      "type": "number"
+                    },
+                    "crop": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "src"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                    },
+                    "type": {
+                      "const": "table"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "headers": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "rows": {
+                      "type": "array",
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "widths": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "rows"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                    },
+                    "type": {
+                      "const": "example"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "problem": {
+                      "type": "string"
+                    },
+                    "given": {
+                      "type": "string"
+                    },
+                    "formulas": {
+                      "type": "string"
+                    },
+                    "calculations": {
+                      "type": "string"
+                    },
+                    "answer": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "problem"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                    },
+                    "type": {
+                      "const": "warning"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "text"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                    },
+                    "type": {
+                      "const": "condition"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "text"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                    },
+                    "type": {
+                      "const": "variables"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "definitions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "definitions"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                    },
+                    "type": {
+                      "const": "subheading"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "text"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-zA-Z][\\w-]{0,99}$"
+                    },
+                    "type": {
+                      "const": "divider"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "required": [
+          "title",
+          "elements"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "topics"
+  ]
+}

@@ -1,0 +1,4549 @@
+{
+  "version": 1,
+  "title": "Electrical engineering final • review",
+  "subject": "",
+  "width": 8.5,
+  "height": 11,
+  "margins": [
+    0.35,
+    0.35,
+    0.35,
+    0.35
+  ],
+  "even": null,
+  "duplex": true,
+  "style": {
+    "font": "Arial",
+    "body": 6,
+    "minimum": 6,
+    "formula": 6,
+    "heading": 8,
+    "line": 1.22,
+    "paragraph": 1,
+    "padding": 5,
+    "gap": 6,
+    "spacing": 4,
+    "border": 1,
+    "borderStyle": "solid",
+    "edge": "#64748b",
+    "header": "#dce8f3",
+    "background": "#ffffff",
+    "ink": "#15283c",
+    "graphColor": "#007a72",
+    "cell": 2,
+    "names": true,
+    "align": "left",
+    "scale": 1
+  },
+  "pages": [
+    {
+      "id": "uf2b3353c-1d07-4501-a935-4efb477ea859",
+      "title": "Page",
+      "style": {},
+      "boxes": [
+        {
+          "id": "review0",
+          "x": 33.599999999999994,
+          "y": 33.599999999999994,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Resistance",
+          "elements": [
+            {
+              "id": "review0-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "V=IR",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Resistance",
+                "id": "review0-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review0-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "V",
+                    "I",
+                    "R"
+                  ],
+                  [
+                    "V",
+                    "A",
+                    "Ω"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review0-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review0-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use A and Ω.",
+                  "Multiply for V."
+                ],
+                "name": "",
+                "id": "review0-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review0-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute V",
+                "given": "I = 2.00, R = 1",
+                "formulas": "",
+                "calculations": "2.00 × 1",
+                "answer": "2.00 V",
+                "name": "",
+                "id": "review0-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review0-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Use passive sign convention.",
+                "name": "",
+                "id": "review0-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review0-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{R}=\\frac{\\text{V}}{\\text{I}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review0-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review0",
+            "title": "Resistance",
+            "preferredPage": 1
+          }
+        },
+        {
+          "id": "review1",
+          "x": 411,
+          "y": 33.599999999999994,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Power",
+          "elements": [
+            {
+              "id": "review1-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "P=VI",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Power",
+                "id": "review1-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review1-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "P",
+                    "V",
+                    "I"
+                  ],
+                  [
+                    "W",
+                    "V",
+                    "A"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review1-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review1-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use V and A.",
+                  "Multiply for W."
+                ],
+                "name": "",
+                "id": "review1-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review1-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute P",
+                "given": "V = 3.00, I = 2",
+                "formulas": "",
+                "calculations": "3.00 × 2",
+                "answer": "6.00 W",
+                "name": "",
+                "id": "review1-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review1-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Use DC or instantaneous values.",
+                "name": "",
+                "id": "review1-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review1-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{I}=\\frac{\\text{P}}{\\text{V}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review1-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review1",
+            "title": "Power",
+            "preferredPage": 1
+          }
+        },
+        {
+          "id": "review2",
+          "x": 33.599999999999994,
+          "y": 218.6,
+          "w": 371.4,
+          "h": 180,
+          "style": {},
+          "locked": false,
+          "title": "Capacitance",
+          "elements": [
+            {
+              "id": "review2-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "Q=CV",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Capacitance",
+                "id": "review2-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review2-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "Q",
+                    "C",
+                    "V"
+                  ],
+                  [
+                    "C",
+                    "F",
+                    "V"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review2-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review2-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use F and V.",
+                  "Multiply for C."
+                ],
+                "name": "",
+                "id": "review2-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review2-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute Q",
+                "given": "C = 4.00, V = 3",
+                "formulas": "",
+                "calculations": "4.00 × 3",
+                "answer": "12.00 C",
+                "name": "",
+                "id": "review2-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review2-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Linear capacitor.",
+                "name": "",
+                "id": "review2-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review2-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{V}=\\frac{\\text{Q}}{\\text{C}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review2-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review2",
+            "title": "Capacitance",
+            "preferredPage": 1
+          }
+        },
+        {
+          "id": "review3",
+          "x": 411,
+          "y": 218.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Energy",
+          "elements": [
+            {
+              "id": "review3-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "E=Pt",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Energy",
+                "id": "review3-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review3-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "E",
+                    "P",
+                    "t"
+                  ],
+                  [
+                    "J",
+                    "W",
+                    "s"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review3-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review3-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use W and s.",
+                  "Multiply for J."
+                ],
+                "name": "",
+                "id": "review3-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review3-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute E",
+                "given": "P = 5.00, t = 4",
+                "formulas": "",
+                "calculations": "5.00 × 4",
+                "answer": "20.00 J",
+                "name": "",
+                "id": "review3-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review3-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Constant power.",
+                "name": "",
+                "id": "review3-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review3-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{t}=\\frac{\\text{E}}{\\text{P}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review3-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review3",
+            "title": "Energy",
+            "preferredPage": 1
+          }
+        },
+        {
+          "id": "review4",
+          "x": 411,
+          "y": 403.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Conductance",
+          "elements": [
+            {
+              "id": "review4-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "I=GV",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Conductance",
+                "id": "review4-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review4-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "I",
+                    "G",
+                    "V"
+                  ],
+                  [
+                    "A",
+                    "S",
+                    "V"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review4-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review4-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use S and V.",
+                  "Multiply for A."
+                ],
+                "name": "",
+                "id": "review4-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review4-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute I",
+                "given": "G = 2.00, V = 5",
+                "formulas": "",
+                "calculations": "2.00 × 5",
+                "answer": "10.00 A",
+                "name": "",
+                "id": "review4-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review4-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Linear resistor.",
+                "name": "",
+                "id": "review4-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review4-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{V}=\\frac{\\text{I}}{\\text{G}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review4-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review4",
+            "title": "Conductance",
+            "preferredPage": 1
+          }
+        },
+        {
+          "id": "review5",
+          "x": 33.599999999999994,
+          "y": 404.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Inductor voltage",
+          "elements": [
+            {
+              "id": "review5-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "V=L\\alpha",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Inductor voltage",
+                "id": "review5-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review5-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "V",
+                    "L",
+                    "α"
+                  ],
+                  [
+                    "V",
+                    "H",
+                    "A/s"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review5-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review5-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use H and A/s.",
+                  "Multiply for V."
+                ],
+                "name": "",
+                "id": "review5-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review5-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute V",
+                "given": "L = 3.00, α = 1",
+                "formulas": "",
+                "calculations": "3.00 × 1",
+                "answer": "3.00 V",
+                "name": "",
+                "id": "review5-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review5-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "α is current slope.",
+                "name": "",
+                "id": "review5-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review5-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{α}=\\frac{\\text{V}}{\\text{L}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review5-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review5",
+            "title": "Inductor voltage",
+            "preferredPage": 1
+          }
+        },
+        {
+          "id": "review6",
+          "x": 411,
+          "y": 588.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Capacitor current",
+          "elements": [
+            {
+              "id": "review6-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "I=C\\beta",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Capacitor current",
+                "id": "review6-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review6-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "I",
+                    "C",
+                    "β"
+                  ],
+                  [
+                    "A",
+                    "F",
+                    "V/s"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review6-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review6-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use F and V/s.",
+                  "Multiply for A."
+                ],
+                "name": "",
+                "id": "review6-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review6-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute I",
+                "given": "C = 4.00, β = 2",
+                "formulas": "",
+                "calculations": "4.00 × 2",
+                "answer": "8.00 A",
+                "name": "",
+                "id": "review6-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review6-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "β is voltage slope.",
+                "name": "",
+                "id": "review6-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review6-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{β}=\\frac{\\text{I}}{\\text{C}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review6-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review6",
+            "title": "Capacitor current",
+            "preferredPage": 1
+          }
+        },
+        {
+          "id": "review7",
+          "x": 33.599999999999994,
+          "y": 589.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "RC time constant",
+          "elements": [
+            {
+              "id": "review7-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\tau=RC",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "RC time constant",
+                "id": "review7-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review7-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "τ",
+                    "R",
+                    "C"
+                  ],
+                  [
+                    "s",
+                    "Ω",
+                    "F"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review7-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review7-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use Ω and F.",
+                  "Multiply for s."
+                ],
+                "name": "",
+                "id": "review7-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review7-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute τ",
+                "given": "R = 5.00, C = 3",
+                "formulas": "",
+                "calculations": "5.00 × 3",
+                "answer": "15.00 s",
+                "name": "",
+                "id": "review7-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review7-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "First-order response.",
+                "name": "",
+                "id": "review7-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review7-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{C}=\\frac{\\text{τ}}{\\text{R}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review7-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review7",
+            "title": "RC time constant",
+            "preferredPage": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "u9f11cefb-5eb1-42d3-a5ba-deaa374a19ff",
+      "title": "Page",
+      "style": {},
+      "boxes": [
+        {
+          "id": "review8",
+          "x": 33.599999999999994,
+          "y": 33.599999999999994,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Wave speed",
+          "elements": [
+            {
+              "id": "review8-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "v=f\\lambda",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Wave speed",
+                "id": "review8-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review8-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "v",
+                    "f",
+                    "λ"
+                  ],
+                  [
+                    "m/s",
+                    "Hz",
+                    "m"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review8-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review8-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use Hz and m.",
+                  "Multiply for m/s."
+                ],
+                "name": "",
+                "id": "review8-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review8-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute v",
+                "given": "f = 2.00, λ = 4",
+                "formulas": "",
+                "calculations": "2.00 × 4",
+                "answer": "8.00 m/s",
+                "name": "",
+                "id": "review8-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review8-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review8-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review8-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{λ}=\\frac{\\text{v}}{\\text{f}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review8-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review8",
+            "title": "Wave speed",
+            "preferredPage": 2
+          }
+        },
+        {
+          "id": "review9",
+          "x": 411,
+          "y": 33.599999999999994,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Samples",
+          "elements": [
+            {
+              "id": "review9-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "N=F_sT",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Samples",
+                "id": "review9-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review9-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "N",
+                    "Fs",
+                    "T"
+                  ],
+                  [
+                    "samples",
+                    "Hz",
+                    "s"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review9-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review9-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use Hz and s.",
+                  "Multiply for samples."
+                ],
+                "name": "",
+                "id": "review9-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review9-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute N",
+                "given": "Fs = 3.00, T = 5",
+                "formulas": "",
+                "calculations": "3.00 × 5",
+                "answer": "15.00 samples",
+                "name": "",
+                "id": "review9-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review9-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review9-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review9-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{T}=\\frac{\\text{N}}{\\text{Fs}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review9-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review9",
+            "title": "Samples",
+            "preferredPage": 2
+          }
+        },
+        {
+          "id": "review10",
+          "x": 33.599999999999994,
+          "y": 218.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "DFT bin frequency",
+          "elements": [
+            {
+              "id": "review10-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "f_k=k\\Delta f",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "DFT bin frequency",
+                "id": "review10-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review10-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "fk",
+                    "k",
+                    "Δf"
+                  ],
+                  [
+                    "Hz",
+                    "bin",
+                    "Hz/bin"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review10-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review10-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use bin and Hz/bin.",
+                  "Multiply for Hz."
+                ],
+                "name": "",
+                "id": "review10-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review10-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute fk",
+                "given": "k = 4.00, Δf = 1",
+                "formulas": "",
+                "calculations": "4.00 × 1",
+                "answer": "4.00 Hz",
+                "name": "",
+                "id": "review10-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review10-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review10-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review10-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{Δf}=\\frac{\\text{fk}}{\\text{k}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review10-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review10",
+            "title": "DFT bin frequency",
+            "preferredPage": 2
+          }
+        },
+        {
+          "id": "review11",
+          "x": 411,
+          "y": 218.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Sampling rate",
+          "elements": [
+            {
+              "id": "review11-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "F_s=N\\Delta f",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Sampling rate",
+                "id": "review11-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review11-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "Fs",
+                    "N",
+                    "Δf"
+                  ],
+                  [
+                    "Hz",
+                    "samples",
+                    "Hz"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review11-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review11-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use samples and Hz.",
+                  "Multiply for Hz."
+                ],
+                "name": "",
+                "id": "review11-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review11-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute Fs",
+                "given": "N = 5.00, Δf = 2",
+                "formulas": "",
+                "calculations": "5.00 × 2",
+                "answer": "10.00 Hz",
+                "name": "",
+                "id": "review11-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review11-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review11-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review11-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{Δf}=\\frac{\\text{Fs}}{\\text{N}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review11-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review11",
+            "title": "Sampling rate",
+            "preferredPage": 2
+          }
+        },
+        {
+          "id": "review12",
+          "x": 33.599999999999994,
+          "y": 403.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Angular frequency",
+          "elements": [
+            {
+              "id": "review12-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\omega=2\\pi f",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Angular frequency",
+                "id": "review12-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review12-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "ω",
+                    "2π",
+                    "f"
+                  ],
+                  [
+                    "rad/s",
+                    "rad",
+                    "Hz"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review12-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review12-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use rad and Hz.",
+                  "Multiply for rad/s."
+                ],
+                "name": "",
+                "id": "review12-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review12-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute ω",
+                "given": "2π = 6.28, f = 3",
+                "formulas": "",
+                "calculations": "6.28 × 3",
+                "answer": "18.85 rad/s",
+                "name": "",
+                "id": "review12-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review12-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review12-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review12-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{f}=\\frac{\\text{ω}}{\\text{2π}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review12-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review12",
+            "title": "Angular frequency",
+            "preferredPage": 2
+          }
+        },
+        {
+          "id": "review13",
+          "x": 411,
+          "y": 403.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Phase delay magnitude",
+          "elements": [
+            {
+              "id": "review13-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\phi=\\omega t",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Phase delay magnitude",
+                "id": "review13-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review13-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "φ",
+                    "ω",
+                    "t"
+                  ],
+                  [
+                    "rad",
+                    "rad/s",
+                    "s"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review13-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review13-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use rad/s and s.",
+                  "Multiply for rad."
+                ],
+                "name": "",
+                "id": "review13-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review13-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute φ",
+                "given": "ω = 3.00, t = 4",
+                "formulas": "",
+                "calculations": "3.00 × 4",
+                "answer": "12.00 rad",
+                "name": "",
+                "id": "review13-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review13-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review13-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review13-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{t}=\\frac{\\text{φ}}{\\text{ω}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review13-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review13",
+            "title": "Phase delay magnitude",
+            "preferredPage": 2
+          }
+        },
+        {
+          "id": "review14",
+          "x": 33.599999999999994,
+          "y": 588.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Cycles",
+          "elements": [
+            {
+              "id": "review14-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "n=ft",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Cycles",
+                "id": "review14-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review14-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "n",
+                    "f",
+                    "t"
+                  ],
+                  [
+                    "cycles",
+                    "Hz",
+                    "s"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review14-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review14-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use Hz and s.",
+                  "Multiply for cycles."
+                ],
+                "name": "",
+                "id": "review14-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review14-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute n",
+                "given": "f = 4.00, t = 5",
+                "formulas": "",
+                "calculations": "4.00 × 5",
+                "answer": "20.00 cycles",
+                "name": "",
+                "id": "review14-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review14-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review14-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review14-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{t}=\\frac{\\text{n}}{\\text{f}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review14-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review14",
+            "title": "Cycles",
+            "preferredPage": 2
+          }
+        },
+        {
+          "id": "review15",
+          "x": 411,
+          "y": 588.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Distance",
+          "elements": [
+            {
+              "id": "review15-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "d=vt",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Distance",
+                "id": "review15-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review15-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "d",
+                    "v",
+                    "t"
+                  ],
+                  [
+                    "m",
+                    "m/s",
+                    "s"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review15-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review15-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use m/s and s.",
+                  "Multiply for m."
+                ],
+                "name": "",
+                "id": "review15-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review15-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute d",
+                "given": "v = 5.00, t = 1",
+                "formulas": "",
+                "calculations": "5.00 × 1",
+                "answer": "5.00 m",
+                "name": "",
+                "id": "review15-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review15-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review15-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review15-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{t}=\\frac{\\text{d}}{\\text{v}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review15-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review15",
+            "title": "Distance",
+            "preferredPage": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "u95b67d65-1fc9-40a1-b468-f4f1e5e4d604",
+      "title": "Page",
+      "style": {},
+      "boxes": [
+        {
+          "id": "review16",
+          "x": 33.599999999999994,
+          "y": 33.599999999999994,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "ADC full span",
+          "elements": [
+            {
+              "id": "review16-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "V_{FS}=2^N q",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "ADC full span",
+                "id": "review16-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review16-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "VFS",
+                    "2ᴺ",
+                    "q"
+                  ],
+                  [
+                    "V",
+                    "codes",
+                    "V/code"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review16-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review16-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use codes and V/code.",
+                  "Multiply for V."
+                ],
+                "name": "",
+                "id": "review16-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review16-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute VFS",
+                "given": "2ᴺ = 256.00, q = 2",
+                "formulas": "",
+                "calculations": "256.00 × 2",
+                "answer": "512.00 V",
+                "name": "",
+                "id": "review16-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review16-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review16-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review16-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{q}=\\frac{\\text{VFS}}{\\text{2ᴺ}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review16-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review16",
+            "title": "ADC full span",
+            "preferredPage": 3
+          }
+        },
+        {
+          "id": "review17",
+          "x": 411,
+          "y": 33.599999999999994,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Ideal DAC",
+          "elements": [
+            {
+              "id": "review17-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "V_o=Dq",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Ideal DAC",
+                "id": "review17-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review17-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "Vo",
+                    "D",
+                    "q"
+                  ],
+                  [
+                    "V",
+                    "codes",
+                    "V/code"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review17-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review17-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use codes and V/code.",
+                  "Multiply for V."
+                ],
+                "name": "",
+                "id": "review17-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review17-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute Vo",
+                "given": "D = 3.00, q = 3",
+                "formulas": "",
+                "calculations": "3.00 × 3",
+                "answer": "9.00 V",
+                "name": "",
+                "id": "review17-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review17-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review17-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review17-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{q}=\\frac{\\text{Vo}}{\\text{D}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review17-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review17",
+            "title": "Ideal DAC",
+            "preferredPage": 3
+          }
+        },
+        {
+          "id": "review18",
+          "x": 33.599999999999994,
+          "y": 218.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Ramp test",
+          "elements": [
+            {
+              "id": "review18-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "H=MC",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Ramp test",
+                "id": "review18-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review18-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "H",
+                    "M",
+                    "C"
+                  ],
+                  [
+                    "hits",
+                    "hits/code",
+                    "codes"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review18-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review18-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use hits/code and codes.",
+                  "Multiply for hits."
+                ],
+                "name": "",
+                "id": "review18-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review18-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute H",
+                "given": "M = 4.00, C = 4",
+                "formulas": "",
+                "calculations": "4.00 × 4",
+                "answer": "16.00 hits",
+                "name": "",
+                "id": "review18-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review18-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review18-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review18-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{C}=\\frac{\\text{H}}{\\text{M}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review18-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review18",
+            "title": "Ramp test",
+            "preferredPage": 3
+          }
+        },
+        {
+          "id": "review19",
+          "x": 411,
+          "y": 218.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Gain",
+          "elements": [
+            {
+              "id": "review19-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "V_o=AV_i",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Gain",
+                "id": "review19-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review19-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "Vo",
+                    "A",
+                    "Vi"
+                  ],
+                  [
+                    "V",
+                    "V/V",
+                    "V"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review19-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review19-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use V/V and V.",
+                  "Multiply for V."
+                ],
+                "name": "",
+                "id": "review19-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review19-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute Vo",
+                "given": "A = 5.00, Vi = 5",
+                "formulas": "",
+                "calculations": "5.00 × 5",
+                "answer": "25.00 V",
+                "name": "",
+                "id": "review19-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review19-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review19-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review19-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{Vi}=\\frac{\\text{Vo}}{\\text{A}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review19-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review19",
+            "title": "Gain",
+            "preferredPage": 3
+          }
+        },
+        {
+          "id": "review20",
+          "x": 33.599999999999994,
+          "y": 403.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Data throughput",
+          "elements": [
+            {
+              "id": "review20-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "R_b=NF_s",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Data throughput",
+                "id": "review20-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review20-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "Rb",
+                    "N",
+                    "Fs"
+                  ],
+                  [
+                    "bit/s",
+                    "bits",
+                    "Hz"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review20-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review20-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use bits and Hz.",
+                  "Multiply for bit/s."
+                ],
+                "name": "",
+                "id": "review20-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review20-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute Rb",
+                "given": "N = 2.00, Fs = 1",
+                "formulas": "",
+                "calculations": "2.00 × 1",
+                "answer": "2.00 bit/s",
+                "name": "",
+                "id": "review20-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review20-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review20-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review20-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{Fs}=\\frac{\\text{Rb}}{\\text{N}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review20-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review20",
+            "title": "Data throughput",
+            "preferredPage": 3
+          }
+        },
+        {
+          "id": "review21",
+          "x": 411,
+          "y": 403.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Record duration",
+          "elements": [
+            {
+              "id": "review21-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "T=NT_s",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Record duration",
+                "id": "review21-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review21-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "T",
+                    "N",
+                    "Ts"
+                  ],
+                  [
+                    "s",
+                    "samples",
+                    "s"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review21-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review21-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use samples and s.",
+                  "Multiply for s."
+                ],
+                "name": "",
+                "id": "review21-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review21-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute T",
+                "given": "N = 3.00, Ts = 2",
+                "formulas": "",
+                "calculations": "3.00 × 2",
+                "answer": "6.00 s",
+                "name": "",
+                "id": "review21-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review21-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review21-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review21-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{Ts}=\\frac{\\text{T}}{\\text{N}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review21-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review21",
+            "title": "Record duration",
+            "preferredPage": 3
+          }
+        },
+        {
+          "id": "review22",
+          "x": 33.599999999999994,
+          "y": 588.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Clock division",
+          "elements": [
+            {
+              "id": "review22-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "f_i=Df_o",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Clock division",
+                "id": "review22-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review22-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "fi",
+                    "D",
+                    "fo"
+                  ],
+                  [
+                    "Hz",
+                    "ratio",
+                    "Hz"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review22-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review22-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use ratio and Hz.",
+                  "Multiply for Hz."
+                ],
+                "name": "",
+                "id": "review22-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review22-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute fi",
+                "given": "D = 4.00, fo = 3",
+                "formulas": "",
+                "calculations": "4.00 × 3",
+                "answer": "12.00 Hz",
+                "name": "",
+                "id": "review22-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review22-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review22-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review22-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{fo}=\\frac{\\text{fi}}{\\text{D}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review22-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review22",
+            "title": "Clock division",
+            "preferredPage": 3
+          }
+        },
+        {
+          "id": "review23",
+          "x": 411,
+          "y": 588.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Pulse width",
+          "elements": [
+            {
+              "id": "review23-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "t_H=DT",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Pulse width",
+                "id": "review23-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review23-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "tH",
+                    "D",
+                    "T"
+                  ],
+                  [
+                    "s",
+                    "duty",
+                    "s"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review23-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review23-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use duty and s.",
+                  "Multiply for s."
+                ],
+                "name": "",
+                "id": "review23-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review23-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute tH",
+                "given": "D = 0.50, T = 4",
+                "formulas": "",
+                "calculations": "0.50 × 4",
+                "answer": "2.00 s",
+                "name": "",
+                "id": "review23-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review23-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review23-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review23-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{T}=\\frac{\\text{tH}}{\\text{D}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review23-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review23",
+            "title": "Pulse width",
+            "preferredPage": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "u598b3fad-7d47-4912-929d-fba41dddc762",
+      "title": "Page",
+      "style": {},
+      "boxes": [
+        {
+          "id": "review24",
+          "x": 33.599999999999994,
+          "y": 33.599999999999994,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Thermal rise",
+          "elements": [
+            {
+              "id": "review24-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\Delta T=P\\theta",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Thermal rise",
+                "id": "review24-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review24-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "ΔT",
+                    "P",
+                    "θ"
+                  ],
+                  [
+                    "K",
+                    "W",
+                    "K/W"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review24-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review24-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use W and K/W.",
+                  "Multiply for K."
+                ],
+                "name": "",
+                "id": "review24-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review24-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute ΔT",
+                "given": "P = 2.00, θ = 5",
+                "formulas": "",
+                "calculations": "2.00 × 5",
+                "answer": "10.00 K",
+                "name": "",
+                "id": "review24-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review24-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review24-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review24-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{θ}=\\frac{\\text{ΔT}}{\\text{P}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review24-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review24",
+            "title": "Thermal rise",
+            "preferredPage": 4
+          }
+        },
+        {
+          "id": "review25",
+          "x": 411,
+          "y": 33.599999999999994,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Feedback bandwidth",
+          "elements": [
+            {
+              "id": "review25-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "GBW=A_vB",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Feedback bandwidth",
+                "id": "review25-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review25-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "GBW",
+                    "Av",
+                    "B"
+                  ],
+                  [
+                    "Hz",
+                    "gain",
+                    "Hz"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review25-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review25-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use gain and Hz.",
+                  "Multiply for Hz."
+                ],
+                "name": "",
+                "id": "review25-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review25-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute GBW",
+                "given": "Av = 3.00, B = 1",
+                "formulas": "",
+                "calculations": "3.00 × 1",
+                "answer": "3.00 Hz",
+                "name": "",
+                "id": "review25-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review25-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review25-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review25-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{B}=\\frac{\\text{GBW}}{\\text{Av}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review25-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review25",
+            "title": "Feedback bandwidth",
+            "preferredPage": 4
+          }
+        },
+        {
+          "id": "review26",
+          "x": 33.599999999999994,
+          "y": 218.6,
+          "w": 371.4,
+          "h": 180,
+          "style": {},
+          "locked": false,
+          "title": "Transconductance",
+          "elements": [
+            {
+              "id": "review26-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "i_d=g_mv_{gs}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Transconductance",
+                "id": "review26-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review26-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "id",
+                    "gm",
+                    "vgs"
+                  ],
+                  [
+                    "A",
+                    "S",
+                    "V"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review26-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review26-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use S and V.",
+                  "Multiply for A."
+                ],
+                "name": "",
+                "id": "review26-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review26-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute id",
+                "given": "gm = 4.00, vgs = 2",
+                "formulas": "",
+                "calculations": "4.00 × 2",
+                "answer": "8.00 A",
+                "name": "",
+                "id": "review26-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review26-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review26-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review26-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{vgs}=\\frac{\\text{id}}{\\text{gm}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review26-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review26",
+            "title": "Transconductance",
+            "preferredPage": 4
+          }
+        },
+        {
+          "id": "review27",
+          "x": 411,
+          "y": 218.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Slew excursion",
+          "elements": [
+            {
+              "id": "review27-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\Delta V=SR\\,t",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Slew excursion",
+                "id": "review27-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review27-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "ΔV",
+                    "SR",
+                    "t"
+                  ],
+                  [
+                    "V",
+                    "V/s",
+                    "s"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review27-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review27-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use V/s and s.",
+                  "Multiply for V."
+                ],
+                "name": "",
+                "id": "review27-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review27-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute ΔV",
+                "given": "SR = 5.00, t = 3",
+                "formulas": "",
+                "calculations": "5.00 × 3",
+                "answer": "15.00 V",
+                "name": "",
+                "id": "review27-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review27-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review27-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review27-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{t}=\\frac{\\text{ΔV}}{\\text{SR}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review27-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review27",
+            "title": "Slew excursion",
+            "preferredPage": 4
+          }
+        },
+        {
+          "id": "review28",
+          "x": 411,
+          "y": 403.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Flux linkage",
+          "elements": [
+            {
+              "id": "review28-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\Psi=LI",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Flux linkage",
+                "id": "review28-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review28-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "Ψ",
+                    "L",
+                    "I"
+                  ],
+                  [
+                    "Wb",
+                    "H",
+                    "A"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review28-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review28-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use H and A.",
+                  "Multiply for Wb."
+                ],
+                "name": "",
+                "id": "review28-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review28-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute Ψ",
+                "given": "L = 2.00, I = 4",
+                "formulas": "",
+                "calculations": "2.00 × 4",
+                "answer": "8.00 Wb",
+                "name": "",
+                "id": "review28-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review28-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review28-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review28-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{I}=\\frac{\\text{Ψ}}{\\text{L}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review28-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review28",
+            "title": "Flux linkage",
+            "preferredPage": 4
+          }
+        },
+        {
+          "id": "review29",
+          "x": 33.599999999999994,
+          "y": 404.6,
+          "w": 371.4,
+          "h": 180,
+          "style": {},
+          "locked": false,
+          "title": "Field force",
+          "elements": [
+            {
+              "id": "review29-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "F=qE",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Field force",
+                "id": "review29-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review29-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "F",
+                    "q",
+                    "E"
+                  ],
+                  [
+                    "N",
+                    "C",
+                    "V/m"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review29-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review29-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use C and V/m.",
+                  "Multiply for N."
+                ],
+                "name": "",
+                "id": "review29-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review29-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute F",
+                "given": "q = 3.00, E = 5",
+                "formulas": "",
+                "calculations": "3.00 × 5",
+                "answer": "15.00 N",
+                "name": "",
+                "id": "review29-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review29-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review29-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review29-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{E}=\\frac{\\text{F}}{\\text{q}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review29-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review29",
+            "title": "Field force",
+            "preferredPage": 4
+          }
+        },
+        {
+          "id": "review30",
+          "x": 411,
+          "y": 588.6,
+          "w": 371.4,
+          "h": 180,
+          "style": {},
+          "locked": false,
+          "title": "Charge transport",
+          "elements": [
+            {
+              "id": "review30-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "Q=It",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Charge transport",
+                "id": "review30-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review30-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "Q",
+                    "I",
+                    "t"
+                  ],
+                  [
+                    "C",
+                    "A",
+                    "s"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review30-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review30-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use A and s.",
+                  "Multiply for C."
+                ],
+                "name": "",
+                "id": "review30-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review30-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute Q",
+                "given": "I = 4.00, t = 1",
+                "formulas": "",
+                "calculations": "4.00 × 1",
+                "answer": "4.00 C",
+                "name": "",
+                "id": "review30-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review30-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review30-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review30-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{t}=\\frac{\\text{Q}}{\\text{I}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review30-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review30",
+            "title": "Charge transport",
+            "preferredPage": 4
+          }
+        },
+        {
+          "id": "review31",
+          "x": 33.599999999999994,
+          "y": 590.6,
+          "w": 371.4,
+          "h": 179,
+          "style": {},
+          "locked": false,
+          "title": "Resistive loss",
+          "elements": [
+            {
+              "id": "review31-0",
+              "x": 0,
+              "y": 0,
+              "w": 177.7,
+              "h": 12,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "P=I^2R",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Resistive loss",
+                "id": "review31-0",
+                "type": "formula"
+              }
+            },
+            {
+              "id": "review31-1",
+              "x": 0,
+              "y": 16,
+              "w": 359.4,
+              "h": 47,
+              "style": {},
+              "locked": false,
+              "data": {
+                "headers": [
+                  "Output",
+                  "Factor",
+                  "Factor"
+                ],
+                "rows": [
+                  [
+                    "P",
+                    "I²",
+                    "R"
+                  ],
+                  [
+                    "W",
+                    "A²",
+                    "Ω"
+                  ]
+                ],
+                "widths": [],
+                "name": "",
+                "id": "review31-1",
+                "type": "table"
+              }
+            },
+            {
+              "id": "review31-2",
+              "x": 0,
+              "y": 67,
+              "w": 359.4,
+              "h": 22,
+              "style": {},
+              "locked": false,
+              "data": {
+                "steps": [
+                  "Use A² and Ω.",
+                  "Multiply for W."
+                ],
+                "name": "",
+                "id": "review31-2",
+                "type": "procedure"
+              }
+            },
+            {
+              "id": "review31-3",
+              "x": 0,
+              "y": 93,
+              "w": 359.4,
+              "h": 40,
+              "style": {},
+              "locked": false,
+              "data": {
+                "problem": "Compute P",
+                "given": "I² = 5.00, R = 2",
+                "formulas": "",
+                "calculations": "5.00 × 2",
+                "answer": "10.00 W",
+                "name": "",
+                "id": "review31-3",
+                "type": "example"
+              }
+            },
+            {
+              "id": "review31-4",
+              "x": 181.7,
+              "y": 0,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "text": "Assume ideal linear behavior.",
+                "name": "",
+                "id": "review31-4",
+                "type": "condition"
+              }
+            },
+            {
+              "id": "review31-5",
+              "x": 0,
+              "y": 137,
+              "w": 177.7,
+              "h": 11,
+              "style": {},
+              "locked": false,
+              "data": {
+                "latex": "\\text{R}=\\frac{\\text{P}}{\\text{I²}}",
+                "display": false,
+                "description": "",
+                "variables": "",
+                "conditions": "",
+                "name": "Solve for second factor",
+                "id": "review31-5",
+                "type": "formula"
+              }
+            }
+          ],
+          "resize": "Preserve",
+          "meta": {
+            "id": "review31",
+            "title": "Resistive loss",
+            "preferredPage": 4
+          }
+        }
+      ]
+    }
+  ],
+  "mode": "Balanced"
+}

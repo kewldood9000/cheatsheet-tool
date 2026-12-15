@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1.0",
+  "document": {
+    "title": "Circuit analysis",
+    "requestedPages": 1
+  },
+  "topics": [
+    {
+      "id": "laws",
+      "title": "Circuit laws",
+      "elements": [
+        {
+          "id": "ohm",
+          "type": "formula",
+          "name": "Ohm’s Law",
+          "latex": "V=IR"
+        },
+        {
+          "id": "kcl",
+          "type": "formula",
+          "name": "Kirchhoff’s Current Law",
+          "latex": "\\sum I_{in}=\\sum I_{out}"
+        },
+        {
+          "id": "kvl",
+          "type": "formula",
+          "name": "Loop voltage law",
+          "latex": "\\sum V=0"
+        }
+      ]
+    },
+    {
+      "id": "divide",
+      "title": "Divider rules",
+      "preferredPage": 1,
+      "elements": [
+        {
+          "id": "divide-0",
+          "type": "formula",
+          "name": "Voltage divider",
+          "latex": "V_o=V_i\\frac{R_2}{R_1+R_2}"
+        },
+        {
+          "id": "divide-1",
+          "type": "condition",
+          "text": "Unloaded output across $R_2$."
+        },
+        {
+          "id": "divide-2",
+          "type": "formula",
+          "name": "Parallel current",
+          "latex": "I_1=I_T\\frac{R_2}{R_1+R_2}"
+        }
+      ]
+    },
+    {
+      "id": "nodes",
+      "title": "Nodal analysis",
+      "preferredPage": 1,
+      "elements": [
+        {
+          "id": "nodes-0",
+          "type": "procedure",
+          "steps": [
+            "Choose a reference node.",
+            "Label voltages and write KCL.",
+            "Solve the simultaneous equations."
+          ]
+        },
+        {
+          "id": "nodes-1",
+          "type": "formula",
+          "name": "Branch current",
+          "latex": "I_{ab}=(V_a-V_b)/R"
+        }
+      ]
+    },
+    {
+      "id": "mesh",
+      "title": "Mesh analysis",
+      "preferredPage": 1,
+      "elements": [
+        {
+          "id": "mesh-0",
+          "type": "procedure",
+          "steps": [
+            "Assign clockwise loop currents.",
+            "Write KVL around each loop.",
+            "Use differences on shared branches."
+          ]
+        },
+        {
+          "id": "mesh-1",
+          "type": "formula",
+          "name": "Shared resistor drop",
+          "latex": "V=R(I_1-I_2)"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,153 @@
+'use strict'
+const tags=['b','i','u','s','sub','sup','mark']
+function rich(v){
+ return String(v??'').split(/(\[\/?(?:b|i|u|s|sub|sup|mark)\])/g).map((x,i)=>i%2?'<'+x.slice(1,-1)+'>':markdownRich(x)).join('')
+}
+function frameCSS(e){
+ const f=e.frame
+ if(!f)return ''
+ const color=x=>/^#[0-9a-f]{6}$/i.test(x)?x:'#000000'
+ let side=['top','bottom','right','left'].includes(f.side)?'-'+f.side:''
+ return 'padding:'+Math.max(0,+f.pad||0)+'px;background:'+(f.fill?color(f.fill):'transparent')+';border'+side+':'+(+f.weight||1)+'px '+(['solid','dotted','dashed','double'].includes(f.line)?f.line:'solid')+' '+color(f.color)+';'
+}
+function frameControls(o){
+ let f=o.frame||{side:'all',weight:1,line:'solid',color:'#111111',pad:2}
+ return '<div class=row>'+btn(o.frame?'Remove border':'▣ Border','Frame')+(o.data.type==='formula'?btn(o.boxed?'Unbox equation':'Box equation','Box math'):'')+'</div>'+(o.frame?'<details open id=frame><summary>Border & fill</summary>'+field('Placement',f.side,'side',['all','top','bottom','left','right'])+field('Stroke width',f.weight,'weight')+field('Line',f.line,'line',['solid','dotted','dashed','double'])+field('Padding',f.pad,'pad')+'<label>Stroke<input type=color value="'+esc(f.color)+'" data-key=color></label><label>Fill<input type=color value="'+esc(f.fill||'#ffffff')+'" data-key=fill></label>'+btn('Transparent','Clear fill')+'</details>':'')
+}
+function remeasure(o){
+ const b=parent(o),s=style(b),before=o.h
+ o.h=measure(o,style(o)).h
+ if(o.h<=before)return
+ const moved=[o]
+ for(let next of b.elements.filter(e=>e!==o&&!e.locked&&e.y>=o.y+before-.5).sort((a,b)=>a.y-b.y)){
+ let y=next.y
+ for(let prev of moved)if(prev.x<next.x+next.w&&next.x<prev.x+prev.w)y=Math.max(y,prev.y+prev.h+s.spacing)
+ if(y>next.y){next.y=y;moved.push(next)}
+ }
+ const inner=room(b),needed=inner.extra+Math.max(...b.elements.map(e=>e.y+e.h))
+ const p=parent(b),r=safe(p)
+ if(needed>b.h&&b.y+needed<=r.y+r.h&&!obstacles(p,p.boxes.filter(t=>t!==b)).some(t=>hit({...b,h:needed},t)))b.h=needed
+}
+actions.Frame=()=>change(()=>{let o=selected();o.frame=o.frame?null:{side:'all',weight:1,line:'solid',color:'#111111',pad:2};remeasure(o)})
+actions['Clear fill']=()=>change(()=>{let o=selected();delete o.frame.fill;remeasure(o)})
+actions['Box math']=()=>change(()=>{let o=selected();o.boxed=!o.boxed;remeasure(o)})
+const symbols='→ right arrow|← left arrow|↑ up arrow|↓ down arrow|↔ both|⇒ implies|⇐ implied|⇔ equivalent|↦ maps|↗ diagonal|↘ diagonal|π pi|ω omega|Ω Omega ohm|θ theta|φ phi|Δ delta|Σ sigma|μ micro mu|λ lambda|τ tau|∞ infinity|≈ approximately|≠ unequal|≤ less|≥ greater|± plus minus|× multiply|÷ divide|∠ angle|√ root|∫ integral|∂ partial|∇ nabla|α alpha|β beta'.split('|')
+const templates={Fraction:'\\frac{a}{b}',Integral:'\\int_{a}^{b} f(x)\\,dx',Sum:'\\sum_{n=0}^{N-1} x[n]',Matrix:'\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}',Piecewise:'\\begin{cases}x&x>0\\\\0&x\\le0\\end{cases}'}
+function serializeRich(root){
+ function convert(n){
+ if(n.nodeType===3)return n.nodeValue.replace(/\u00a0/g,' ')
+ if(n.dataset?.equation)return '$'+n.dataset.equation+'$'
+ let t=n.nodeName.toLowerCase()
+ if(t==='br')return '\n'
+ if(t==='strike')t='s'
+ let inside=Array.from(n.childNodes,convert).join('')
+ if(n.style?.backgroundColor)inside='[mark]'+inside+'[/mark]'
+ if(tags.includes(t))return '['+t+']'+inside+'[/'+t+']'
+ return (t==='div'&&n.previousSibling?'\n':'')+inside
+ }
+ return Array.from(root.childNodes,convert).join('')
+}
+function editableHTML(raw){
+ return raw.split(/(\$[^$\n]+\$)/).map((v,i)=>i%2?'<span contenteditable=false data-equation="'+esc(v.slice(1,-1))+'">'+math(v.slice(1,-1))+'</span>':rich(v)).join('')
+}
+function writingTools(o){
+ if(locked(o))return
+ let frame=$('#frame')
+ if(frame)frame.oninput=e=>{
+ e.stopPropagation();let n=e.target
+ if(!backup)backup=copy(doc)
+ o.frame[n.dataset.key]=val(n);remeasure(o);draw();audit()
+ }
+ for(let area of all('#editor textarea')){
+ let key=area.dataset.key.slice(5)
+ if(['rows','points','widths','curves'].includes(key))continue
+ mountEditor(area,o,key)
+ }}
+function mountEditor(area,o,key){
+ const latex=key==='latex',wrap=document.createElement('div'),bar=document.createElement('div'),visual=document.createElement('div')
+ area.before(wrap);wrap.className='writer';bar.className='row editbar';visual.className='visual'
+ wrap.append(bar,area,visual)
+ let range
+ function rememberRange(){
+ const s=getSelection();if(s.rangeCount&&visual.contains(s.anchorNode))range=s.getRangeAt(0).cloneRange()
+ }
+ function restore(){
+ if(latex||!area.hidden){area.focus();return}
+ visual.focus()
+ if(range&&range.startContainer.isConnected){let s=getSelection();s.removeAllRanges();s.addRange(range)}
+ }
+ function button(label,title,fn){
+ let b=document.createElement('button');b.type='button';b.title=title;b.setAttribute('aria-label',title);b.textContent=label
+ b.onmousedown=e=>{rememberRange();e.preventDefault()};b.onclick=()=>{restore();fn()};bar.append(b)
+ }
+ function commit(){
+ area.value=serializeRich(visual)
+ edit(area);rememberRange()
+ }
+ function insertText(t){
+ restore()
+ if(!area.hidden){area.setRangeText(t,area.selectionStart,area.selectionEnd,'end');area.oninput();edit(area)}
+ else document.execCommand('insertText',false,t)
+ }
+ function sync(){visual.innerHTML=latex?math(o.boxed?'\\boxed{'+area.value+'}':area.value,o.data.display):editableHTML(area.value)}
+ if(latex){
+ equationTools(area,visual,wrap)
+ $('#editor [data-key="data.display"]').addEventListener('change',sync)
+ }
+ area.oninput=()=>{sync();if(modal.contains(area))edit(area)}
+ area.onchange=()=>{if(modal.contains(area))finish()}
+ area.onblur=()=>finish()
+ if(!latex){
+ area.hidden=true;visual.contentEditable='true';visual.oninput=commit;visual.onblur=()=>{rememberRange();finish()}
+ visual.onmouseup=visual.onkeyup=rememberRange;visual.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();document.execCommand('insertLineBreak')}}
+ visual.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))}
+ visual.ondrop=e=>e.preventDefault()
+ visual.ondblclick=e=>{let n=e.target.closest('[data-equation]');if(n){let v=prompt('LaTeX',n.dataset.equation);if(v){n.dataset.equation=v;n.innerHTML=math(v);commit()}}}
+ for(let [t,k] of Object.entries({B:'bold',I:'italic',U:'underline',S:'strikeThrough','x²':'superscript','x₂':'subscript','▧':'hiliteColor','Tx':'removeFormat'}))button(t,k,()=>document.execCommand(k,false,k==='hiliteColor'?'#ffeb81':null))
+ button('→','Insert arrow',()=>insertText('→'))
+ button('Code','Toggle source',()=>{area.hidden=!area.hidden;visual.hidden=!area.hidden;sync();(area.hidden?visual:area).focus()})
+ }
+ let panel=document.createElement('div');bar.after(panel)
+ button('Ω','Search symbols',()=>{
+ panel.innerHTML='<input type=search placeholder="Find symbol"><div class=row></div>'
+ let search=$('input',panel)
+ search.oninput=()=>{let out=$('div',panel);out.replaceChildren()
+ for(let entry of symbols.filter(s=>s.toLowerCase().includes(search.value.toLowerCase()))){
+ let b=document.createElement('button');b.textContent=entry.split(' ')[0];b.title=entry;b.onclick=()=>{insertText(b.textContent);panel.replaceChildren()};out.append(b)
+ }}
+ search.oninput();search.focus()
+ })
+ button('ƒx','Equation templates',()=>{
+ panel.replaceChildren()
+ for(let [name,t] of Object.entries({...templates,Custom:''})){
+ let b=document.createElement('button');b.textContent=name;b.onclick=()=>{
+ let src=t||prompt('LaTeX expression')
+ if(src){if(latex)insertText(src);else{area.value=area.hidden?serializeRich(visual):area.value;if(area.hidden){restore();document.execCommand('insertHTML',false,'<span contenteditable="false" data-equation="'+esc(src)+'">'+math(src)+'</span>');commit()}else insertText('$'+src+'$')}}
+ panel.replaceChildren()
+ };panel.append(b)}
+ })
+ button('⛶','Expand editor',()=>{
+ if(modal.open){modal.close();return}
+ let marker=document.createComment('editor')
+ wrap.before(marker);show('Edit '+esc(key),'<div id=expanded></div>');$('#expanded').append(wrap)
+ modal.addEventListener('close',()=>{finish();marker.replaceWith(wrap)},{once:true})
+ })
+ sync()
+}
+let lastPress={}
+function doublePress(id,e){let prev=lastPress;lastPress={id,x:e.clientX,y:e.clientY,t:e.timeStamp};return prev.id===id&&e.timeStamp-prev.t<470&&Math.hypot(prev.x-e.clientX,prev.y-e.clientY)<6}
+function openInline(o){
+ if(locked(o))return
+ choose(o)
+ let input=$('#editor .writer textarea:not([hidden]),#editor .visual[contenteditable]')
+ if(!input)return
+ let r=node(o).getBoundingClientRect(),wrap=input.closest('.writer')
+ wrap.classList.add('floating')
+ wrap.style.left=Math.max(6,Math.min(innerWidth-426,r.left))+'px'
+ wrap.style.top=Math.max(6,Math.min(innerHeight-350,r.top))+'px'
+ input.focus()
+ const stop=e=>{if(e.type==='pointerdown'&&wrap.contains(e.target)||e.type==='keydown'&&e.key!=='Escape')return
+ wrap.classList.remove('floating');finish();document.removeEventListener('pointerdown',stop,true);document.removeEventListener('keydown',stop,true)}
+ document.addEventListener('pointerdown',stop,true);document.addEventListener('keydown',stop,true)
+}
+

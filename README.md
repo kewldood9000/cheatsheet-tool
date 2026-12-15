@@ -1,0 +1,81 @@
+# Cheatsheet Builder
+
+## Windows quick start
+
+Extract the entire folder. Double-click launch.bat or open index.html in current Chrome or Edge. Keep the math folder next to the HTML. No installation, server, AI key or network connection is needed. The editor starts on a blank Letter page or recovers the last local project. Choose New and try Signals, then Apply import, for a quick tour.
+
+## From study session to print
+
+1. Open Page setup. For two sheets printed on both sides, set 4 printable surfaces and check Double sided. Set the paper size and orientation. Start with 0.35 inches on each edge. Increase margins for your printer as needed. Optional even-page values apply to the back sides.
+2. Choose Generate AI Prompt. Review the course, exam, page count and content preferences. Blank or Infer uses the existing conversation. Keep page and sheet counts consistent if editing them by hand. Save a prompt preset to reuse these instructions.
+3. Choose Copy Prompt or Download TXT. Paste the whole prompt in your existing ChatGPT study conversation. Download the resulting .cheatsheet.json. If the chat cannot attach files, copy only the JSON inside its code block.
+4. Choose Import Content. Pick the file or paste and preview. Check the topics and types. New document preserves print and style settings and uses the requested page count. Append keeps existing topics fixed. Selected page confines placement to one page. Selected topic inserts elements and repacks that box. Update by ID changes matching content, retains unmatched items and keeps existing geometry. Back up the project first.
+5. Check the warnings under Document. Click an issue to jump to the object. Fill missing images, correct equations, increase space, add pages or adjust the formatting before printing. Click Whitespace to see unused regions. Blue is outside topics and amber is inside. These estimates include small fragments that may be impossible to combine. Toggle it off with the same button.
+6. Save or Ctrl+S writes a portable .project.json. When supported, the browser asks for a location once and writes subsequent saves to that file. Save As chooses another file. Other browsers download a copy. Open restores a project. Autosave uses the current browser profile and file location. It may fail in private browsing or with large images. Keep downloaded backups.
+7. Preview opens inside the editor. Scroll through the pages, then click Close or press Escape to resume editing. Enter the visible screen diagonal in inches and the native resolution in pixels. Check the one-inch line with a ruler. If it measures 0.95 inches at 100%, enter 105.26% correction. Recheck when changing monitors. The browser remembers your last settings. Export PDF opens the browser print dialog. Choose Save as PDF, the matching paper and orientation, scale 100%, margins None, headers and footers off and background graphics on. Check the actual PDF. Use actual size and the correct duplex setting when printing. The app cannot detect hardware margins or turn on duplex printing.
+
+## Combining study chats
+
+Set the combined page target in File > Page setup. Generate AI Prompt offers Direct uploads for one chat and its files, or Project for one topic chat within a project. Paste the project prompt separately into each chat. It requests document.importMode set to "append".
+
+Import each file using Append. Existing topics stay fixed. Reused IDs get fresh internal IDs. Repeating a file adds another copy. Use Update by ID for revisions to the original IDs. Choose New document only to replace your current sheet.
+
+New topics that do not fit go on numbered placeholder pages. Long topics can split between elements. The target remains visible in page setup and future prompts. Use Move to to bring topics or elements back, then Remove empty placeholders. All remaining pages print after a warning. Saving retains the target and extra pages. Undo reverses each import.
+
+## Editor shortcuts and layout
+
+Drag either sidebar divider. View > Interface size adjusts controls separately from the document. Ctrl + wheel zooms at the cursor. The left toolbar controls depth, focus and page thumbnails. Click the chevron to expand a branch or its name to select it. Use the search field to jump to matching text. Edit > Find and replace works across unlocked content, including formula source. It is case sensitive.
+
+Ctrl-click topic boxes on a page, then use Insert > Group topics. The Section field also sets membership. A blank name removes membership. Click the section in the navigator to move its boxes as a group. Check Section outline to frame a group or Show section title to prefix a topic heading. Layout > Scope > Section packs the selected group on its current page. Drag one topic to another page or an element to another box. Hold Alt to bypass alignment guides. Ctrl+Arrow moves a tenth of a pixel. Arrange controls stacking order.
+
+Under Import Content choose Selected page or Selected topic to see the destination chooser. Type an existing or new section name to group incoming topics. Project-chat files default to their document or first topic title. Duplicate warnings are advisory. Repeated content is retained.
+
+Double-click a text element or formula for the floating editor. The inspector's visual editor supports Ctrl+B/I/U, strikes, subscript, superscript, highlighting and plain-text paste. Use Ω to search arrows or symbols and ƒx for templates. Use Code to edit text markup. Double-click inline math to edit the expression. Formula fields use LaTeX and a live preview. Expand the editor for more space. Border frames the element. Box equation frames only the expression. Clear a fill with Transparent. A very large formula may still need a wider topic.
+
+Insert > Drawing opens the tool picker. Drag across a page to draw. Drag the middle to move, drag an endpoint to adjust and double-click to edit or remove a drawing. Shift constrains lines to an axis. Use Insert > Page numbers for position, style, mirroring, format, placeholders and margins. Preview includes a grayscale switch.
+
+Auto-Pack and Auto-Fit open a side-by-side review. Apply layout commits as one undo step. The boxed percentage uses topic rectangles and can count overlaps twice. Whitespace estimates ink coverage separately and suggests potential moves based on geometry. Always inspect warnings and print a test page before an exam.
+
+## Editing
+
+The editor uses a dark workspace with white printable pages. New projects use 6 pt body text, 6 pt formulas and 8 pt headings. Previously saved projects retain their own settings. To switch an older project to the new defaults, choose Format > Formatting > Standard > Apply style. This resets global styling but preserves individual overrides.
+
+Use File, Edit, Insert, Format and View for commands. Hover over toolbar icons for labels. The zoom percentage button fits the page width. The red trash button is separate from Arrange in the selection inspector.
+
+Click a page or topic in the navigator. Add topic, then choose an element type. Edit the element at right. Use the topic header to drag a whole box. A selected object's lower right handle resizes it. Geometry uses CSS pixels, 96 per inch. Elements are relative to the padded interior below the title. Formatting uses points for fonts and pixels for spacing. A dot indicates an override. Reset overrides restores inheritance. Colors accept hex such as #153c54. Scale is a multiplier. Click the small chevron beside a navigator entry to collapse it.
+
+Preserve leaves children in place. Reflow recomputes the vertical arrangement within the current height. Scale changes unlocked child positions, dimensions and content scale. Repack evaluates columns and refits height. Fit element trims width without adding lines, then measures height. Fit box compacts unlocked content toward the upper left, preserving font sizes and locked positions. Auto-Pack rearranges the chosen scope. Readable, Balanced, Dense, and Maximum Density start at one through four columns and can use wider boxes when needed. Manual retains box widths on explicit packing. Auto-Fit applies the same two-axis fitting to the chosen scope. Tables, graphics and dividers retain their width. Use Auto-Pack to redistribute topics across pages. Locked parents protect their children during packing. Review after changing page size or fonts.
+
+Ctrl-click selects siblings. Ctrl+C and Ctrl+V copy objects inside the editor. Select a destination topic before pasting an element. Ctrl+D duplicates, Delete removes, arrows nudge, Shift+arrows move 10 px, Escape clears selection. Ctrl+S saves, Ctrl+Z undoes, Ctrl+Y or Ctrl+Shift+Z redoes. Text fields retain normal browser shortcuts. Drag blank workspace to pan. Grid snapping uses 8 px. Alt bypasses object snapping.
+
+## Content imports
+
+Use content-import.schema.json and examples/*.cheatsheet.json as references. The generator's Preview Schema and Preview Example show the same format. Version 1.0 uses ordered topics with ordered elements. IDs are optional for a new file, but supply stable unique IDs for updating. IDs must start with a letter and contain at most 100 letters, digits, underscores or hyphens. Missing IDs are generated. Topic preferredPage is one-based and preferredWidth uses pixels. Additional metadata is retained on normal new-topic import. Unsupported types or malformed required fields reject the batch and leave the raw input available. Fix it and preview again.
+
+Use raw LaTeX in latex, double backslashes in JSON, and $...$ for inline math in prose. Use **bold**, *italic* and lines starting with - for bullets. Procedures take an array of steps. Use embedded newlines and indentation for substeps. Definitions, headers and curves use one string per line in the UI. Table rows are JSON arrays of string arrays. Column widths are a JSON array of percentages. Graph points use numeric pairs such as [[0,0],[1,2]]. Clear curves for points alone. Curves use x, pi, explicit multiplication, + - * / ^, parentheses and sin cos tan atan sqrt exp log abs floor ceil. A segment such as x^2;0;3 sets an x interval. Image and diagram imports use embedded base64 data URLs. Upload locally in the inspector to embed assets. The ratio is width divided by height. Crop uses a centered cover fit.
+
+Markdown and TXT use a strict line format. Start each topic with # and a space. Use a bracketed type on its own line. Optional Name and Equation fields require a colon and one space. Procedures use numbered lines. Text, subheading, warning, definition and condition accept ordinary lines. Blank lines are ignored. Use JSON for complex content.
+
+    # Circuit laws
+    [FORMULA]
+    Name: Ohm's Law
+    Equation: V=IR
+    [PROCEDURE]
+    1. Identify the known quantities.
+    2. Solve for the unknown.
+    [WARNING]
+    Check the current reference direction.
+
+## Project format and development
+
+Native version 1 stores dimensions in inches, margins in top/right/bottom/left order, document styles and pages[]. Each page holds boxes[]. Each box owns elements[]. Geometry, locks and style overrides live on objects, academic fields under element.data and topic hints under box.meta. Assets are inline. The loader checks the numeric version and rejects unknown versions. Future migrations should convert a copy one version at a time before validation.
+
+model.js defines the registry and validators. render.js produces escaped HTML, KaTeX and SVG. layout.js measures, places and audits content. app.js manages state changes, history and interactions. dialogs.js handles prompts and files. samples.js defines the examples. See DEVELOPMENT_STATUS.md for test instructions and limitations.
+
+## Editing elements
+
+Choose Format → Text and formula sizes to set an exact point size or adjust by half a point. Each action affects existing unlocked elements of the selected type across all pages, including local overrides. Inline math follows its surrounding text. Check layout warnings after enlargement and use Undo to reverse the batch.
+
+Select a table to edit headers, cells and column percentages. Blank widths are automatic. Scroll the grid horizontally for wide tables. Use Undo to recover removed rows or columns. Select a graph to edit individual points and curves.
+
+Select a formula and choose Edit terms to replace individual symbols or numbers. Use Fraction, Root, Power, Index or Sum to insert expressions at the cursor. The source field supports advanced LaTeX.

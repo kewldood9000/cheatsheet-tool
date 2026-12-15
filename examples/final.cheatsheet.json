@@ -1,0 +1,1962 @@
+{
+  "schemaVersion": "1.0",
+  "document": {
+    "title": "Electrical engineering final • review",
+    "requestedPages": 4,
+    "duplex": true
+  },
+  "topics": [
+    {
+      "id": "review0",
+      "title": "Resistance",
+      "preferredPage": 1,
+      "elements": [
+        {
+          "id": "review0-0",
+          "type": "formula",
+          "name": "Resistance",
+          "latex": "V=IR"
+        },
+        {
+          "id": "review0-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "V",
+              "I",
+              "R"
+            ],
+            [
+              "V",
+              "A",
+              "Ω"
+            ]
+          ]
+        },
+        {
+          "id": "review0-2",
+          "type": "procedure",
+          "steps": [
+            "Use A and Ω.",
+            "Multiply for V."
+          ]
+        },
+        {
+          "id": "review0-3",
+          "type": "example",
+          "problem": "Compute V",
+          "given": "I = 2.00, R = 1",
+          "calculations": "2.00 × 1",
+          "answer": "2.00 V"
+        },
+        {
+          "id": "review0-4",
+          "type": "condition",
+          "text": "Use passive sign convention."
+        },
+        {
+          "id": "review0-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{R}=\\frac{\\text{V}}{\\text{I}}"
+        }
+      ]
+    },
+    {
+      "id": "review1",
+      "title": "Power",
+      "preferredPage": 1,
+      "elements": [
+        {
+          "id": "review1-0",
+          "type": "formula",
+          "name": "Power",
+          "latex": "P=VI"
+        },
+        {
+          "id": "review1-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "P",
+              "V",
+              "I"
+            ],
+            [
+              "W",
+              "V",
+              "A"
+            ]
+          ]
+        },
+        {
+          "id": "review1-2",
+          "type": "procedure",
+          "steps": [
+            "Use V and A.",
+            "Multiply for W."
+          ]
+        },
+        {
+          "id": "review1-3",
+          "type": "example",
+          "problem": "Compute P",
+          "given": "V = 3.00, I = 2",
+          "calculations": "3.00 × 2",
+          "answer": "6.00 W"
+        },
+        {
+          "id": "review1-4",
+          "type": "condition",
+          "text": "Use DC or instantaneous values."
+        },
+        {
+          "id": "review1-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{I}=\\frac{\\text{P}}{\\text{V}}"
+        }
+      ]
+    },
+    {
+      "id": "review2",
+      "title": "Capacitance",
+      "preferredPage": 1,
+      "elements": [
+        {
+          "id": "review2-0",
+          "type": "formula",
+          "name": "Capacitance",
+          "latex": "Q=CV"
+        },
+        {
+          "id": "review2-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "Q",
+              "C",
+              "V"
+            ],
+            [
+              "C",
+              "F",
+              "V"
+            ]
+          ]
+        },
+        {
+          "id": "review2-2",
+          "type": "procedure",
+          "steps": [
+            "Use F and V.",
+            "Multiply for C."
+          ]
+        },
+        {
+          "id": "review2-3",
+          "type": "example",
+          "problem": "Compute Q",
+          "given": "C = 4.00, V = 3",
+          "calculations": "4.00 × 3",
+          "answer": "12.00 C"
+        },
+        {
+          "id": "review2-4",
+          "type": "condition",
+          "text": "Linear capacitor."
+        },
+        {
+          "id": "review2-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{V}=\\frac{\\text{Q}}{\\text{C}}"
+        }
+      ]
+    },
+    {
+      "id": "review3",
+      "title": "Energy",
+      "preferredPage": 1,
+      "elements": [
+        {
+          "id": "review3-0",
+          "type": "formula",
+          "name": "Energy",
+          "latex": "E=Pt"
+        },
+        {
+          "id": "review3-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "E",
+              "P",
+              "t"
+            ],
+            [
+              "J",
+              "W",
+              "s"
+            ]
+          ]
+        },
+        {
+          "id": "review3-2",
+          "type": "procedure",
+          "steps": [
+            "Use W and s.",
+            "Multiply for J."
+          ]
+        },
+        {
+          "id": "review3-3",
+          "type": "example",
+          "problem": "Compute E",
+          "given": "P = 5.00, t = 4",
+          "calculations": "5.00 × 4",
+          "answer": "20.00 J"
+        },
+        {
+          "id": "review3-4",
+          "type": "condition",
+          "text": "Constant power."
+        },
+        {
+          "id": "review3-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{t}=\\frac{\\text{E}}{\\text{P}}"
+        }
+      ]
+    },
+    {
+      "id": "review4",
+      "title": "Conductance",
+      "preferredPage": 1,
+      "elements": [
+        {
+          "id": "review4-0",
+          "type": "formula",
+          "name": "Conductance",
+          "latex": "I=GV"
+        },
+        {
+          "id": "review4-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "I",
+              "G",
+              "V"
+            ],
+            [
+              "A",
+              "S",
+              "V"
+            ]
+          ]
+        },
+        {
+          "id": "review4-2",
+          "type": "procedure",
+          "steps": [
+            "Use S and V.",
+            "Multiply for A."
+          ]
+        },
+        {
+          "id": "review4-3",
+          "type": "example",
+          "problem": "Compute I",
+          "given": "G = 2.00, V = 5",
+          "calculations": "2.00 × 5",
+          "answer": "10.00 A"
+        },
+        {
+          "id": "review4-4",
+          "type": "condition",
+          "text": "Linear resistor."
+        },
+        {
+          "id": "review4-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{V}=\\frac{\\text{I}}{\\text{G}}"
+        }
+      ]
+    },
+    {
+      "id": "review5",
+      "title": "Inductor voltage",
+      "preferredPage": 1,
+      "elements": [
+        {
+          "id": "review5-0",
+          "type": "formula",
+          "name": "Inductor voltage",
+          "latex": "V=L\\alpha"
+        },
+        {
+          "id": "review5-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "V",
+              "L",
+              "α"
+            ],
+            [
+              "V",
+              "H",
+              "A/s"
+            ]
+          ]
+        },
+        {
+          "id": "review5-2",
+          "type": "procedure",
+          "steps": [
+            "Use H and A/s.",
+            "Multiply for V."
+          ]
+        },
+        {
+          "id": "review5-3",
+          "type": "example",
+          "problem": "Compute V",
+          "given": "L = 3.00, α = 1",
+          "calculations": "3.00 × 1",
+          "answer": "3.00 V"
+        },
+        {
+          "id": "review5-4",
+          "type": "condition",
+          "text": "α is current slope."
+        },
+        {
+          "id": "review5-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{α}=\\frac{\\text{V}}{\\text{L}}"
+        }
+      ]
+    },
+    {
+      "id": "review6",
+      "title": "Capacitor current",
+      "preferredPage": 1,
+      "elements": [
+        {
+          "id": "review6-0",
+          "type": "formula",
+          "name": "Capacitor current",
+          "latex": "I=C\\beta"
+        },
+        {
+          "id": "review6-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "I",
+              "C",
+              "β"
+            ],
+            [
+              "A",
+              "F",
+              "V/s"
+            ]
+          ]
+        },
+        {
+          "id": "review6-2",
+          "type": "procedure",
+          "steps": [
+            "Use F and V/s.",
+            "Multiply for A."
+          ]
+        },
+        {
+          "id": "review6-3",
+          "type": "example",
+          "problem": "Compute I",
+          "given": "C = 4.00, β = 2",
+          "calculations": "4.00 × 2",
+          "answer": "8.00 A"
+        },
+        {
+          "id": "review6-4",
+          "type": "condition",
+          "text": "β is voltage slope."
+        },
+        {
+          "id": "review6-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{β}=\\frac{\\text{I}}{\\text{C}}"
+        }
+      ]
+    },
+    {
+      "id": "review7",
+      "title": "RC time constant",
+      "preferredPage": 1,
+      "elements": [
+        {
+          "id": "review7-0",
+          "type": "formula",
+          "name": "RC time constant",
+          "latex": "\\tau=RC"
+        },
+        {
+          "id": "review7-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "τ",
+              "R",
+              "C"
+            ],
+            [
+              "s",
+              "Ω",
+              "F"
+            ]
+          ]
+        },
+        {
+          "id": "review7-2",
+          "type": "procedure",
+          "steps": [
+            "Use Ω and F.",
+            "Multiply for s."
+          ]
+        },
+        {
+          "id": "review7-3",
+          "type": "example",
+          "problem": "Compute τ",
+          "given": "R = 5.00, C = 3",
+          "calculations": "5.00 × 3",
+          "answer": "15.00 s"
+        },
+        {
+          "id": "review7-4",
+          "type": "condition",
+          "text": "First-order response."
+        },
+        {
+          "id": "review7-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{C}=\\frac{\\text{τ}}{\\text{R}}"
+        }
+      ]
+    },
+    {
+      "id": "review8",
+      "title": "Wave speed",
+      "preferredPage": 2,
+      "elements": [
+        {
+          "id": "review8-0",
+          "type": "formula",
+          "name": "Wave speed",
+          "latex": "v=f\\lambda"
+        },
+        {
+          "id": "review8-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "v",
+              "f",
+              "λ"
+            ],
+            [
+              "m/s",
+              "Hz",
+              "m"
+            ]
+          ]
+        },
+        {
+          "id": "review8-2",
+          "type": "procedure",
+          "steps": [
+            "Use Hz and m.",
+            "Multiply for m/s."
+          ]
+        },
+        {
+          "id": "review8-3",
+          "type": "example",
+          "problem": "Compute v",
+          "given": "f = 2.00, λ = 4",
+          "calculations": "2.00 × 4",
+          "answer": "8.00 m/s"
+        },
+        {
+          "id": "review8-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review8-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{λ}=\\frac{\\text{v}}{\\text{f}}"
+        }
+      ]
+    },
+    {
+      "id": "review9",
+      "title": "Samples",
+      "preferredPage": 2,
+      "elements": [
+        {
+          "id": "review9-0",
+          "type": "formula",
+          "name": "Samples",
+          "latex": "N=F_sT"
+        },
+        {
+          "id": "review9-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "N",
+              "Fs",
+              "T"
+            ],
+            [
+              "samples",
+              "Hz",
+              "s"
+            ]
+          ]
+        },
+        {
+          "id": "review9-2",
+          "type": "procedure",
+          "steps": [
+            "Use Hz and s.",
+            "Multiply for samples."
+          ]
+        },
+        {
+          "id": "review9-3",
+          "type": "example",
+          "problem": "Compute N",
+          "given": "Fs = 3.00, T = 5",
+          "calculations": "3.00 × 5",
+          "answer": "15.00 samples"
+        },
+        {
+          "id": "review9-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review9-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{T}=\\frac{\\text{N}}{\\text{Fs}}"
+        }
+      ]
+    },
+    {
+      "id": "review10",
+      "title": "DFT bin frequency",
+      "preferredPage": 2,
+      "elements": [
+        {
+          "id": "review10-0",
+          "type": "formula",
+          "name": "DFT bin frequency",
+          "latex": "f_k=k\\Delta f"
+        },
+        {
+          "id": "review10-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "fk",
+              "k",
+              "Δf"
+            ],
+            [
+              "Hz",
+              "bin",
+              "Hz/bin"
+            ]
+          ]
+        },
+        {
+          "id": "review10-2",
+          "type": "procedure",
+          "steps": [
+            "Use bin and Hz/bin.",
+            "Multiply for Hz."
+          ]
+        },
+        {
+          "id": "review10-3",
+          "type": "example",
+          "problem": "Compute fk",
+          "given": "k = 4.00, Δf = 1",
+          "calculations": "4.00 × 1",
+          "answer": "4.00 Hz"
+        },
+        {
+          "id": "review10-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review10-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{Δf}=\\frac{\\text{fk}}{\\text{k}}"
+        }
+      ]
+    },
+    {
+      "id": "review11",
+      "title": "Sampling rate",
+      "preferredPage": 2,
+      "elements": [
+        {
+          "id": "review11-0",
+          "type": "formula",
+          "name": "Sampling rate",
+          "latex": "F_s=N\\Delta f"
+        },
+        {
+          "id": "review11-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "Fs",
+              "N",
+              "Δf"
+            ],
+            [
+              "Hz",
+              "samples",
+              "Hz"
+            ]
+          ]
+        },
+        {
+          "id": "review11-2",
+          "type": "procedure",
+          "steps": [
+            "Use samples and Hz.",
+            "Multiply for Hz."
+          ]
+        },
+        {
+          "id": "review11-3",
+          "type": "example",
+          "problem": "Compute Fs",
+          "given": "N = 5.00, Δf = 2",
+          "calculations": "5.00 × 2",
+          "answer": "10.00 Hz"
+        },
+        {
+          "id": "review11-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review11-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{Δf}=\\frac{\\text{Fs}}{\\text{N}}"
+        }
+      ]
+    },
+    {
+      "id": "review12",
+      "title": "Angular frequency",
+      "preferredPage": 2,
+      "elements": [
+        {
+          "id": "review12-0",
+          "type": "formula",
+          "name": "Angular frequency",
+          "latex": "\\omega=2\\pi f"
+        },
+        {
+          "id": "review12-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "ω",
+              "2π",
+              "f"
+            ],
+            [
+              "rad/s",
+              "rad",
+              "Hz"
+            ]
+          ]
+        },
+        {
+          "id": "review12-2",
+          "type": "procedure",
+          "steps": [
+            "Use rad and Hz.",
+            "Multiply for rad/s."
+          ]
+        },
+        {
+          "id": "review12-3",
+          "type": "example",
+          "problem": "Compute ω",
+          "given": "2π = 6.28, f = 3",
+          "calculations": "6.28 × 3",
+          "answer": "18.85 rad/s"
+        },
+        {
+          "id": "review12-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review12-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{f}=\\frac{\\text{ω}}{\\text{2π}}"
+        }
+      ]
+    },
+    {
+      "id": "review13",
+      "title": "Phase delay magnitude",
+      "preferredPage": 2,
+      "elements": [
+        {
+          "id": "review13-0",
+          "type": "formula",
+          "name": "Phase delay magnitude",
+          "latex": "\\phi=\\omega t"
+        },
+        {
+          "id": "review13-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "φ",
+              "ω",
+              "t"
+            ],
+            [
+              "rad",
+              "rad/s",
+              "s"
+            ]
+          ]
+        },
+        {
+          "id": "review13-2",
+          "type": "procedure",
+          "steps": [
+            "Use rad/s and s.",
+            "Multiply for rad."
+          ]
+        },
+        {
+          "id": "review13-3",
+          "type": "example",
+          "problem": "Compute φ",
+          "given": "ω = 3.00, t = 4",
+          "calculations": "3.00 × 4",
+          "answer": "12.00 rad"
+        },
+        {
+          "id": "review13-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review13-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{t}=\\frac{\\text{φ}}{\\text{ω}}"
+        }
+      ]
+    },
+    {
+      "id": "review14",
+      "title": "Cycles",
+      "preferredPage": 2,
+      "elements": [
+        {
+          "id": "review14-0",
+          "type": "formula",
+          "name": "Cycles",
+          "latex": "n=ft"
+        },
+        {
+          "id": "review14-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "n",
+              "f",
+              "t"
+            ],
+            [
+              "cycles",
+              "Hz",
+              "s"
+            ]
+          ]
+        },
+        {
+          "id": "review14-2",
+          "type": "procedure",
+          "steps": [
+            "Use Hz and s.",
+            "Multiply for cycles."
+          ]
+        },
+        {
+          "id": "review14-3",
+          "type": "example",
+          "problem": "Compute n",
+          "given": "f = 4.00, t = 5",
+          "calculations": "4.00 × 5",
+          "answer": "20.00 cycles"
+        },
+        {
+          "id": "review14-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review14-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{t}=\\frac{\\text{n}}{\\text{f}}"
+        }
+      ]
+    },
+    {
+      "id": "review15",
+      "title": "Distance",
+      "preferredPage": 2,
+      "elements": [
+        {
+          "id": "review15-0",
+          "type": "formula",
+          "name": "Distance",
+          "latex": "d=vt"
+        },
+        {
+          "id": "review15-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "d",
+              "v",
+              "t"
+            ],
+            [
+              "m",
+              "m/s",
+              "s"
+            ]
+          ]
+        },
+        {
+          "id": "review15-2",
+          "type": "procedure",
+          "steps": [
+            "Use m/s and s.",
+            "Multiply for m."
+          ]
+        },
+        {
+          "id": "review15-3",
+          "type": "example",
+          "problem": "Compute d",
+          "given": "v = 5.00, t = 1",
+          "calculations": "5.00 × 1",
+          "answer": "5.00 m"
+        },
+        {
+          "id": "review15-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review15-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{t}=\\frac{\\text{d}}{\\text{v}}"
+        }
+      ]
+    },
+    {
+      "id": "review16",
+      "title": "ADC full span",
+      "preferredPage": 3,
+      "elements": [
+        {
+          "id": "review16-0",
+          "type": "formula",
+          "name": "ADC full span",
+          "latex": "V_{FS}=2^N q"
+        },
+        {
+          "id": "review16-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "VFS",
+              "2ᴺ",
+              "q"
+            ],
+            [
+              "V",
+              "codes",
+              "V/code"
+            ]
+          ]
+        },
+        {
+          "id": "review16-2",
+          "type": "procedure",
+          "steps": [
+            "Use codes and V/code.",
+            "Multiply for V."
+          ]
+        },
+        {
+          "id": "review16-3",
+          "type": "example",
+          "problem": "Compute VFS",
+          "given": "2ᴺ = 256.00, q = 2",
+          "calculations": "256.00 × 2",
+          "answer": "512.00 V"
+        },
+        {
+          "id": "review16-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review16-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{q}=\\frac{\\text{VFS}}{\\text{2ᴺ}}"
+        }
+      ]
+    },
+    {
+      "id": "review17",
+      "title": "Ideal DAC",
+      "preferredPage": 3,
+      "elements": [
+        {
+          "id": "review17-0",
+          "type": "formula",
+          "name": "Ideal DAC",
+          "latex": "V_o=Dq"
+        },
+        {
+          "id": "review17-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "Vo",
+              "D",
+              "q"
+            ],
+            [
+              "V",
+              "codes",
+              "V/code"
+            ]
+          ]
+        },
+        {
+          "id": "review17-2",
+          "type": "procedure",
+          "steps": [
+            "Use codes and V/code.",
+            "Multiply for V."
+          ]
+        },
+        {
+          "id": "review17-3",
+          "type": "example",
+          "problem": "Compute Vo",
+          "given": "D = 3.00, q = 3",
+          "calculations": "3.00 × 3",
+          "answer": "9.00 V"
+        },
+        {
+          "id": "review17-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review17-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{q}=\\frac{\\text{Vo}}{\\text{D}}"
+        }
+      ]
+    },
+    {
+      "id": "review18",
+      "title": "Ramp test",
+      "preferredPage": 3,
+      "elements": [
+        {
+          "id": "review18-0",
+          "type": "formula",
+          "name": "Ramp test",
+          "latex": "H=MC"
+        },
+        {
+          "id": "review18-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "H",
+              "M",
+              "C"
+            ],
+            [
+              "hits",
+              "hits/code",
+              "codes"
+            ]
+          ]
+        },
+        {
+          "id": "review18-2",
+          "type": "procedure",
+          "steps": [
+            "Use hits/code and codes.",
+            "Multiply for hits."
+          ]
+        },
+        {
+          "id": "review18-3",
+          "type": "example",
+          "problem": "Compute H",
+          "given": "M = 4.00, C = 4",
+          "calculations": "4.00 × 4",
+          "answer": "16.00 hits"
+        },
+        {
+          "id": "review18-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review18-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{C}=\\frac{\\text{H}}{\\text{M}}"
+        }
+      ]
+    },
+    {
+      "id": "review19",
+      "title": "Gain",
+      "preferredPage": 3,
+      "elements": [
+        {
+          "id": "review19-0",
+          "type": "formula",
+          "name": "Gain",
+          "latex": "V_o=AV_i"
+        },
+        {
+          "id": "review19-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "Vo",
+              "A",
+              "Vi"
+            ],
+            [
+              "V",
+              "V/V",
+              "V"
+            ]
+          ]
+        },
+        {
+          "id": "review19-2",
+          "type": "procedure",
+          "steps": [
+            "Use V/V and V.",
+            "Multiply for V."
+          ]
+        },
+        {
+          "id": "review19-3",
+          "type": "example",
+          "problem": "Compute Vo",
+          "given": "A = 5.00, Vi = 5",
+          "calculations": "5.00 × 5",
+          "answer": "25.00 V"
+        },
+        {
+          "id": "review19-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review19-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{Vi}=\\frac{\\text{Vo}}{\\text{A}}"
+        }
+      ]
+    },
+    {
+      "id": "review20",
+      "title": "Data throughput",
+      "preferredPage": 3,
+      "elements": [
+        {
+          "id": "review20-0",
+          "type": "formula",
+          "name": "Data throughput",
+          "latex": "R_b=NF_s"
+        },
+        {
+          "id": "review20-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "Rb",
+              "N",
+              "Fs"
+            ],
+            [
+              "bit/s",
+              "bits",
+              "Hz"
+            ]
+          ]
+        },
+        {
+          "id": "review20-2",
+          "type": "procedure",
+          "steps": [
+            "Use bits and Hz.",
+            "Multiply for bit/s."
+          ]
+        },
+        {
+          "id": "review20-3",
+          "type": "example",
+          "problem": "Compute Rb",
+          "given": "N = 2.00, Fs = 1",
+          "calculations": "2.00 × 1",
+          "answer": "2.00 bit/s"
+        },
+        {
+          "id": "review20-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review20-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{Fs}=\\frac{\\text{Rb}}{\\text{N}}"
+        }
+      ]
+    },
+    {
+      "id": "review21",
+      "title": "Record duration",
+      "preferredPage": 3,
+      "elements": [
+        {
+          "id": "review21-0",
+          "type": "formula",
+          "name": "Record duration",
+          "latex": "T=NT_s"
+        },
+        {
+          "id": "review21-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "T",
+              "N",
+              "Ts"
+            ],
+            [
+              "s",
+              "samples",
+              "s"
+            ]
+          ]
+        },
+        {
+          "id": "review21-2",
+          "type": "procedure",
+          "steps": [
+            "Use samples and s.",
+            "Multiply for s."
+          ]
+        },
+        {
+          "id": "review21-3",
+          "type": "example",
+          "problem": "Compute T",
+          "given": "N = 3.00, Ts = 2",
+          "calculations": "3.00 × 2",
+          "answer": "6.00 s"
+        },
+        {
+          "id": "review21-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review21-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{Ts}=\\frac{\\text{T}}{\\text{N}}"
+        }
+      ]
+    },
+    {
+      "id": "review22",
+      "title": "Clock division",
+      "preferredPage": 3,
+      "elements": [
+        {
+          "id": "review22-0",
+          "type": "formula",
+          "name": "Clock division",
+          "latex": "f_i=Df_o"
+        },
+        {
+          "id": "review22-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "fi",
+              "D",
+              "fo"
+            ],
+            [
+              "Hz",
+              "ratio",
+              "Hz"
+            ]
+          ]
+        },
+        {
+          "id": "review22-2",
+          "type": "procedure",
+          "steps": [
+            "Use ratio and Hz.",
+            "Multiply for Hz."
+          ]
+        },
+        {
+          "id": "review22-3",
+          "type": "example",
+          "problem": "Compute fi",
+          "given": "D = 4.00, fo = 3",
+          "calculations": "4.00 × 3",
+          "answer": "12.00 Hz"
+        },
+        {
+          "id": "review22-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review22-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{fo}=\\frac{\\text{fi}}{\\text{D}}"
+        }
+      ]
+    },
+    {
+      "id": "review23",
+      "title": "Pulse width",
+      "preferredPage": 3,
+      "elements": [
+        {
+          "id": "review23-0",
+          "type": "formula",
+          "name": "Pulse width",
+          "latex": "t_H=DT"
+        },
+        {
+          "id": "review23-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "tH",
+              "D",
+              "T"
+            ],
+            [
+              "s",
+              "duty",
+              "s"
+            ]
+          ]
+        },
+        {
+          "id": "review23-2",
+          "type": "procedure",
+          "steps": [
+            "Use duty and s.",
+            "Multiply for s."
+          ]
+        },
+        {
+          "id": "review23-3",
+          "type": "example",
+          "problem": "Compute tH",
+          "given": "D = 0.50, T = 4",
+          "calculations": "0.50 × 4",
+          "answer": "2.00 s"
+        },
+        {
+          "id": "review23-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review23-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{T}=\\frac{\\text{tH}}{\\text{D}}"
+        }
+      ]
+    },
+    {
+      "id": "review24",
+      "title": "Thermal rise",
+      "preferredPage": 4,
+      "elements": [
+        {
+          "id": "review24-0",
+          "type": "formula",
+          "name": "Thermal rise",
+          "latex": "\\Delta T=P\\theta"
+        },
+        {
+          "id": "review24-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "ΔT",
+              "P",
+              "θ"
+            ],
+            [
+              "K",
+              "W",
+              "K/W"
+            ]
+          ]
+        },
+        {
+          "id": "review24-2",
+          "type": "procedure",
+          "steps": [
+            "Use W and K/W.",
+            "Multiply for K."
+          ]
+        },
+        {
+          "id": "review24-3",
+          "type": "example",
+          "problem": "Compute ΔT",
+          "given": "P = 2.00, θ = 5",
+          "calculations": "2.00 × 5",
+          "answer": "10.00 K"
+        },
+        {
+          "id": "review24-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review24-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{θ}=\\frac{\\text{ΔT}}{\\text{P}}"
+        }
+      ]
+    },
+    {
+      "id": "review25",
+      "title": "Feedback bandwidth",
+      "preferredPage": 4,
+      "elements": [
+        {
+          "id": "review25-0",
+          "type": "formula",
+          "name": "Feedback bandwidth",
+          "latex": "GBW=A_vB"
+        },
+        {
+          "id": "review25-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "GBW",
+              "Av",
+              "B"
+            ],
+            [
+              "Hz",
+              "gain",
+              "Hz"
+            ]
+          ]
+        },
+        {
+          "id": "review25-2",
+          "type": "procedure",
+          "steps": [
+            "Use gain and Hz.",
+            "Multiply for Hz."
+          ]
+        },
+        {
+          "id": "review25-3",
+          "type": "example",
+          "problem": "Compute GBW",
+          "given": "Av = 3.00, B = 1",
+          "calculations": "3.00 × 1",
+          "answer": "3.00 Hz"
+        },
+        {
+          "id": "review25-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review25-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{B}=\\frac{\\text{GBW}}{\\text{Av}}"
+        }
+      ]
+    },
+    {
+      "id": "review26",
+      "title": "Transconductance",
+      "preferredPage": 4,
+      "elements": [
+        {
+          "id": "review26-0",
+          "type": "formula",
+          "name": "Transconductance",
+          "latex": "i_d=g_mv_{gs}"
+        },
+        {
+          "id": "review26-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "id",
+              "gm",
+              "vgs"
+            ],
+            [
+              "A",
+              "S",
+              "V"
+            ]
+          ]
+        },
+        {
+          "id": "review26-2",
+          "type": "procedure",
+          "steps": [
+            "Use S and V.",
+            "Multiply for A."
+          ]
+        },
+        {
+          "id": "review26-3",
+          "type": "example",
+          "problem": "Compute id",
+          "given": "gm = 4.00, vgs = 2",
+          "calculations": "4.00 × 2",
+          "answer": "8.00 A"
+        },
+        {
+          "id": "review26-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review26-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{vgs}=\\frac{\\text{id}}{\\text{gm}}"
+        }
+      ]
+    },
+    {
+      "id": "review27",
+      "title": "Slew excursion",
+      "preferredPage": 4,
+      "elements": [
+        {
+          "id": "review27-0",
+          "type": "formula",
+          "name": "Slew excursion",
+          "latex": "\\Delta V=SR\\,t"
+        },
+        {
+          "id": "review27-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "ΔV",
+              "SR",
+              "t"
+            ],
+            [
+              "V",
+              "V/s",
+              "s"
+            ]
+          ]
+        },
+        {
+          "id": "review27-2",
+          "type": "procedure",
+          "steps": [
+            "Use V/s and s.",
+            "Multiply for V."
+          ]
+        },
+        {
+          "id": "review27-3",
+          "type": "example",
+          "problem": "Compute ΔV",
+          "given": "SR = 5.00, t = 3",
+          "calculations": "5.00 × 3",
+          "answer": "15.00 V"
+        },
+        {
+          "id": "review27-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review27-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{t}=\\frac{\\text{ΔV}}{\\text{SR}}"
+        }
+      ]
+    },
+    {
+      "id": "review28",
+      "title": "Flux linkage",
+      "preferredPage": 4,
+      "elements": [
+        {
+          "id": "review28-0",
+          "type": "formula",
+          "name": "Flux linkage",
+          "latex": "\\Psi=LI"
+        },
+        {
+          "id": "review28-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "Ψ",
+              "L",
+              "I"
+            ],
+            [
+              "Wb",
+              "H",
+              "A"
+            ]
+          ]
+        },
+        {
+          "id": "review28-2",
+          "type": "procedure",
+          "steps": [
+            "Use H and A.",
+            "Multiply for Wb."
+          ]
+        },
+        {
+          "id": "review28-3",
+          "type": "example",
+          "problem": "Compute Ψ",
+          "given": "L = 2.00, I = 4",
+          "calculations": "2.00 × 4",
+          "answer": "8.00 Wb"
+        },
+        {
+          "id": "review28-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review28-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{I}=\\frac{\\text{Ψ}}{\\text{L}}"
+        }
+      ]
+    },
+    {
+      "id": "review29",
+      "title": "Field force",
+      "preferredPage": 4,
+      "elements": [
+        {
+          "id": "review29-0",
+          "type": "formula",
+          "name": "Field force",
+          "latex": "F=qE"
+        },
+        {
+          "id": "review29-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "F",
+              "q",
+              "E"
+            ],
+            [
+              "N",
+              "C",
+              "V/m"
+            ]
+          ]
+        },
+        {
+          "id": "review29-2",
+          "type": "procedure",
+          "steps": [
+            "Use C and V/m.",
+            "Multiply for N."
+          ]
+        },
+        {
+          "id": "review29-3",
+          "type": "example",
+          "problem": "Compute F",
+          "given": "q = 3.00, E = 5",
+          "calculations": "3.00 × 5",
+          "answer": "15.00 N"
+        },
+        {
+          "id": "review29-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review29-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{E}=\\frac{\\text{F}}{\\text{q}}"
+        }
+      ]
+    },
+    {
+      "id": "review30",
+      "title": "Charge transport",
+      "preferredPage": 4,
+      "elements": [
+        {
+          "id": "review30-0",
+          "type": "formula",
+          "name": "Charge transport",
+          "latex": "Q=It"
+        },
+        {
+          "id": "review30-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "Q",
+              "I",
+              "t"
+            ],
+            [
+              "C",
+              "A",
+              "s"
+            ]
+          ]
+        },
+        {
+          "id": "review30-2",
+          "type": "procedure",
+          "steps": [
+            "Use A and s.",
+            "Multiply for C."
+          ]
+        },
+        {
+          "id": "review30-3",
+          "type": "example",
+          "problem": "Compute Q",
+          "given": "I = 4.00, t = 1",
+          "calculations": "4.00 × 1",
+          "answer": "4.00 C"
+        },
+        {
+          "id": "review30-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review30-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{t}=\\frac{\\text{Q}}{\\text{I}}"
+        }
+      ]
+    },
+    {
+      "id": "review31",
+      "title": "Resistive loss",
+      "preferredPage": 4,
+      "elements": [
+        {
+          "id": "review31-0",
+          "type": "formula",
+          "name": "Resistive loss",
+          "latex": "P=I^2R"
+        },
+        {
+          "id": "review31-1",
+          "type": "table",
+          "headers": [
+            "Output",
+            "Factor",
+            "Factor"
+          ],
+          "rows": [
+            [
+              "P",
+              "I²",
+              "R"
+            ],
+            [
+              "W",
+              "A²",
+              "Ω"
+            ]
+          ]
+        },
+        {
+          "id": "review31-2",
+          "type": "procedure",
+          "steps": [
+            "Use A² and Ω.",
+            "Multiply for W."
+          ]
+        },
+        {
+          "id": "review31-3",
+          "type": "example",
+          "problem": "Compute P",
+          "given": "I² = 5.00, R = 2",
+          "calculations": "5.00 × 2",
+          "answer": "10.00 W"
+        },
+        {
+          "id": "review31-4",
+          "type": "condition",
+          "text": "Assume ideal linear behavior."
+        },
+        {
+          "id": "review31-5",
+          "type": "formula",
+          "name": "Solve for second factor",
+          "latex": "\\text{R}=\\frac{\\text{P}}{\\text{I²}}"
+        }
+      ]
+    }
+  ]
+}
