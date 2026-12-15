@@ -69,15 +69,16 @@ const pos=o=>'left:'+o.x+'px;top:'+o.y+'px;width:'+o.w+'px;height:'+o.h+'px;'
 const node=o=>$('[data-id="'+o.id+'"]', $('#pages'))
 function head(b,s){return '<div class=head style="background:'+s.header+';color:'+s.ink+';font-size:'+s.heading+'pt;font-family:'+s.font+'">'+esc((b.sectionTitle&&b.section?b.section+' · ':'')+b.title)+'</div>'}
 const handle=o=>selection.includes(o.id)&&!locked(o)?isImage(o)?imageHandles():'<span class=handle></span>':''
+function boxMarkup(b){
+ let s=style(b)
+ return '<div data-id="'+b.id+'" class=box style="'+pos(b)+'background:'+s.background+';border:'+s.border+'px '+s.borderStyle+' '+s.edge+'">'+head(b,s)+'<div class=inner style="position:relative;margin:'+s.padding+'px">'+b.elements.map(e=>'<div class=el data-id="'+e.id+'" style="'+pos(e)+'">'+content(e,style(e))+handle(e)+'</div>').join('')+'</div>'+handle(b)+'</div>'
+}
 function draw(){
  $('#paper').textContent='@page{size:'+doc.width+'in '+doc.height+'in;margin:0}'
  $('#pages').className=grid?'grid':''
  $('#pages').innerHTML=doc.pages.map((p,i)=>{
  let a=safe(p),W=doc.width*96,H=doc.height*96
- return '<div class="label '+(i>=targetCount()?'placeholder':'')+'" style="width:'+W*zoom+'px">'+(i+1)+' / '+doc.pages.length+'　'+esc(pageLabel(p))+'　·　'+doc.width+' × '+doc.height+' in</div><div class=sheet style="width:'+W*zoom+'px;height:'+H*zoom+'px"><div class=page data-id="'+p.id+'" style="width:'+W+'px;height:'+H+'px;transform:scale('+zoom+')"><div class=safe style="'+pos(a)+'"></div>'+p.boxes.map(b=>{
- let s=style(b)
- return '<div data-id="'+b.id+'" class=box style="'+pos(b)+'background:'+s.background+';border:'+s.border+'px '+s.borderStyle+' '+s.edge+'">'+head(b,s)+'<div class=inner style="position:relative;margin:'+s.padding+'px">'+b.elements.map(e=>'<div class=el data-id="'+e.id+'" style="'+pos(e)+'">'+content(e,style(e))+handle(e)+'</div>').join('')+'</div>'+handle(b)+'</div>'
- }).join('')+'</div></div>'
+ return '<div class="label '+(i>=targetCount()?'placeholder':'')+'" style="width:'+W*zoom+'px">'+(i+1)+' / '+doc.pages.length+'　'+esc(pageLabel(p))+'　·　'+doc.width+' × '+doc.height+' in</div><div class=sheet style="width:'+W*zoom+'px;height:'+H*zoom+'px"><div class=page data-id="'+p.id+'" style="width:'+W+'px;height:'+H+'px;transform:scale('+zoom+')"><div class=safe style="'+pos(a)+'"></div>'+p.boxes.map(boxMarkup).join('')+'</div></div>'
  }).join('')
  decoratePages()
  for(let id of selection)find(id)&&node(find(id))?.classList.add('sel')

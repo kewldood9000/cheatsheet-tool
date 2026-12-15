@@ -141,23 +141,34 @@ function equationTools(area,preview,wrap){
  })
 }
 actions['Text and formula sizes']=()=>{
- show('Text and formula sizes','<p>Across all pages. Locked elements are skipped. Each change can be undone.</p><div id=sizeGroups></div>')
+ show('Text and formula sizes','<p>Change either or both sizes across all pages. Blank fields keep their current sizes. Locked elements are skipped.</p><div id=sizeGroups></div><div class=row>'+btn('Apply','Apply sizes','primary')+btn('Cancel','Close')+'</div>')
+ const changes=[]
  for(let [type,key,label] of [['formula','formula','Formulas'],['text','body','Text boxes']]){
  const items=boxes().flatMap(b=>b.elements).filter(o=>o.data.type===type&&!locked(o))
  const sizes=items.map(o=>style(o)[key]),group=document.createElement('fieldset')
- group.innerHTML='<legend>'+label+' · '+items.length+'</legend><div class=row><input type=number min=0.1 step=any aria-label="'+label+' pt" placeholder="Mixed"> pt</div>'
+ group.innerHTML='<legend>'+label+' · '+items.length+'</legend><div class=row><input type=number min=0.1 step=any aria-label="'+label+' pt" placeholder="Mixed"> pt <output></output></div>'
  $('#sizeGroups').append(group)
- const line=$('.row',group),input=$('input',line)
+ const line=$('.row',group),input=$('input',line),output=$('output',line)
  group.disabled=!items.length
  if(new Set(sizes).size===1)input.value=sizes[0]
- function apply(delta){
- if(!delta&&(!input.value||!input.reportValidity()))return
- const targets=sizes.map(v=>delta?v+delta:Number(input.value))
- if(targets.some(v=>v<.1))return notice('Size must be positive')
- change(()=>items.forEach((o,i)=>{o.style[key]=targets[i];remeasure(o)}))
- modal.close();notice('Updated '+items.length+' '+label.toLowerCase())
+ let delta=0,dirty=false
+ input.oninput=()=>{dirty=true;delta=0;output.value=''}
+ for(const d of [-.5,.5])control(line,(d>0?'+':'')+d+' pt',()=>{
+ dirty=true
+ if(input.value)input.value=Math.max(.1,+input.value+d)
+ else{delta+=d;output.value=(delta>0?'+':'')+delta+' pt'}
+ })
+ changes.push(()=>{
+ if(!dirty||(!input.value&&!delta))return []
+ return items.map((o,i)=>({o,key,value:input.value?+input.value:sizes[i]+delta}))
+ })
  }
- control(line,'Set size',()=>apply(0),'Set '+label.toLowerCase()+' size')
- for(let delta of [-.5,.5])control(line,(delta>0?'+':'')+delta+' pt',()=>apply(delta))
+ actions['Apply sizes']=()=>{
+ if(!all('#sizeGroups input').every(n=>n.reportValidity()))return
+ const edits=changes.flatMap(fn=>fn())
+ if(edits.some(e=>e.value<.1))return alert('Sizes must be at least 0.1 pt.')
+ if(edits.length)change(()=>{for(const {o,key,value} of edits){o.style[key]=value;remeasure(o)}})
+ modal.close()
  }
+ modal.querySelector('#sizeGroups').onkeydown=e=>{if(e.key==='Enter'&&e.target.matches('input'))actions['Apply sizes']()}
 }

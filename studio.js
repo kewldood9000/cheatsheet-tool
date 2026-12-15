@@ -138,7 +138,7 @@ function alignGuide(o,k,v){
  let line=t[k]+f*t[size],x=line-g*o[size]
  if(Math.abs(v-x)<4/zoom)return {v:x,line}
  }}
-function transfer(e){
+function transfer(e,drag){
  if(drag.handle||drag.items.length!==1)return
  let [o,old]=drag.items[0],target=document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.matches(o.data?'.box':'.page'))
  if(!target)return

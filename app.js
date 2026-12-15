@@ -71,13 +71,8 @@ function refresh(){
  selection=selection.filter(id=>find(id));$('#title').value=doc.title;draw();inspect();audit()
 }
 function resize(o,old){
- clamp(o)
- if(!o.elements)return
- if(o.resize==='Scale'){
- let a=room(old),r=room(o),x=r.w/a.w,y=r.h/a.h
- if(x>0&&y>0)o.elements.forEach(e=>{if(!e.locked){e.x*=x;e.y*=y;e.w*=x;e.h*=y;e.style.scale=style(e).scale*Math.min(x,y)}})
- }
- if(o.resize==='Reflow'||o.resize==='Repack')fit(o,o.resize==='Reflow'?'reflow':'pack')
+ if(o.elements&&(o.w!==old.w||o.h!==old.h))constrainTopic(o,old,o.w,o.h)
+ else clamp(o)
 }
 function edit(n){
  let k=n.dataset.key,o=selected(),v=val(n)
@@ -175,6 +170,7 @@ document.onkeydown=e=>{
  if(cmd?.startsWith('Arrow')&&selected()&&!selected().boxes){e.preventDefault();change(()=>selection.map(find).forEach(o=>{if(!locked(o)){o[/Left|Right/.test(cmd)?'x':'y']+=(/Up|Left/.test(cmd)?-1:1)*(e.shiftKey?10:e.ctrlKey?.1:1);clamp(o)}}))}
 }
 $('article').onpointerdown=e=>{
+ if(columnDrag(e))return
  let t=e.target.closest('[data-id]'),o=t&&find(t.dataset.id),handle=e.target.matches('.handle')
  if(!handle&&o?.data&&doublePress(o.id,e)){if(isImage(o)){choose(o);if(!locked(o))expandImage(o)}else openInline(o);return}
  if(!o||o.boxes){drag={pan:true,x:e.clientX,y:e.clientY};if(o)choose(o);return}
@@ -182,12 +178,22 @@ $('article').onpointerdown=e=>{
  if(e.ctrlKey||locked(o)||document.body.classList.contains('clean'))return
  if(isImage(o)){e.preventDefault();$('article').setPointerCapture(e.pointerId)}
  drag={x:e.clientX,y:e.clientY,old:copy(doc),edge:e.target.dataset.edge,ratio:isImage(o)?naturalSize(o).ratio:null,items:(handle?[o]:selection.map(find)).filter(i=>!locked(i)).map(i=>[i,copy(i)]),handle}
+ if(o.elements&&!handle&&drag.items.length===1)startTopicMove(e,o)
+ if(handle&&o.elements){e.preventDefault();$('article').setPointerCapture(e.pointerId)}
 }
 document.onpointermove=e=>{
- if(!drag)return
+ if(!drag){
+ const art=$('article')
+ if(art.classList.contains('columnHover'))$('.columnMarker')?.remove()
+ art.classList.toggle('columnHover',!!e.target.closest?.('td,th')&&columnDrag(e))
+ return
+ }
  let dx=e.clientX-drag.x,dy=e.clientY-drag.y
  if(drag.pan){$('article').scrollBy(-dx,-dy);drag.x=e.clientX;drag.y=e.clientY;return}
- if(!dx&&!dy)return
+ if(!dx&&!dy&&!drag.moved)return
+ if(drag.column){drag.moved=true;drag.update(e.clientX);return}
+ if(drag.anchor){drag.moved=true;drag.alt=e.altKey;moveTopic(drag,e.clientX,e.clientY);return}
+ if(drag.handle&&drag.items[0][0].elements){const [b,old]=drag.items[0];drag.moved=true;constrainTopic(b,old,old.w+dx/zoom,old.h+dy/zoom);node(b).outerHTML=boxMarkup(b);node(b).classList.add("sel");return}
  if(!drag.handle){let art=$('article'),r=art.getBoundingClientRect();if(e.clientY>r.bottom-32||e.clientY<r.top+32)art.scrollBy(0,e.clientY>r.bottom-32?28:-28)}
  if(drag.items.length>1&&!drag.handle){
 
@@ -211,5 +217,12 @@ document.onpointermove=e=>{
  }
  clamp(o);let n=node(o);for(let key of ['left','top','width','height'])n.style[key]=o[{left:'x',top:'y',width:'w',height:'h'}[key]]+'px'
  }}
-document.onpointerup=e=>{if(drag?.moved){transfer(e);if(drag.handle&&!drag.edge)drag.items.forEach(([o,old])=>resize(o,old));remember(drag.old);refresh()}drag=null}
+document.onpointerup=e=>{
+ const state=drag;drag=null
+ if(!state?.moved)return
+ if(state.ghost&&!dropTopic(state)){doc=state.old;refresh();notice('Drop inside a page with room for the topic.');return}
+ if(state.column)remeasure(state.items[0][0])
+ else if(!state.ghost&&!state.handle)transfer(e,state)
+ remember(state.old);refresh()
+}
 async function ready(){await Promise.all([document.fonts.ready,...all('#pages img').map(i=>i.decode().catch(()=>{}))])}
