@@ -181,3 +181,16 @@
  .stats strong{display:block;color:#8bdccd;margin-top:5px}
  @media(max-width:760px){.promptGrid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
 }
+
+
+@media screen{
+ article.columnHover .el td,article.columnHover .el th{cursor:col-resize}
+ .columnMarker{pointer-events:none;position:fixed;z-index:98;background:#009e91;width:4px;border-radius:2px}
+ .pageExtension{position:fixed;z-index:95;pointer-events:none;background:#ffb9b9ac;border:1px dashed #e46969}
+ .moveGhost{position:fixed;z-index:100;pointer-events:none;transform-origin:top left;box-shadow:0 6px 24px #0006;opacity:.94}
+ .moveGhost.beyond{outline:2px solid #ef7777;box-shadow:0 0 0 12px #ffc9c9c9}
+ .moveGhost.beyond::after{content:"";position:absolute;inset:0;background:#ffb3b344}
+ .page.dropTarget{outline:3px solid #39bba4}
+ .cramNote{padding:10px;background:#403421;color:#ffe1ab;border-radius:6px}
+ #sizeGroups+.row{justify-content:flex-end}
+}

@@ -24,7 +24,7 @@ actions['Apply page setup']=()=>{
  })
  modal.close()
 }
-const layoutDefaults={columns:0,behavior:'Flexible',inside:0,columnGap:6,density:'Standard',order:'Auto',span:true,balance:'Sequential',reduce:false}
+const layoutDefaults={columns:0,behavior:'Flexible',inside:0,columnGap:0,density:'Standard',order:'Auto',span:true,balance:'Sequential',reduce:false}
 const modes=['Readable','Balanced','Dense','Maximum Density','Manual']
 const automaticColumns={Readable:1,Balanced:2,Dense:3,'Maximum Density':4,Manual:0}
 function layoutOf(o){
@@ -35,7 +35,7 @@ function presetList(){
  const list=new Map()
  for(const [name,[columns,body,formula]] of Object.entries(builtins)){
  const dense=columns===4
- list.set(name,{layout:{...layoutDefaults,columns,...(dense?{columnGap:3,density:'Compact'}:{})},mode:'Balanced',style:{...base,body,formula,minimum:Math.min(body,6),heading:Math.max(body+1,8),...(dense?{spacing:2,gap:3,padding:2}:{})}})
+ list.set(name,{layout:{...layoutDefaults,columns,...(dense?{columnGap:0,density:'Compact'}:{})},mode:'Balanced',style:{...base,body,formula,minimum:Math.min(body,6),heading:Math.max(body+1,8),...(dense?{spacing:2,gap:3,padding:2}:{})}})
  }
  try{for(const key of Object.keys(localStorage))if(key.startsWith('layout/'))list.set('Saved · '+key.slice(7),JSON.parse(localStorage.getItem(key)))}catch{}
  return list
@@ -106,6 +106,7 @@ function setupHints(){
  const tips={
  'Auto-Pack':'Rearrange topics and elements to reduce unused space while respecting column settings.',
  'Auto-Fit':'Tighten boundaries around content while keeping the current arrangement.',
+ 'Auto-Cram':'Fit all topics into the target pages. Preview compressed spacing and any type reduction before applying.',
  'Auto-Optimize':'Compare fitting and packing passes and preview the best valid layout.',
  Whitespace:'Highlight unused space and opportunities to reclaim it.',
  Validate:'Check clipping, overlap, small type and margin violations.',

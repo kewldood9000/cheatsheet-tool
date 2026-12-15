@@ -4,6 +4,14 @@
 
 Extract the entire folder. Double-click launch.bat or open index.html in current Chrome or Edge. Keep the math folder next to the HTML. No installation, server, AI key or network connection is needed. The editor starts on a blank Letter page or recovers the last local project. Choose New and try Signals, then Apply import, for a quick tour.
 
+## Resizing, page transfers and Auto-Cram
+
+New sheets start with 0.1-inch margins and a 0 px column gap. Saved margins are retained. Check the printable area of your printer before printing. Drag a topic corner to compact its contents until it reaches the smallest measured size that fits. Drag the header toward the top or bottom of the workspace to scroll between pages. Red indicates overflow. Release on a page with room or press Escape to cancel.
+
+Drag a table column boundary directly on the page to redistribute width between neighboring columns. Format → Text and formula sizes lets you edit both groups before a single Apply.
+
+For a fixed page budget, set the target in Page Setup and choose Auto-Cram. It tries tighter spacing and different column counts before reducing type. Check any reduced type size in the review. Locked topics and drawings may prevent a fit. Cancel keeps the original document. Undo reverses the entire operation.
+
 ## Layout and editing
 
 Choose Layout → Layout settings for document-wide settings. Choose a preset or set columns, density and gaps independently. Auto columns use the packing mode. Strict keeps a fixed grid, Flexible permits wide content to span columns when enabled. Manual keeps existing topic widths. Internal columns control the contents of each topic. Apply Layout opens a review, then Apply layout commits it. Set as Default applies to new projects in this browser. A preset on append affects incoming topics.

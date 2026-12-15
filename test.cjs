@@ -18,7 +18,7 @@ for(let [i,name] of ['circuit','signals','final'].entries()){
  },i)
  assert.equal(result[2].length,0)
  assert.equal(result[1].pages.flatMap(p=>p.boxes).length,result[0].topics.length)
- assert(result[4].includes('80.34'))
+ assert(result[4].includes('89.64'))
  console.log(name,result.slice(2,5).map(x=>JSON.stringify(x).slice(0,220)))
  for(let j of [0,1])fs.writeFileSync('examples/'+name+(j?'.project':'.cheatsheet')+'.json',JSON.stringify(result[j],null,2))
  if(name==='signals')await p.screenshot({path:(process.env.OUTDIR||process.env.TEMP)+'/editor.png'})
