@@ -4,11 +4,19 @@
 
 Extract the entire folder. Double-click launch.bat or open index.html in current Chrome or Edge. Keep the math folder next to the HTML. No installation, server, AI key or network connection is needed. The editor starts on a blank Letter page or recovers the last local project. Choose New and try Signals, then Apply import, for a quick tour.
 
+## Layout and editing
+
+Choose Layout → Layout settings for document-wide settings. Choose a preset or set columns, density and gaps independently. Auto columns use the packing mode. Strict keeps a fixed grid, Flexible permits wide content to span columns when enabled. Manual keeps existing topic widths. Internal columns control the contents of each topic. Apply Layout opens a review, then Apply layout commits it. Set as Default applies to new projects in this browser. A preset on append affects incoming topics.
+
+Auto-Fit trims frames. Auto-Pack places content using the layout rules. Auto-Optimize compares a bounded set of candidates, keeping valid results with fewer occupied pages and tighter boxes. Font reduction is optional. The comparison counts occupied pages and estimates free area outside topics. Check for empty placeholder pages before printing. A target does not guarantee a fit.
+
+Select an object to edit local overrides. Apply Changes commits the preview and Reset discards it. Apply before switching selections. Text and canvas dragging are live. Corner handles on images use the original aspect ratio. Edge handles stretch unless the ratio lock is on. Double-click an image for a larger editor.
+
 ## From study session to print
 
-1. Open Page setup. For two sheets printed on both sides, set 4 printable surfaces and check Double sided. Set the paper size and orientation. Start with 0.35 inches on each edge. Increase margins for your printer as needed. Optional even-page values apply to the back sides.
-2. Choose Generate AI Prompt. Review the course, exam, page count and content preferences. Blank or Infer uses the existing conversation. Keep page and sheet counts consistent if editing them by hand. Save a prompt preset to reuse these instructions.
-3. Choose Copy Prompt or Download TXT. Paste the whole prompt in your existing ChatGPT study conversation. Download the resulting .cheatsheet.json. If the chat cannot attach files, copy only the JSON inside its code block.
+1. Choose Page Setup → Page setup. For two double-sided sheets, use four pages and choose duplex printing in the browser. Margins are in inches.
+2. Choose Generate AI Prompt, select a source, then enter any Additional Notes. Copy Prompt and Download TXT include the notes.
+3. Choose Copy Prompt or Download TXT. Paste the whole prompt in the chosen ChatGPT conversation. Download the resulting .cheatsheet.json. If the chat cannot attach files, copy only the JSON inside its code block.
 4. Choose Import Content. Pick the file or paste and preview. Check the topics and types. New document preserves print and style settings and uses the requested page count. Append keeps existing topics fixed. Selected page confines placement to one page. Selected topic inserts elements and repacks that box. Update by ID changes matching content, retains unmatched items and keeps existing geometry. Back up the project first.
 5. Check the warnings under Document. Click an issue to jump to the object. Fill missing images, correct equations, increase space, add pages or adjust the formatting before printing. Click Whitespace to see unused regions. Blue is outside topics and amber is inside. These estimates include small fragments that may be impossible to combine. Toggle it off with the same button.
 6. Save or Ctrl+S writes a portable .project.json. When supported, the browser asks for a location once and writes subsequent saves to that file. Save As chooses another file. Other browsers download a copy. Open restores a project. Autosave uses the current browser profile and file location. It may fail in private browsing or with large images. Keep downloaded backups.
@@ -16,7 +24,7 @@ Extract the entire folder. Double-click launch.bat or open index.html in current
 
 ## Combining study chats
 
-Set the combined page target in File > Page setup. Generate AI Prompt offers Direct uploads for one chat and its files, or Project for one topic chat within a project. Paste the project prompt separately into each chat. It requests document.importMode set to "append".
+Project — Blank Chat asks a new project conversation to review available materials. Project — Current Chat focuses on one existing discussion. Standalone Chat uses its conversation and uploads. Generic — Custom Request provides the import contract for your own request. For Update by ID, give the chat the previous import with its topic and element IDs.
 
 Import each file using Append. Existing topics stay fixed. Reused IDs get fresh internal IDs. Repeating a file adds another copy. Use Update by ID for revisions to the original IDs. Choose New document only to replace your current sheet.
 
@@ -26,15 +34,15 @@ New topics that do not fit go on numbered placeholder pages. Long topics can spl
 
 Drag either sidebar divider. View > Interface size adjusts controls separately from the document. Ctrl + wheel zooms at the cursor. The left toolbar controls depth, focus and page thumbnails. Click the chevron to expand a branch or its name to select it. Use the search field to jump to matching text. Edit > Find and replace works across unlocked content, including formula source. It is case sensitive.
 
-Ctrl-click topic boxes on a page, then use Insert > Group topics. The Section field also sets membership. A blank name removes membership. Click the section in the navigator to move its boxes as a group. Check Section outline to frame a group or Show section title to prefix a topic heading. Layout > Scope > Section packs the selected group on its current page. Drag one topic to another page or an element to another box. Hold Alt to bypass alignment guides. Ctrl+Arrow moves a tenth of a pixel. Arrange controls stacking order.
+Ctrl-click topic boxes on a page, then use Insert > Group topics. The Section field also sets membership. A blank name removes membership. Click the section in the navigator to move its boxes as a group. Check Section outline to frame a group or Show section title to prefix a topic heading. Select the group, then use Layout → Pack selected in the right sidebar. Drag one topic to another page or an element to another box. Hold Alt to bypass alignment guides. Ctrl+Arrow moves a tenth of a pixel. Arrange controls stacking order.
 
 Under Import Content choose Selected page or Selected topic to see the destination chooser. Type an existing or new section name to group incoming topics. Project-chat files default to their document or first topic title. Duplicate warnings are advisory. Repeated content is retained.
 
 Double-click a text element or formula for the floating editor. The inspector's visual editor supports Ctrl+B/I/U, strikes, subscript, superscript, highlighting and plain-text paste. Use Ω to search arrows or symbols and ƒx for templates. Use Code to edit text markup. Double-click inline math to edit the expression. Formula fields use LaTeX and a live preview. Expand the editor for more space. Border frames the element. Box equation frames only the expression. Clear a fill with Transparent. A very large formula may still need a wider topic.
 
-Insert > Drawing opens the tool picker. Drag across a page to draw. Drag the middle to move, drag an endpoint to adjust and double-click to edit or remove a drawing. Shift constrains lines to an axis. Use Insert > Page numbers for position, style, mirroring, format, placeholders and margins. Preview includes a grayscale switch.
+Insert > Drawing opens the tool picker. Drag across a page to draw. Drag the middle to move, drag an endpoint to adjust and double-click to edit or remove a drawing. Shift constrains lines to an axis. Use Page Setup > Page numbers for position, style, mirroring, format, placeholders and margins. Preview includes a grayscale switch.
 
-Auto-Pack and Auto-Fit open a side-by-side review. Apply layout commits as one undo step. The boxed percentage uses topic rectangles and can count overlaps twice. Whitespace estimates ink coverage separately and suggests potential moves based on geometry. Always inspect warnings and print a test page before an exam.
+Auto-Pack, Auto-Fit and Auto-Optimize open a side-by-side review. Apply layout commits as one undo step. The boxed percentage uses topic rectangles and can count overlaps twice. Whitespace estimates ink coverage separately and suggests potential moves based on geometry. Always inspect warnings and print a test page before an exam.
 
 ## Editing
 

@@ -56,14 +56,67 @@ function miniatures(host,width,link=false){
  outer.append(clone);host.append('Page '+(i+1),outer)
  if(link)outer.onclick=()=>choose(p,true)
  }}
-function propose(fn){
+function layoutMetrics(warnings){
+ const pages=doc.pages.filter(p=>p.boxes.length||p.ink?.length),list=boxes(),items=list.flatMap(b=>b.elements)
+ const usable=sum(pages.map(p=>safe(p).w*safe(p).h)),boxed=sum(list.map(b=>b.w*b.h))
+ const count=re=>warnings.filter(([,w])=>re.test(w)).length
+ const sizes=items.map(e=>{let s=style(e);return s.scale*(e.data.type==='formula'?s.formula:e.data.type==='subheading'?s.heading:s.body)})
+ return {'Pages used':pages.length,'Boxed area':Math.round(100*boxed/(usable||1))+'%','Estimated free area':Math.max(0,Math.round(100*(1-boxed/(usable||1))))+'%',
+ 'Overlap':count(/Overlap/),'Clipping risk':count(/overflow|Outside topic/),'Margin issues':count(/margin|outside page/),'Smallest body or math':sizes.length?+Math.min(...sizes).toFixed(2)+' pt':'—','Total issues':warnings.length}
+}
+function optimize(){
+ measurements=new Map()
+ try{compareLayouts()}finally{measurements=null}
+}
+function compareLayouts(){
+ const original=doc
+ let best,score=Infinity
+ const seen=new Set()
+ function consider(){
+ const signature=JSON.stringify(doc.pages.map(p=>p.boxes.map(b=>[b.id,b.x,b.y,b.w,b.h,b.elements.map(e=>[e.id,e.x,e.y,e.w,e.h,e.style])])))
+ if(seen.has(signature))return
+ seen.add(signature)
+ draw()
+ const warnings=validate()
+ if(warnings.some(([,w])=>/Overlap|overflow|Outside|collision|Below minimum|Small heading/.test(w)))return
+ const list=boxes(),used=doc.pages.filter(p=>p.boxes.length)
+ const cost=used.length*1e9+sum(list.map(b=>b.w*b.h))+sum(used.map(p=>Math.max(...p.boxes.map(b=>b.y+b.h))))*10
+ if(cost<score){score=cost;best=copy(doc)}
+ }
+ consider()
+ for(const variant of ['fit','pack','fit-pack','reduce']){
+ if(variant==='reduce'&&(!layoutOf().reduce||best&&best.pages.filter(p=>p.boxes.length).length<=targetCount()))continue
+ doc=copy(original)
+ try{
+ if(variant==='reduce')for(const e of boxes().flatMap(b=>b.elements).filter(e=>!locked(e))){
+ const s=style(e),k=e.data.type==='formula'?'formula':'body'
+ if(s[k]>s.minimum/s.scale)e.style[k]=Math.max(s.minimum/s.scale,s[k]-.5)
+ }
+ if(variant.startsWith('fit'))boxes().forEach(b=>fit(b,'fit'))
+ if(variant!=='fit')pack(boxes(),doc.pages)
+ else arrange(doc.pages,boxes())
+ consider()
+ boxes().forEach(b=>fit(b,'fit'))
+ arrange(doc.pages,boxes())
+ consider()
+ }catch(e){if(!e.message.includes('Cannot fit'))throw e}
+ }
+ check(best,'No safe improvement found. Review layout issues or add a page.')
+ doc=best
+}
+function propose(fn,view){
+ const metrics=layoutMetrics(alerts)
  const before=doc,orig=selection.slice()
  show('Review layout','<div class=row>'+btn('Apply layout','Apply layout','primary')+btn('Cancel','Close')+'<span id=delta></span></div><div class="split compare"><div>Before<div id=before></div></div><div>Proposed<div id=after></div></div></div>')
  const width=Math.min(340,innerWidth*.4)
  miniatures($('#before'),width)
  try{
- doc=copy(before);fn();checkProject(doc);draw();proposal=doc
- $('#delta').textContent=alerts.length+' → '+validate().length+' layout issues'
+ doc=copy(before);fn()
+ if(view)doc.view=view
+ checkProject(doc);draw();proposal=doc
+ const warnings=validate(),after=layoutMetrics(warnings)
+ $('#delta').textContent=(warnings.length?warnings.length+' issues · check before applying':'No layout issues')+' · '+pageSummary()
+ $('.compare',modal).insertAdjacentHTML('beforebegin','<div class=stats>'+Object.keys(metrics).map(k=>'<div>'+k+'<strong>'+metrics[k]+' → '+after[k]+'</strong></div>').join('')+'</div>')
  miniatures($('#after'),width)
  }catch(e){modal.close();alert(e.message)}
  finally{doc=before;selection=orig;draw();audit()}
@@ -112,7 +165,7 @@ function importOptions(){
 function importSettings(){
  let v=values(),where=$('#where').value
  if(v.target==='Selected topic'&&!find(where)?.elements)where=currentBox()?.id
- return {where,section:$('#incoming').value.trim()}
+ return {where,preset:presetList().get(v.layoutPreset),section:$('#incoming').value.trim()}
 }
 function duplicates(a){
  if($('#incoming')&&($('#incoming').value===''&&(a.document?.importMode==='append'||sourceMode===projectMode)))$('#incoming').value=a.document?.title||a.topics[0].title
@@ -196,4 +249,3 @@ function startStudio(){
  document.addEventListener('keydown',e=>{if(!modal.open&&e.ctrlKey&&e.key.toLowerCase()==='s'){e.preventDefault();e.stopImmediatePropagation();document.activeElement.blur();actions.Save()}},true)
  startPaper()
 }
-

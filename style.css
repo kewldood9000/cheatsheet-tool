@@ -153,3 +153,31 @@
  #sizeGroups input{width:85px}
  .visual .bad{color:#ffadad}
 }
+
+
+@media screen{
+ #hint{position:fixed;z-index:99;max-width:260px;background:#0e1622;color:#edf6ff;border:1px solid #456071;box-shadow:0 6px 20px #0006;padding:10px 12px;line-height:1.45;border-radius:8px;pointer-events:none}
+ #editor fieldset{margin:0;border:0;padding:0}
+ #editor summary,label{word-break:normal}
+ #editor label:first-letter{text-transform:uppercase}
+ #pendingBar{margin:14px 0;padding-top:10px;border-top:1px solid #39414e}
+ #pendingBar small,#feedback,#layoutStatus{color:#84dfd0}
+ #pendingBar .row,.promptGroup .row,#imagePanel .row{margin-top:7px}
+ #pendingBar button.primary{flex:1}
+ #imagePanel{padding:6px 0}
+ #imageEdit img{display:block;max-width:100%;margin:auto}
+ .imageGrip{transform:translate(-50%,-50%);bottom:auto;right:auto;z-index:8;border-radius:2px}
+ .el:has(.imageGrip){z-index:7}
+ .promptGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:24px}
+ dialog:has(#promptBody:not([hidden])){width:940px}
+ .promptGrid section+section{position:sticky;top:0;align-self:start}
+ #promptMode p{color:#aebfd3;line-height:1.5}
+ #promptMode select{width:68%}
+ #promptBody #prompt{height:16vh;font:12px/1.4 Consolas,monospace;overflow:auto}
+ #promptBody #notes{height:23vh;line-height:1.45;margin-bottom:9px}
+ .promptGroup{margin-top:13px;border-top:1px solid #435061;padding-top:12px}
+ .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
+ .stats div{border-radius:5px;padding:8px;color:#aebfd3;background:#111923}
+ .stats strong{display:block;color:#8bdccd;margin-top:5px}
+ @media(max-width:760px){.promptGrid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+}

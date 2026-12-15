@@ -14,7 +14,15 @@ function clamp(o){
  o[w]=Math.max(1,Math.min(o[w],a[w]))
  o[x]=Math.max(a[x],Math.min(o[x],a[x]+a[w]-o[w]))
  }}
+// One review can measure the same object many times at identical widths.
+let measurements=null
 function measure(e,s){
+ if(!measurements)return measureContent(e,s)
+ const key=JSON.stringify([e.id,e.w,s])
+ if(!measurements.has(key))measurements.set(key,measureContent(e,s))
+ return measurements.get(key)
+}
+function measureContent(e,s){
  let n=$('#measure');n.style.width=e.w+'px';n.innerHTML=content(e,s)
  let c=n.firstChild
  return {h:Math.ceil(c.getBoundingClientRect().height)+1,wide:c.scrollWidth*s.scale>e.w+1}
@@ -31,17 +39,22 @@ function fit(b,how='pack',subset=false,maxW){
  if(how==='fit')return shrinkBox(b)
  let s=style(b),a=safe(parent(b)),g=s.spacing
  let fixed=e=>e.locked||subset&&!selection.includes(e.id)
- let candidates=[]
- for(let w of new Set(maxW?[maxW,Math.min(a.w,2*maxW+s.gap),a.w]:[b.w])){
+ let candidates=[],cfg=layoutOf(b)
+ for(let w of new Set(maxW?cfg.behavior==='Strict'||!cfg.span?[maxW]:[maxW,Math.min(a.w,2*maxW+cfg.columnGap),a.w]:[b.w])){
  if(candidates.some(c=>c.score<5000))break
  let r=room({...b,w})
- for(let cols of how==='pack'&&r.w>225?[1,2]:[1]){
+ for(let cols of how==='pack'&&cfg.inside?[cfg.inside]:how==='pack'&&r.w>225?[1,2]:[1]){
+ if(r.w<=g*(cols-1)+2)continue
  let used=b.elements.filter(fixed),list=[],penalty=0
  for(let e of b.elements){
  if(fixed(e)){list.push(e);continue}
  let width=(r.w-g*(cols-1))/cols,st={...s,...e.style}
  let m=measure({...e,w:width},st)
  if(cols>1&&(m.wide||['graph','table','procedure','example','image','diagram'].includes(e.data.type))){width=r.w;m=measure({...e,w:width},st)}
+ if((e.fitted||isImage(e))&&e.w<width){
+ const tight=measure(e,st)
+ if(!tight.wide&&(isImage(e)||tight.h<=m.h)){width=e.w;m=tight}
+ }
  let next={...e,w:width,h:m.h}
  if(m.wide)penalty+=5000
  let loc=place(next,{...r,h:1e6},used,g)
@@ -53,19 +66,22 @@ function fit(b,how='pack',subset=false,maxW){
  candidates.push({w,h,list,score:penalty+h+cols*2})
  }}
  let best=candidates.sort((a,b)=>a.score-b.score)[0]
- if(!best)return
+ if(!best)throw Error('Columns are too narrow. Reduce padding or the column count.')
  b.elements=best.list;b.w=best.w
  if(!subset&&how!=='reflow')b.h=Math.min(best.h,a.h)
  clamp(b)
 }
 function arrange(pages,targets,spill=false){
  let pool=pages.flatMap(p=>p.boxes.filter(b=>targets.includes(b)&&!locked(b)))
+ const cfg=layoutOf(pages.length===1?pages[0]:null)
  let init=pages.map(p=>p.boxes.filter(b=>!pool.includes(b))),best
- for(let vertical of [false,true])for(let order of [pool,[...pool].sort((a,b)=>b.h-a.h)]){
+ for(let vertical of cfg.order==='Auto'?[false,true]:[cfg.order==='Vertical'])for(let order of cfg.order==='Auto'?[pool,[...pool].sort((a,b)=>b.h-a.h)]:[pool]){
  let bins=init.map(x=>x.slice()),miss=[],score=0
  for(let b of order){
  let ok=false
- for(let i of pages.map((_,i)=>i).sort((i,j)=>Number(doc.pages.indexOf(pages[j])+1===b.meta?.preferredPage)-Number(doc.pages.indexOf(pages[i])+1===b.meta?.preferredPage))){
+ const load=i=>sum(bins[i].map(t=>t.w*t.h))
+ for(let i of pages.map((_,i)=>i).sort((i,j)=>cfg.balance==='Even'?load(i)-load(j):Number(doc.pages.indexOf(pages[j])+1===b.meta?.preferredPage)-Number(doc.pages.indexOf(pages[i])+1===b.meta?.preferredPage))){
+ if(pages[i].locked||pages[i]!==parent(b)&&(parent(b)?.layout||pages[i].layout))continue
  let p=pages[i],r=sectionPlace(b,p,bins[i],style(p).gap,vertical)
  if(r){bins[i].push(r);ok=true;score+=i*100+r.y/1000;break}
  }
@@ -74,7 +90,7 @@ function arrange(pages,targets,spill=false){
  score+=miss.length*1e7+(order===pool?0:pool.length*50)
  if(!best||best.score>score)best={bins,miss,score}
  }
- if(best.miss.length&&!spill)throw Error('Cannot fit all topics without overlap. Try a smaller scope or add a page.')
+ if(best.miss.length&&!spill)throw Error('Cannot fit all topics without overlap. Adjust the columns or add a page.')
  pages.forEach((p,i)=>p.boxes=best.bins[i])
  if(spill&&best.miss.length){
   doc.targetPages??=doc.pages.length
@@ -95,16 +111,25 @@ function arrange(pages,targets,spill=false){
   }
  }else if(best.miss.length)notice(best.miss.length+' topics could not fit. Add pages or adjust widths and pack again.')
 }
-function pack(targets,pages,auto=true,spill=false){
- let cols={Readable:1,Balanced:2,Dense:3,'Maximum Density':4,Manual:0}[doc.mode]
+function columnWidth(b,p){
+ const cfg=layoutOf(b),n=cfg.columns||automaticColumns[doc.mode]||2
+ const w=(safe(p).w-(n-1)*cfg.columnGap)/n
+ check(w>2*(style(b).padding+style(b).border)+4,'Columns are too narrow. Reduce the column count or gaps.')
+ return w
+}
+function pack(targets,pages,auto=true,spill=false,rebuild=false){
  for(let b of targets){
- let p=parent(b),s=style(p),n=cols||2,w=(safe(p).w-(n-1)*s.gap)/n
- if(b.elements.some(e=>e.locked))w=b.w
- else if(Number.isFinite(b.meta?.preferredWidth))w=Math.max(80,Math.min(safe(p).w,b.meta.preferredWidth))
- fit(b,'pack',false,auto&&doc.mode!=='Manual'&&!b.elements.some(e=>e.locked)?w:undefined)
+ if(locked(b))continue
+ const p=parent(b),cfg=layoutOf(b)
+ let w=columnWidth(b,p)
+ if(!cfg.columns&&cfg.behavior==='Flexible'&&cfg.span&&Number.isFinite(b.meta?.preferredWidth))w=Math.max(80,Math.min(safe(p).w,b.meta.preferredWidth))
+ if(!rebuild&&b.fitted&&cfg.behavior==='Flexible')w=Math.min(b.w,w)
+ const fixed=b.elements.some(e=>e.locked)
+ fit(b,'pack',false,auto&&doc.mode!=='Manual'&&!fixed?w:undefined)
+ if(b.fitted&&!rebuild&&!fixed)shrinkBox(b)
  }
  if(spill)splitLongTopics(targets)
- arrange(pages,targets,spill)
+ arrange(pages,targets,spill||rebuild&&pages===doc.pages)
 }
 function validate(){
  let warnings=[]
@@ -115,6 +140,12 @@ function validate(){
  if(outside(o,a))warn(o,o.data?'Outside topic':'Outside margins')
  if(!o.overlap&&items.slice(0,i).some(u=>!u.overlap&&hit(u,o)))warn(o,'Overlap')
  if(o.elements){
+ const cfg=layoutOf(o)
+ if(cfg.behavior==='Strict'&&doc.mode!=='Manual'){
+ const step=(a.w+cfg.columnGap)/(cfg.columns||automaticColumns[doc.mode]||2)
+ const offset=(o.x-a.x)/step
+ if(Math.abs(o.w+cfg.columnGap-step)>.1||Math.abs(offset-Math.round(offset))>.001)warn(o,'Outside column grid')
+ }
  if(!o.elements.length)warn(o,'Empty topic');if(style(o).heading<doc.style.minimum)warn(o,'Small heading')
  group(o.elements,room(o))
  }else{
@@ -164,7 +195,10 @@ function analyze(p){
 // subtree per element so the width search doesn't re-typeset equations.
 function tighten(e){
  if(locked(e))return
+ e.fitted=true
  const s=style(e),host=$('#measure')
+ const key=measurements&&JSON.stringify(['tight',e.id,e.w,s])
+ if(measurements?.has(key)){Object.assign(e,measurements.get(key));return}
  host.style.width=e.w+'px'
  host.innerHTML=content(e,s)
  const c=host.firstChild, height=()=>Math.ceil(c.getBoundingClientRect().height)+1
@@ -181,8 +215,10 @@ function tighten(e){
   c.style.width=e.w/s.scale+'px'
  }
  e.h=height()
+ measurements?.set(key,{w:e.w,h:e.h})
 }
 function shrinkBox(b){
+ b.fitted=true
  const s=style(b),gap=s.spacing,list=b.elements
  const old=list.map(e=>({...e}))
  list.forEach(tighten)
@@ -209,7 +245,7 @@ function shrinkBox(b){
  const minWidth=Math.ceil(title.getBoundingClientRect().width)+2*s.border+2
  const right=Math.max(12,...list.map(e=>e.x+e.w))
  const target=Math.max(Math.min(b.w,minWidth),right+2*(s.padding+s.border))
- b.w=Math.min(safe(parent(b)).w,target)
+ if(layoutOf(b).behavior!=='Strict')b.w=Math.min(safe(parent(b)).w,target)
  const inner=room(b)
  b.h=inner.extra+Math.max(4,...list.map(e=>e.y+e.h))
  clamp(b)
@@ -244,6 +280,22 @@ function sectionPlace(b,p,items,g,vertical){
  else {if(!groups.has(item.section))groups.set(item.section,[]);groups.get(item.section).push(item)}
  }
  for(let list of groups.values())other.push(bounds(list))
+ const cfg=layoutOf(b)
+ if(cfg.columns||cfg.behavior==='Strict'||cfg.columnGap!==g||cfg.order!=='Auto'){
+ const a=safe(p),used=obstacles(p,[...same,...other]),step=columnWidth(b,p)+cfg.columnGap
+ const xs=Array.from({length:cfg.columns||automaticColumns[doc.mode]||2},(_,i)=>a.x+i*step)
+ if(cfg.behavior==='Flexible'&&!cfg.columns)xs.push(...used.map(t=>t.x+t.w+cfg.columnGap))
+ const ys=[a.y,...used.map(t=>t.y+t.h+g)].sort((a,b)=>a-b)
+ vertical=cfg.order==='Auto'?vertical:cfg.order==='Vertical'
+ for(let i of vertical?xs:ys)for(let j of vertical?ys:xs){
+ const r={...b,x:vertical?i:j,y:vertical?j:i}
+ const collision=t=>r.x<t.x+t.w+cfg.columnGap-.01&&t.x<r.x+r.w+cfg.columnGap-.01&&r.y<t.y+t.h+g-.01&&t.y<r.y+r.h+g-.01
+ if(outside(r,a)||used.some(collision))continue
+ if(same.length&&other.some(t=>hit(t,bounds([...same,r]))))continue
+ return r
+ }
+ return
+ }
  if(!same.length)return place(b,safe(p),obstacles(p,other),g,vertical)
  let used=obstacles(p,[...same,...other]),a=safe(p),best,score=Infinity
  for(let x of new Set([a.x,...used.flatMap(t=>[t.x,t.x+t.w+g])]))

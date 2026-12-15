@@ -24,13 +24,13 @@ function choose(o,go=false,multi=false){
  reveal(o);refresh();if(go&&o)node(o)?.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 const styleOpts={font:['Arial','Georgia','Times New Roman','Calibri','Consolas'],borderStyle:['solid','dashed','dotted','double'],align:['left','center','right']}
-const styleFields=o=>Object.entries(style(o)).map(([k,v])=>field(k+(o&&Object.hasOwn(o.style,k)?' •':''),v,'style.'+k,styleOpts[k])).join('')
+const styleFields=o=>Object.entries(style(o)).map(([k,v])=>field((fieldNames[k]||k)+(o&&Object.hasOwn(o.style,k)?' •':''),v,'style.'+k,styleOpts[k])).join('')
 function inspect(){
  let o=selected(),b=currentBox(),d=o?.data
  let html='<h2>'+(d?esc(d.type):b?'Topic box':o?'Page':'Document')+'</h2>'
  if(!o||o.boxes){
  html+=o?field('Page name',o.title,'title'):''
- html+='<p>'+doc.pages.length+' printable pages on '+Math.ceil(doc.pages.length/(doc.duplex?2:1))+' sheet(s)<br>'+doc.width+' × '+doc.height+' inches</p>'+buttons('Page setup|Formatting|Text and formula sizes|Add topic|Add page')
+ html+='<p>'+pageSummary()+'<br>'+doc.width+' × '+doc.height+' inches</p>'
  }else{
  html+=field('Locked',o.locked,'locked')+'<fieldset style="padding:0;border:0" '+(locked(o)?'disabled':'')+'>'
  if(b===o)html+=field('Topic',o.title,'title')+field('Resize',b.resize,'resize',['Preserve','Reflow','Scale','Repack'])+buttons('Fit box|Repack box')+sectionControls(b)+'<details><summary>＋ Add content</summary><div class=row>'+Object.keys(types).map(t=>btn('+ '+t,'add:'+t)).join('')+'</div></details>'
@@ -40,19 +40,23 @@ function inspect(){
  for(let [k,v] of Object.entries(types[d.type])){
  if(d.type==='table'||['points','curves'].includes(k))continue
  let value=d[k]
- if(k==='src')html+='<input type=file id=asset accept="image/*">'
+ if(k==='src'){html+='<input type=file id=asset accept="image/*">';continue}
+ if(isImage(o)&&['ratio','crop'].includes(k))continue
  else if(typeof v==='boolean'||typeof v==='number')html+=field(k,value,'data.'+k)
  else html+='<div>'+k+(Array.isArray(v)?(['rows','points','widths'].includes(k)?' · JSON':' · one per line'):'')+'</div><textarea data-key="data.'+k+'">'+esc(Array.isArray(v)?(['rows','points','widths'].includes(k)?JSON.stringify(value):value.join('\n')):value)+'</textarea>'
  }
- html+=buttons('Fit element|Repack box')
+ html+=btn('Fit element')
  }
  let dest=d?boxes():doc.pages
  html+='<label>Move to<select id=dest>'+dest.map((t,i)=>'<option value="'+t.id+'" '+(t===parent(o)?'selected':'')+'>'+ (i+1)+' '+esc(t.boxes?pageLabel(t):t.title)+'</option>').join('')+'</select></label>'+field('Allow overlap',!!o.overlap,'overlap')+'</fieldset>'
  if(selection.length>1)html+=buttons('Left|Top|Space X|Space Y')
  }
- if(o)html+='<details><summary>Arrange</summary>'+buttons('Earlier|Later|Duplicate')+(o.boxes?'':buttons('To front|To back'))+'</details>'+'<details><summary>Formatting overrides</summary>'+styleFields(o)+btn('Reset overrides')+'</details>'
+ if(o)html+='<details><summary>Arrange</summary>'+buttons('Earlier|Later|Duplicate')+(o.boxes?'':buttons('To front|To back'))+'</details>'+'<details><summary>Formatting overrides</summary>'+localStyles(o)+btn('Reset overrides')+'</details>'
  let removal=o?'<div class="remove">'+toolIcon('Delete','Delete '+(selection.length>1?'selection':o.boxes?'page':b===o?'topic':'element'),true)+'</div>':''
- $('#editor').innerHTML=html+'<details><summary>Layout</summary>'+field('Packing',doc.mode,'mode',['Readable','Balanced','Dense','Maximum Density','Manual'])+field('Scope',scope,'scope',['Document','Page','Section','Topic','Selection'])+field('Grid',grid,'grid')+field('Snap',snap,'snap')+field('Map cell px',sensitivity,'sensitivity',[2,4,8,16])+'</details>'+removal;if(d){writingTools(o);if($('#matrixEditor'))matrixEditor(o)}
+ if(selection.length>1)html='<h2>'+selection.length+' selected</h2>'+buttons('Left|Top|Space X|Space Y'+(o.elements?'|Group topics':''))+'<details><summary>Formatting overrides</summary>'+localStyles(o)+btn('Reset overrides')+'</details>'
+ $('#editor').innerHTML=html+localLayout(o)+removal
+ if(d&&selection.length===1){writingTools(o);if($('#matrixEditor'))matrixEditor(o)}
+ bindInspector(o)
 }
 function audit(){
  syncToolbar()
@@ -63,6 +67,7 @@ function audit(){
  $('footer').textContent=pageSummary()+'　/　'+boxes().length+' topics　/　'+sum(boxes().map(b=>b.elements.length))+' elements　 ·　 '+alerts.length+' issues　 ·　 '+Math.round(zoom*100)+'%　 ·　 Ctrl-click to multi-select　 ·　 Drag blank workspace to pan'
 }
 function refresh(){
+ grid=doc.view?.grid??false;snap=doc.view?.snap??true;sensitivity=doc.view?.sensitivity??4
  selection=selection.filter(id=>find(id));$('#title').value=doc.title;draw();inspect();audit()
 }
 function resize(o,old){
@@ -77,12 +82,9 @@ function resize(o,old){
 function edit(n){
  let k=n.dataset.key,o=selected(),v=val(n)
  if(!k||n.type==='number'&&(!n.value||!Number.isFinite(v)))return
- if(k==='scope'){scope=v;return}
- if(k==='grid'||k==='snap'||k==='sensitivity'){if(k==='grid')grid=v;if(k==='snap')snap=v;if(k==='sensitivity')sensitivity=+v;draw();audit();return}
  if(!backup)backup=copy(doc);notice('Unsaved changes')
  try{
- if(k==='mode')doc.mode=v
- else if(k==='project')doc.title=v
+ if(k==='project')doc.title=v
  else if(k.startsWith('data.')){
  let key=k.slice(5)
  if(Array.isArray(o.data[key]))v=['rows','points','widths'].includes(key)?JSON.parse(v):v?v.split('\n'):[]
@@ -103,7 +105,7 @@ for(let root of [$('#editor'),$('#title')]){
  let n=e.target,o=selected()
  if(n.id==='dest')change(()=>{let t=find(n.value);if(locked(t))throw Error('Destination locked');siblings(o).splice(siblings(o).indexOf(o),1);let list=t.boxes||t.elements;list.push(o);clamp(o);if(t.boxes){let spot=place(o,safe(t),list.slice(0,-1),style(t).gap);if(spot)Object.assign(o,spot)}})
  else if(n.id==='asset'&&n.files[0]){
- let f=new FileReader();f.onload=()=>{let img=new Image();img.onload=()=>change(()=>{o.data.src=f.result;o.data.ratio=img.width/img.height;o.h=measure(o,style(o)).h});img.onerror=()=>alert('Cannot decode image');img.src=f.result};f.readAsDataURL(n.files[0])
+ let f=new FileReader();f.onload=()=>{let img=new Image();img.onload=()=>change(()=>{o.data.src=f.result;o.originalSize=[img.width,img.height];o.data.ratio=img.width/img.height;o.imageMode='Contain';o.h=measure(o,style(o)).h});img.onerror=()=>alert('Cannot decode image');img.src=f.result};f.readAsDataURL(n.files[0])
  }else finish(n.dataset.key)
  }
 }
@@ -126,14 +128,11 @@ function paste(){
  renew(o);insert(o);ids.push(o.id)
  }selection=ids})
 }
-function targets(){if(scope==='Section')return members(currentBox());return scope==='Document'?boxes():scope==='Page'?currentPage().boxes:scope==='Topic'?[currentBox()].filter(Boolean):selection.map(find).filter(o=>o.elements)}
 function layout(fitOnly){
  propose(()=>{
- if(scope==='Selection'&&selected()?.data)return fitOnly?selection.map(find).forEach(tighten):fit(currentBox(),'pack',true)
- let list=targets();check(list.length,'Select a topic or change scope')
- if(fitOnly){list.forEach(b=>fit(b,'fit'));compactSections(list)}
- else if(scope==='Topic')fit(list[0])
- else pack(list,scope==='Document'?doc.pages:[currentPage()])
+ check(boxes().length,'Add a topic first.')
+ if(fitOnly)boxes().forEach(b=>fit(b,'fit'))
+ else pack(boxes(),doc.pages)
  })
 }
 Object.assign(actions,{
@@ -141,7 +140,7 @@ Object.assign(actions,{
  'Add page':()=>change(()=>insert(page())),'Add topic':()=>change(()=>insert(box())),
  'Fit element':()=>change(()=>{tighten(selected())}),
  'Fit box':()=>change(()=>fit(currentBox(),'fit')),'Repack box':()=>change(()=>fit(currentBox())),
- 'Auto-Pack':()=>layout(false),'Auto-Fit':()=>layout(true),
+ 'Auto-Optimize':()=>propose(optimize),'Auto-Pack':()=>layout(false),'Auto-Fit':()=>layout(true),
  'Whitespace':()=>{heat=!heat;audit();$('#issues').scrollIntoView({block:'nearest'})},
  Validate:()=>{audit();$('#issues').scrollIntoView({block:'nearest'});if(!alerts.length)notice('No layout issues')},
  Undo:()=>historyStep(undo,redo),Redo:()=>historyStep(redo,undo),
@@ -177,11 +176,12 @@ document.onkeydown=e=>{
 }
 $('article').onpointerdown=e=>{
  let t=e.target.closest('[data-id]'),o=t&&find(t.dataset.id),handle=e.target.matches('.handle')
- if(o?.data&&doublePress(o.id,e)){openInline(o);return}
+ if(!handle&&o?.data&&doublePress(o.id,e)){if(isImage(o)){choose(o);if(!locked(o))expandImage(o)}else openInline(o);return}
  if(!o||o.boxes){drag={pan:true,x:e.clientX,y:e.clientY};if(o)choose(o);return}
  if(e.ctrlKey||!selection.includes(o.id))choose(o,false,e.ctrlKey)
  if(e.ctrlKey||locked(o)||document.body.classList.contains('clean'))return
- drag={x:e.clientX,y:e.clientY,old:copy(doc),items:(handle?[o]:selection.map(find)).filter(i=>!locked(i)).map(i=>[i,copy(i)]),handle}
+ if(isImage(o)){e.preventDefault();$('article').setPointerCapture(e.pointerId)}
+ drag={x:e.clientX,y:e.clientY,old:copy(doc),edge:e.target.dataset.edge,ratio:isImage(o)?naturalSize(o).ratio:null,items:(handle?[o]:selection.map(find)).filter(i=>!locked(i)).map(i=>[i,copy(i)]),handle}
 }
 document.onpointermove=e=>{
  if(!drag)return
@@ -199,6 +199,7 @@ document.onpointermove=e=>{
  }
  drag.moved=true;all('.guide').forEach(n=>n.remove())
  for(let [o,old] of drag.items){
+ if(drag.edge){dragImage(o,old,dx/zoom,dy/zoom);continue}
  for(let [k,d] of [['x',dx],['y',dy]]){
  let key=drag.handle?(k==='x'?'w':'h'):k,v=old[key]+d/zoom
  if(grid&&snap&&drag.items.length===1)v=Math.round(v/8)*8
@@ -210,6 +211,5 @@ document.onpointermove=e=>{
  }
  clamp(o);let n=node(o);for(let key of ['left','top','width','height'])n.style[key]=o[{left:'x',top:'y',width:'w',height:'h'}[key]]+'px'
  }}
-document.onpointerup=e=>{if(drag?.moved){transfer(e);if(drag.handle)drag.items.forEach(([o,old])=>resize(o,old));remember(drag.old);refresh()}drag=null}
+document.onpointerup=e=>{if(drag?.moved){transfer(e);if(drag.handle&&!drag.edge)drag.items.forEach(([o,old])=>resize(o,old));remember(drag.old);refresh()}drag=null}
 async function ready(){await Promise.all([document.fonts.ready,...all('#pages img').map(i=>i.decode().catch(()=>{}))])}
-
