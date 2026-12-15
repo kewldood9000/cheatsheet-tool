@@ -28,7 +28,7 @@ const layoutDefaults={columns:0,behavior:'Flexible',inside:0,columnGap:0,density
 const modes=['Readable','Balanced','Dense','Maximum Density','Manual']
 const automaticColumns={Readable:1,Balanced:2,Dense:3,'Maximum Density':4,Manual:0}
 function layoutOf(o){
- return {...layoutDefaults,...doc.layout,...(o?.elements?parent(o)?.layout:{}),...o?.layout}
+ return {...layoutDefaults,...doc.layout,...(o?.elements?parent(o)?.layout:{}),...(o?.elements?groupFor(o)?.layout:{}),...o?.layout}
 }
 const builtins={'Readable Notes':[1,10,11],'Standard Reference':[2,8,9],'Engineering Cheatsheet':[3,6,7],'High Density':[4,5.5,6]}
 function presetList(){

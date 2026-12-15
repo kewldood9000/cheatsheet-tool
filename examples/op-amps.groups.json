@@ -1,0 +1,159 @@
+{
+  "schemaVersion": "2.0",
+  "document": {
+    "title": "Operational amplifiers",
+    "subject": "Circuits",
+    "requestedPages": 1,
+    "importMode": "new",
+    "width": 8.5,
+    "height": 11,
+    "margins": [
+      0.1,
+      0.1,
+      0.1,
+      0.1
+    ],
+    "layout": {
+      "columnGap": 0
+    }
+  },
+  "groups": [
+    {
+      "id": "amplifiers",
+      "title": "Op-Amps",
+      "reference": "A",
+      "order": 1,
+      "preferredPage": 1,
+      "divider": {
+        "visible": true,
+        "weight": 4,
+        "color": "#24566b",
+        "outline": true
+      },
+      "boxes": [
+        {
+          "id": "overview",
+          "label": "A",
+          "title": "Op-Amps",
+          "foundation": true,
+          "page": 1,
+          "x": 12,
+          "y": 12,
+          "w": 440,
+          "h": 175,
+          "style": {
+            "border": 1,
+            "padding": 4
+          },
+          "elements": [
+            {
+              "id": "symbols",
+              "type": "table",
+              "title": "Variables",
+              "headers": [],
+              "widths": [
+                30,
+                70
+              ],
+              "rows": [
+                [
+                  "$V_i$",
+                  "Input voltage"
+                ],
+                [
+                  "$V_o$",
+                  "Output voltage"
+                ],
+                [
+                  "$A_v$",
+                  "Closed-loop gain"
+                ]
+              ],
+              "example": "Gain is dimensionless.",
+              "x": 0,
+              "y": 0,
+              "w": 182
+            },
+            {
+              "id": "method",
+              "type": "procedure",
+              "x": 193,
+              "y": 0,
+              "w": 230,
+              "steps": [
+                "Check negative feedback and linear operation.",
+                "For an ideal amplifier set $V_+=V_-$ and both input currents to zero.",
+                "Apply KCL and check output limits."
+              ]
+            },
+            {
+              "id": "aim",
+              "type": "text",
+              "text": "Aim — determine the output voltage and verify linear operation.",
+              "x": 0,
+              "y": 107,
+              "w": 420
+            }
+          ]
+        },
+        {
+          "id": "inv",
+          "label": "A1",
+          "title": "Inverting",
+          "w": 330,
+          "elements": [
+            {
+              "id": "gain",
+              "type": "formula",
+              "latex": "A_v=-\\frac{R_f}{R_i}",
+              "role": "main",
+              "style": {
+                "formula": 10
+              }
+            },
+            {
+              "id": "out",
+              "type": "formula",
+              "latex": "V_o=A_v V_i",
+              "role": "supporting",
+              "style": {
+                "formula": 7
+              }
+            },
+            {
+              "id": "plot",
+              "type": "graph",
+              "curves": [
+                "-2*x"
+              ],
+              "xMin": -1,
+              "xMax": 1,
+              "yMin": -2,
+              "yMax": 2,
+              "ratio": 4
+            }
+          ]
+        },
+        {
+          "id": "noninv",
+          "label": "A2",
+          "title": "Non-inverting",
+          "w": 225,
+          "elements": [
+            {
+              "id": "plusGain",
+              "type": "formula",
+              "latex": "A_v=1+R_f/R_g",
+              "role": "main"
+            },
+            {
+              "id": "note",
+              "type": "text",
+              "text": "Use the divider from the output to ground to find the feedback voltage."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

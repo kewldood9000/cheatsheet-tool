@@ -36,6 +36,7 @@ function matrixEditor(o){
  }
  const tools=line();tools.className='row'
  control(tools,table?'+ Row':'+ Point',()=>mutate(()=>rows.push(range.map(()=>table?'':0))))
+ if(table)control(tools,d.headers.length?'Remove headers':'Add headers',()=>mutate(()=>{d.headers=d.headers.length?[]:Array(cols).fill('')}))
  if(table)control(tools,'+ Column',()=>mutate(()=>{
  for(let r of [...(d.headers.length?[d.headers]:[]),...rows]){while(r.length<cols)r.push('');r.push('')}
  if(!rows.length&&!d.headers.length)d.headers=Array(cols+1).fill('')
@@ -62,7 +63,7 @@ function matrixEditor(o){
  },true)
  input.placeholder='Auto';input.min=0;input.max=100
  })
- row('H',(td,j)=>fieldCell(td,'Header '+(j+1),d.headers[j]??'',v=>put(d.headers,j,v)))
+ if(d.headers.length)row('H',(td,j)=>fieldCell(td,'Header '+(j+1),d.headers[j]??'',v=>put(d.headers,j,v)))
  }else row('',(td,j)=>td.textContent=j?'Y':'X')
  rows.forEach((r,i)=>{
  let th=row('',(td,j)=>fieldCell(td,(table?'Row ':'Point ')+(i+1)+' '+(table?'column '+(j+1):j?'Y':'X'),r[j]??'',v=>put(r,j,v),!table))

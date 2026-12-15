@@ -22,13 +22,13 @@ const sectionControls=b=>field('Section',b.section||'','section')+btn('Group top
 function reveal(o){
  if(!o)return
  let p=currentPage(),b=currentBox()
- for(let id of ['root',p.id,sectionKey(p,b?.section||''),b?.id])fold.delete(id)
+ for(let id of ['root',p.id,sectionKey(p,b?.groupId||b?.section||''),b?.id])fold.delete(id)
 }
 function navigate(){
  let row=(o,text)=>btn((alerts.some(x=>x[0]===o.id)?'⚠ ':'')+(locked(o)?'◆ ':'')+(text||o.title||o.data?.name||o.data?.text?.slice(0,26)||o.data?.type||'Untitled'),'select:'+o.id,selection.includes(o.id)?'on':'')
  let branch=(id,title,sub)=>'<details data-tree="'+esc(id)+'" '+(fold.has(id)?'':'open')+'><summary>'+title+'</summary>'+sub+'</details>'
- let tree=doc.pages.map((p,i)=>branch(p.id,row(p,(i+1)+' · '+pageLabel(p)),sections(p).map(name=>{
- let list=p.boxes.filter(b=>(b.section||'')===name)
+ let tree=doc.pages.map((p,i)=>branch(p.id,row(p,(i+1)+' · '+pageLabel(p)),groupTree(p,branch,row)+sections(p).map(name=>{
+ let list=p.boxes.filter(b=>!b.groupId&&(b.section||'')===name);if(!list.length)return ''
  return branch(sectionKey(p,name),btn(name||'Ungrouped','group:'+list[0].id),list.map(b=>branch(b.id,row(b),b.elements.map(e=>row(e)).join(''))).join(''))
  }).join(''))).join('')
  if(searchTerm)tree=objects().filter(o=>searchable(o).toLowerCase().includes(searchTerm.toLowerCase())).map(o=>row(o,(o.title||o.data?.type)+' · '+searchable(o).slice(0,55))).join('')||'No matches'
@@ -132,6 +132,7 @@ function compactSections(list){
  }}
 function alignGuide(o,k,v){
  const size=k==='x'?'w':'h'
+ const edge=area(o);for(const line of [edge[k],edge[k]+edge[size]-o[size]])if(Math.abs(v-line)<4/zoom)return {v:line,line}
  for(let t of siblings(o))if(!selection.includes(t.id))for(let f of [0,.5,1])for(let g of [0,1,.5]){
  let line=t[k]+f*t[size],x=line-g*o[size]
  if(Math.abs(v-x)<4/zoom)return {v:x,line}
@@ -225,6 +226,7 @@ function startStudio(){
  })
  $('#outline').onclick=e=>{
  let key=e.target.dataset.cmd
+ if(key?.startsWith('topicGroup:')){e.preventDefault();choose(find(key.slice(11)));actions['Select group']();return}
  if(!key?.startsWith('group:'))return
  e.preventDefault();let b=find(key.slice(6)),a=b.section?members(b):parent(b).boxes.filter(t=>!t.section)
  selection=a.map(t=>t.id);reveal(b);refresh();node(b).scrollIntoView({block:'nearest'})

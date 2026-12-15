@@ -21,7 +21,7 @@ function toolIcon(cmd,label=cmd,show=false){
  return '<button type="button" title="'+label+'" aria-label="'+label+'" data-cmd="'+cmd+'"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[cmd]+'"/></svg>'+(show?label:'')+'</button>'
 }
 function buildToolbar(){
- const menus={File:'New|Open|Save|Save As|Import Content|Export Content|Export PDF',Edit:'Find and replace|Undo|Redo|Copy|Paste|Duplicate',Insert:'Add page|Add topic|Group topics|Drawing','Page Setup':'Page setup|Page numbers',Layout:'Layout settings|Auto-Pack|Auto-Fit|Auto-Optimize|Auto-Cram|Auto-Fill',Format:'Formatting|Text and formula sizes',View:'Interface size|Thumbnails|Fit width|Whitespace|Validate|Preview'}
+ const menus={File:'New|Open|Save|Save As|Import Content|Export Content|Export PDF',Edit:'Find and replace|Undo|Redo|Copy|Paste|Duplicate',Insert:'Add page|Add topic|New topic group|Group topics|Drawing','Page Setup':'Page setup|Page numbers',Layout:'Layout settings|Auto-Pack|Auto-Fit|Auto-Optimize|Auto-Cram|Auto-Fill',Format:'Formatting|Text and formula sizes',View:'Interface size|Thumbnails|Fit width|Whitespace|Validate|Preview'}
  let bar=$('#menus')
  bar.innerHTML=Object.entries(menus).map(([name,items])=>'<details><summary>'+name+'</summary><div>'+buttons(items)+'</div></details>').join('')+btn('Help')
  function close(except){all('details',bar).forEach(m=>{if(m!==except)m.open=false})}

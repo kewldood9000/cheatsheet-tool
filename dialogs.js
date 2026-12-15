@@ -50,8 +50,8 @@ function makePrompt(input){
  if([objectives[2],objectives[3]].includes(v.Objective))return objectivePrompt(v,intro,notes)
  if(v.Objective===objectives[0])intro=intro.split('This file will be appended')[0]
  const goal=v.Objective===objectives[1]?'Produce only additional material. Set document.importMode to "append". ':v.Objective===objectives[0]?'Create a fresh document with document.importMode set to "new". ':''
- const brief=mode===genericMode?'Follow only my custom request and the notes below. Do not expand the scope. ':intro+'Infer unspecified preferences from context. Produce a complete academic import for Cheatsheet Builder, which handles layout locally. Group related content in logical exam order. Include descriptive formula names, units, symbols, assumptions, applicability, exceptions, common errors and ordered solution methods where relevant. Preserve important intermediate steps. Include complete formulas, variable definitions, relevant graphs and tables, worked examples, conceptual explanations and short-answer theory. Respect explicit preferences below. Prioritize past exam questions. Flag uncertainty separately. Do not invent facts or silently omit important topics to meet the page budget. Keep content editable. Use a separate formula element for each main equation, with a concise name, raw KaTeX-compatible latex, boolean display, and separate string fields for description, variables and conditions. Use inline math only for short references. Use text for prose, procedure.steps for ordered instructions and variables.definitions for glossaries. Use table elements for comparisons, never Markdown tables, screenshots or aligned spaces. Supply headers and rectangular rows of matching length, quote even numeric cells, and use widths:[] for automatic sizing or positive percentages totaling 100. Use graph elements for plots with explicit axis bounds and labels. Keep every type and its fields directly on the element, without a data wrapper. Do not supply coordinates, font sizes, styling or native project fields.\n'+JSON.stringify(Object.fromEntries(Object.entries(v).filter(([,x])=>x&&x!=='Infer')))+'\nLayout preferences: '+JSON.stringify(config.layout)+'. Body '+config.style.body+' pt, formulas '+config.style.formula+' pt. Prefer concise procedures and narrow tables for multi-column sheets.\n'
- return goal+(v.Objective===objectives[1]?brief.replace('Produce a complete academic import','Produce only requested additions'):brief)+instructions+schema()+'\nUse raw LaTeX without delimiters in latex, $...$ for inline math in prose. Escape every backslash in JSON (e.g. "\\\\frac{a}{b}"). Example valid file:\n'+JSON.stringify(example)+'\nValidate by parsing JSON, checking version, fields, unique stable IDs, escaping, complete coverage and math. Create and attach an actual downloadable UTF-8 file named '+(mode===genericMode?'Custom.cheatsheet.json':topic?'Course_Topic.cheatsheet.json':'Course_Exam.cheatsheet.json')+', substituting appropriate names. Return the download link and a short coverage summary with any omissions. Do not just paste JSON. Only if file creation is unavailable return the entire valid JSON in one code block without commentary inside.'
+ const brief=mode===genericMode?'Follow only my custom request and the notes below. Do not expand the scope. ':intro+'Infer unspecified preferences from context. Produce a complete academic import for Cheatsheet Builder, which handles layout locally. Group related content in logical exam order. Include descriptive formula names, units, symbols, assumptions, applicability, exceptions, common errors and ordered solution methods where relevant. Preserve important intermediate steps. Include complete formulas, variable definitions, relevant graphs and tables, worked examples, conceptual explanations and short-answer theory. Respect explicit preferences below. Prioritize past exam questions. Flag uncertainty separately. Do not invent facts or silently omit important topics to meet the page budget. Keep content editable. Use a separate formula element for each main equation, with a concise name, raw KaTeX-compatible latex, boolean display, and separate string fields for description, variables and conditions. Use inline math only for short references. Use text for prose, procedure.steps for ordered instructions and variables.definitions for glossaries. Use table elements for comparisons, never Markdown tables, screenshots or aligned spaces. Use optional headers and rectangular rows of matching length, quote even numeric cells, and use widths:[] for automatic sizing or positive percentages totaling 100. Use graph elements for plots with explicit axis bounds and labels. Keep every type and its fields directly on the element, without a data wrapper. Normally omit geometry for automatic layout.\n'+JSON.stringify(Object.fromEntries(Object.entries(v).filter(([,x])=>x&&x!=='Infer')))+'\nLayout preferences: '+JSON.stringify(config.layout)+'. Body '+config.style.body+' pt, formulas '+config.style.formula+' pt. Prefer concise procedures and narrow tables for multi-column sheets.\n'
+ return goal+(v.Objective===objectives[1]?brief.replace('Produce a complete academic import','Produce only requested additions'):brief)+instructions+groupPrompt()+'\nUse raw LaTeX without delimiters in latex, $...$ for inline math in prose. Escape every backslash in JSON (e.g. "\\\\frac{a}{b}"). Example valid file:\n'+JSON.stringify(engineeringExample)+'\nValidate by parsing JSON, checking version, fields, unique stable IDs, escaping, complete coverage and math. Create and attach an actual downloadable UTF-8 file named '+(mode===genericMode?'Custom.cheatsheet.json':topic?'Course_Topic.cheatsheet.json':'Course_Exam.cheatsheet.json')+', substituting appropriate names. Return the download link and a short coverage summary with any omissions. Do not just paste JSON. Only if file creation is unavailable return the entire valid JSON in one code block without commentary inside.'
 }
 function projectPrefs(){
  return {'Academic subject':doc.subject,Exam:doc.title,'Printable pages':targetCount(),Density:layoutOf().density}
@@ -89,7 +89,7 @@ actions['Download TXT']=()=>download('Study-prompt.txt',makePrompt(values()))
 for(const name of ['Preview Schema','Preview Example'])actions[name]=()=>{
  const ref=document.createElement('dialog')
  ref.innerHTML='<button style="float:right">Close</button><h2>'+name+'</h2><textarea readonly style="height:58vh"></textarea>'
- $('textarea',ref).value=JSON.stringify(values().Objective===objectives[2]?{schemaVersion:'1.0',fileType:'revision',documentId:'COPY_ID',baseRevision:'COPY_REVISION',operations:name==='Preview Schema'?opFields:[{operation:'updateElement',elementId:'existingId',changes:{text:'Updated material'}}]}:name==='Preview Schema'?importSchema():example,null,2)
+ $('textarea',ref).value=JSON.stringify(values().Objective===objectives[2]?{schemaVersion:'1.0',fileType:'revision',documentId:'COPY_ID',baseRevision:'COPY_REVISION',operations:name==='Preview Schema'?opFields:[{operation:'updateElement',elementId:'existingId',changes:{text:'Updated material'}}]}:name==='Preview Schema'?schema2():engineeringExample,null,2)
  $('button',ref).onclick=()=>ref.close();ref.onclose=()=>ref.remove();document.body.append(ref);ref.showModal()
 }
 let pending,rawSource=''
@@ -115,6 +115,13 @@ actions['Preview import']=()=>{
  rawSource=$('#raw').value;pending=null
  try{
  const incoming=rawSource.trim().startsWith('{')?JSON.parse(rawSource):null
+ if(incoming?.schemaVersion==='2.0'){
+ pending=validateV2(incoming)
+ const target=$('[data-key=target]',modal)
+ target.value=({append:'Append',new:'New document',update:'Update by ID'})[pending.document?.importMode]||target.value;target.onchange()
+ $('#report').innerHTML='<h3>Grouped layout · 2.0</h3>'+pending.groups.map(g=>'<p>'+esc(g.title)+' · '+g.boxes.length+' boxes</p>').join('')+btn('Apply import','Apply import','primary')
+ return
+ }
  if(['editable','revision'].includes(incoming?.fileType))return reviewRevision(incoming)
  if($('[data-key=target]',modal).value==='Apply Revision')throw Error('Choose a content import mode for this file.')
  pending=parse(rawSource);if(pending.document?.importMode==='update')$('[data-key=target]',modal).value='Update by ID';else if(pending.document?.importMode==='append'&&$('[data-key=target]',modal).value!=='Update by ID')$('[data-key=target]',modal).value='Append';$('[data-key=target]',modal).onchange()
@@ -125,6 +132,11 @@ async function applyImport(a,mode,opts={}){
  check(mode!=='Apply Revision','Preview a revision JSON first.')
  let old=copy(doc),sel=selection.slice(),p=currentPage(),target=currentBox(),added=[]
  try{
+ if(a.schemaVersion==='2.0'){
+ await importGroups(a,mode);selection=[]
+ if(mode==='New document')fileHandle=null
+ remember(old);rawSource='';modal.close();refresh();return
+ }
  if(opts.where&&mode!=='New document'){let dest=find(opts.where);if(dest?.boxes)p=dest;else if(dest?.elements){target=dest;p=parent(dest)}}
  if(mode==='New document'){
  let v=a.document||{};doc={...fresh(),style:{...old.style},mode:old.mode,width:old.width,height:old.height,margins:old.margins,even:old.even,duplex:false,layout:copy(old.layout),view:copy(old.view),title:v.title||'Imported study sheet',subject:v.subject||'',pages:Array.from({length:v.requestedPages||old.targetPages||old.pages.length},page)};p=doc.pages[0]
@@ -140,7 +152,7 @@ async function applyImport(a,mode,opts={}){
  else {check(b.elements&&!locked(b),'Locked or incompatible topic');if(mode==='Update by ID'){b.title=t.title;b.meta=meta}}
  for(let d of elements){
  let e=mode==='Update by ID'&&b.elements.find(x=>x.id===d.id)
- if(e){check(!e.locked,'Locked element '+d.id);e.data=imported(d);remeasure(e)}
+ if(e){check(!e.locked&&e.data.type===d.type,'Locked element or type mismatch '+d.id);e.data={...e.data,...d}}
  else {let e={...element(d.type),id:unique(d.id),data:imported(d)};e.data.id=e.id;if(!added.includes(b)&&mode==='Update by ID'){e.y=Math.max(0,...b.elements.map(x=>x.y+x.h+style(b).spacing));e.w=room(b).w;e.h=measure(e,style(b)).h}b.elements.push(e)}
  }}
  checkProject(doc);selection=[];draw();await ready()

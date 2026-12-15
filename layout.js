@@ -18,14 +18,14 @@ function clamp(o){
 let measurements=null
 function measure(e,s){
  if(!measurements)return measureContent(e,s)
- const key=JSON.stringify([e.id,e.w,s,doc.adjustments])
+ const key=JSON.stringify([e.id,e.w,s,doc.adjustments,e.data.widths])
  if(!measurements.has(key))measurements.set(key,measureContent(e,s))
  return measurements.get(key)
 }
 function measureContent(e,s){
  let n=$('#measure');n.style.width=e.w+'px';n.innerHTML=content(e,s)
  let c=n.firstChild
- return {h:Math.ceil(c.getBoundingClientRect().height)+1,wide:c.scrollWidth*s.scale>e.w+1}
+ return {h:Math.ceil(c.getBoundingClientRect().height)+1,wide:c.scrollWidth*s.scale>e.w+1||all('td,th',c).some(t=>t.scrollWidth>t.clientWidth+1)}
 }
 function place(o,a,used,g,vertical=false){
  let xs=[a.x,...used.map(u=>u.x+u.w+g)],ys=[a.y,...used.map(u=>u.y+u.h+g)]
@@ -35,13 +35,13 @@ function place(o,a,used,g,vertical=false){
  if(!outside(r,a)&&!used.some(u=>hit(r,u,g)))return r
  }}
 function fit(b,how='pack',subset=false,maxW){
- if(locked(b))return
+ if(locked(b)||fixedGeometry(b))return
  if(how==='fit')return shrinkBox(b)
  let s=style(b),a=safe(parent(b)),g=s.spacing
- let fixed=e=>e.locked||subset&&!selection.includes(e.id)
+ let fixed=e=>fixedGeometry(e)||e.locked||subset&&!selection.includes(e.id)
  let candidates=[],cfg=layoutOf(b)
  for(let w of new Set(maxW?cfg.behavior==='Strict'||!cfg.span?[maxW]:[maxW,Math.min(a.w,2*maxW+cfg.columnGap),a.w]:[b.w])){
- if(candidates.some(c=>c.score<5000))break
+ if(!b.groupId&&candidates.some(c=>c.score<5000))break
  let r=room({...b,w})
  for(let cols of how==='pack'&&cfg.inside?[cfg.inside]:how==='pack'&&r.w>225?[1,2]:[1]){
  if(r.w<=g*(cols-1)+2)continue
@@ -50,12 +50,18 @@ function fit(b,how='pack',subset=false,maxW){
  if(fixed(e)){list.push(e);continue}
  let width=(r.w-g*(cols-1))/cols,st={...s,...e.style}
  let m=measure({...e,w:width},st)
- if(cols>1&&(m.wide||['graph','table','procedure','example','image','diagram'].includes(e.data.type))){width=r.w;m=measure({...e,w:width},st)}
+ if(cols>1&&(m.wide||!b.groupId&&['graph','table','procedure','example','image','diagram'].includes(e.data.type))){width=r.w;m=measure({...e,w:width},st)}
  if((e.fitted||isImage(e))&&e.w<width){
  const tight=measure(e,st)
  if(!tight.wide&&(isImage(e)||tight.h<=m.h)){width=e.w;m=tight}
  }
  let next={...e,w:width,h:m.h}
+ if(e.data.type==='table'&&!e.data.widths.length&&e.data.rows[0]?.length===2){
+ for(const widths of [[30,70],[45,55],[65,35]]){
+ const data={...e.data,widths},test=measure({...next,data},st)
+ if(!test.wide&&(m.wide||test.h<m.h)){next.data=data;next.h=test.h;m=test}
+ }
+ }
  if(m.wide)penalty+=5000
  let loc=place(next,{...r,h:1e6},used,g)
  if(!loc){penalty+=1e5;loc=next}
@@ -63,7 +69,7 @@ function fit(b,how='pack',subset=false,maxW){
  }
  let h=r.extra+Math.max(4,...list.map(e=>e.y+e.h));if(h>a.h)penalty+=5000
  if(list.some(e=>e.x+e.w>r.w+.1))penalty+=1e5
- candidates.push({w,h,list,score:penalty+h+cols*2})
+ candidates.push({w,h,list,score:penalty+(b.groupId?h*w/Math.max(1,b.w):h)+cols*2})
  }}
  let best=candidates.sort((a,b)=>a.score-b.score)[0]
  if(!best)throw Error('Columns are too narrow. Reduce padding or the column count.')
@@ -72,7 +78,7 @@ function fit(b,how='pack',subset=false,maxW){
  clamp(b)
 }
 function arrange(pages,targets,spill=false){
- let pool=pages.flatMap(p=>p.boxes.filter(b=>targets.includes(b)&&!locked(b)))
+ let pool=pages.flatMap(p=>p.boxes.filter(b=>targets.includes(b)&&!locked(b)&&!fixedGeometry(b)))
  const cfg=layoutOf(pages.length===1?pages[0]:null)
  let init=pages.map(p=>p.boxes.filter(b=>!pool.includes(b))),best
  for(let vertical of cfg.order==='Auto'?[false,true]:[cfg.order==='Vertical'])for(let order of cfg.order==='Auto'?[pool,[...pool].sort((a,b)=>b.h-a.h)]:[pool]){
@@ -119,12 +125,12 @@ function columnWidth(b,p){
 }
 function pack(targets,pages,auto=true,spill=false,rebuild=false){
  for(let b of targets){
- if(locked(b))continue
+ if(locked(b)||fixedGeometry(b))continue
  const p=parent(b),cfg=layoutOf(b)
  let w=columnWidth(b,p)
  if(!cfg.columns&&cfg.behavior==='Flexible'&&cfg.span&&Number.isFinite(b.meta?.preferredWidth))w=Math.max(80,Math.min(safe(p).w,b.meta.preferredWidth))
  if(!rebuild&&b.fitted&&cfg.behavior==='Flexible')w=Math.min(b.w,w)
- const fixed=b.elements.some(e=>e.locked)
+ const fixed=b.elements.some(e=>e.locked||fixedGeometry(e))
  fit(b,'pack',false,auto&&doc.mode!=='Manual'&&!fixed?w:undefined)
  if(b.fitted&&!rebuild&&!fixed)shrinkBox(b)
  }
@@ -137,6 +143,7 @@ function validate(){
  all('.err').forEach(n=>n.classList.remove('err'))
  function group(items,a){
  items.forEach((o,i)=>{
+ if(o.elements&&room(o).h<0)warn(o,'Content overflow')
  if(outside(o,a))warn(o,o.data?'Outside topic':'Outside margins')
  if(!o.overlap&&items.slice(0,i).some(u=>!u.overlap&&hit(u,o)))warn(o,'Overlap')
  if(o.elements){
@@ -150,6 +157,7 @@ function validate(){
  group(o.elements,room(o))
  }else{
  let n=node(o),c=$('.content',n),s=style(o)
+ if(all('.katex',c).some(m=>m.getBoundingClientRect().width/zoom>o.w+1||m.closest('td,th')&&m.closest('td,th').scrollWidth>m.closest('td,th').clientWidth+1))warn(o,'Formula overflow — widen the box or reduce formula size')
  if(c.scrollWidth*s.scale>o.w+1||c.getBoundingClientRect().height/zoom>o.h+.5)warn(o,'Content overflow')
  if($('.bad',c)||all('img',c).some(i=>i.complete&&!i.naturalWidth))warn(o,'Check math, graph or image')
  if(smallestType(o)<doc.style.minimum-.001)warn(o,'Below minimum font')
@@ -194,7 +202,7 @@ function analyze(p){
 // Keep the rendered line count while trimming each text frame. Use one DOM
 // subtree per element so the width search doesn't re-typeset equations.
 function tighten(e){
- if(locked(e))return
+ if(locked(e)||fixedGeometry(e))return
  e.fitted=true
  const s=style(e),host=$('#measure')
  const key=measurements&&JSON.stringify(['tight',e.id,e.w,s,doc.adjustments])
@@ -227,7 +235,7 @@ function shrinkBox(b){
  for(const [k,size,cross,span] of [['x','w','y','h'],['y','h','x','w']]){
   const sorted=list.slice().sort((a,b)=>a[k]-b[k])
   for(const e of sorted){
-   if(e.locked)continue
+   if(e.locked||fixedGeometry(e))continue
    const start=old[list.indexOf(e)]
    let edge=0
    for(const other of list){
@@ -281,7 +289,7 @@ function sectionPlace(b,p,items,g,vertical){
  }
  for(let list of groups.values())other.push(bounds(list))
  const cfg=layoutOf(b)
- if(cfg.columns||cfg.behavior==='Strict'||cfg.columnGap!==g||cfg.order!=='Auto'){
+ if((!b.groupId||cfg.behavior==='Strict')&&(cfg.columns||cfg.behavior==='Strict'||cfg.columnGap!==g||cfg.order!=='Auto')){
  const a=safe(p),used=obstacles(p,[...same,...other]),step=columnWidth(b,p)+cfg.columnGap
  const xs=Array.from({length:cfg.columns||automaticColumns[doc.mode]||2},(_,i)=>a.x+i*step)
  if(cfg.behavior==='Flexible'&&!cfg.columns)xs.push(...used.map(t=>t.x+t.w+cfg.columnGap))

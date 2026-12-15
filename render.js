@@ -49,6 +49,7 @@ const math=(v,displayMode=false)=>{try{return katex.renderToString(v,{displayMod
 function markdownRich(v){return String(v??'').split(/(\$[^$\n]+\$)/).map((x,i)=>i%2?math(x.slice(1,-1)):esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/^- /gm,'• ')).join('')}
 function content(e,s){
  s=printed(e,s)
+ if(e.role==='main'&&e.style.formula===undefined)s.formula+=1.5
  let d=e.data,w=e.w/s.scale
  let title=d.name&&(s.names||d.type!=='formula')?'<b>'+rich(d.name).replace(/:?\s*$/,':')+'</b> ':'',body=rich(d.text)
  try{switch(d.type){
@@ -62,17 +63,17 @@ function content(e,s){
  case 'divider':body='<div style="border-top:1px solid"></div>';break
  case 'graph':body=graph(d,s,w);break
  case 'diagram':case 'image':body=(d.src?'<img style="aspect-ratio:'+d.ratio+';object-fit:'+(e.imageMode==='Stretch'?'fill':e.imageMode==='Crop'||!e.imageMode&&d.crop?'cover':'contain')+'" src="'+esc(d.src)+'">':'<span class=bad>Choose image</span>')+rich(d.caption);break
- case 'table':body='<table>'+[d.headers,...d.rows].map((r,i)=>'<tr>'+r.map((v,j)=>{let tag=i?'td':'th';return '<'+tag+' style="padding:'+s.cell+'px;width:'+(d.widths[j]?d.widths[j]+'%':'auto')+'">'+rich(v)+'</'+tag+'>'}).join('')+'</tr>').join('')+'</table>'
+ case 'table':body='<table>'+(d.title?'<caption>'+rich(d.title)+'</caption>':'')+(d.headers.length?[d.headers,...d.rows]:d.rows).map((r,i)=>'<tr>'+r.map((v,j)=>{let tag=i||!d.headers.length?'td':'th';return '<'+tag+' style="padding:'+s.cell+'px;width:'+(d.widths[j]?d.widths[j]+'%':'auto')+'">'+rich(v)+'</'+tag+'>'}).join('')+'</tr>').join('')+'</table>'+(d.example?'<div>'+rich(d.example)+'</div>':'')
  }}catch(err){body='<span class=bad>'+esc(err.message)+'</span>'}
  return '<div class="content" style="'+frameCSS(e)+'--math-size:'+s.formula+'pt;font:'+s.body+'pt/'+s.line+' '+s.font+';color:'+s.ink+';text-align:'+s.align+';width:'+w+'px;transform:scale('+s.scale+')">'+title+body+'</div>'
 }
 const pos=o=>'left:'+o.x+'px;top:'+o.y+'px;width:'+o.w+'px;height:'+o.h+'px;'
 const node=o=>$('[data-id="'+o.id+'"]', $('#pages'))
-function head(b,s){s=printed(b,s);return '<div class=head style="background:'+s.header+';color:'+s.ink+';font-size:'+s.heading+'pt;font-family:'+s.font+'">'+esc((b.sectionTitle&&b.section?b.section+' · ':'')+b.title)+'</div>'}
-const handle=o=>selection.includes(o.id)&&!locked(o)?isImage(o)?imageHandles():'<span class=handle></span>':''
+function head(b,s){s=printed(b,s);if(b.foundation)s.heading+=1.5;return '<div class=head style="background:'+s.header+';color:'+s.ink+';font-size:'+s.heading+'pt;font-family:'+s.font+'">'+esc((b.sectionTitle&&b.section?b.section+' · ':'')+groupLabel(b))+'</div>'}
+const handle=o=>selection.includes(o.id)&&!locked(o)&&!o.sizeLock?isImage(o)?imageHandles():'<span class=handle></span>':''
 function boxMarkup(b){
  let s=style(b)
- return '<div data-id="'+b.id+'" class=box style="'+pos(b)+'background:'+s.background+';border:'+s.border+'px '+s.borderStyle+' '+s.edge+'">'+head(b,s)+'<div class=inner style="position:relative;margin:'+s.padding+'px">'+b.elements.map(e=>'<div class=el data-id="'+e.id+'" style="'+pos(e)+'">'+content(e,style(e))+handle(e)+'</div>').join('')+'</div>'+handle(b)+'</div>'
+ return '<div data-id="'+b.id+'" class=box style="'+pos(b)+'background:'+s.background+';border:'+s.border+'px '+s.borderStyle+' '+s.edge+'">'+head(b,s)+'<div class=inner style="position:relative;margin:'+s.padding+'px">'+b.elements.map(e=>'<div class=el data-id="'+e.id+'" style="'+pos(e)+'align-content:'+(e.vertical==='bottom'?'end':e.vertical==='middle'?'center':'start')+'">'+content(e,style(e))+handle(e)+'</div>').join('')+'</div>'+handle(b)+'</div>'
 }
 function draw(){
  $('#paper').textContent='@page{size:'+doc.width+'in '+doc.height+'in;margin:0}'
@@ -81,6 +82,6 @@ function draw(){
  let a=safe(p),W=doc.width*96,H=doc.height*96
  return '<div class="label '+(i>=targetCount()?'placeholder':'')+'" style="width:'+W*zoom+'px">'+(i+1)+' / '+doc.pages.length+'　'+esc(pageLabel(p))+'　·　'+doc.width+' × '+doc.height+' in</div><div class=sheet style="width:'+W*zoom+'px;height:'+H*zoom+'px"><div class=page data-id="'+p.id+'" style="width:'+W+'px;height:'+H+'px;transform:scale('+zoom+')"><div class=safe style="'+pos(a)+'"></div>'+p.boxes.map(boxMarkup).join('')+'</div></div>'
  }).join('')
- decoratePages()
+ decoratePages();drawGroups()
  for(let id of selection)find(id)&&node(find(id))?.classList.add('sel')
 }

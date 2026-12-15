@@ -7,7 +7,7 @@ const types={
  text:{text:'Text'},definition:{text:'Definition'},procedure:{steps:['First step','Next step']},
  graph:{curves:['sin(x)'],points:[],stem:false,grid:true,xMin:-6,xMax:6,yMin:-2,yMax:2,xLabel:'t',yLabel:'x(t)',annotation:'',ratio:2},
  diagram:{src:'',caption:'',ratio:2,crop:false},image:{src:'',caption:'',ratio:2,crop:false},
- table:{headers:['Symbol','Unit'],rows:[['$V$','Volt']],widths:[]},
+ table:{title:'',example:'',headers:['Symbol','Unit'],rows:[['$V$','Volt']],widths:[]},
  example:{problem:'Find current',given:'10 V, 2 Ω',formulas:'$I=V/R$',calculations:'10/2',answer:'5 A'},
  warning:{text:'Common mistake'},condition:{text:'Applies when…'},variables:{definitions:['$F_s$: sampling frequency']},subheading:{text:'Section'},divider:{}}
 const base={font:'Arial',body:6,minimum:6,formula:6,heading:8,line:1.22,paragraph:1,padding:5,gap:6,spacing:4,border:1,borderStyle:'solid',edge:'#64748b',header:'#dce8f3',background:'#ffffff',ink:'#15283c',graphColor:'#007a72',cell:2,names:true,align:'left',scale:1}
@@ -64,6 +64,7 @@ function imported(d){
 }
 function parse(raw){
  let a=raw.trim().startsWith('{')?JSON.parse(raw):markdown(raw),ids=new Set()
+ if(a.schemaVersion==='2.0')return validateV2(a)
  check(a.schemaVersion==='1.0'&&Array.isArray(a.topics)&&a.topics.length,'Expected schemaVersion 1.0 and topics')
  if(a.document!==undefined){
  check(a.document&&typeof a.document==='object'&&!Array.isArray(a.document),'Invalid document')
@@ -108,18 +109,26 @@ function checkProject(a){
  if(a.adjustments)check(['text','formula'].every(k=>Number.isFinite(a.adjustments[k])),'Invalid type adjustment')
  if(a.documentId!==undefined)check(validId.test(a.documentId),'Invalid document ID')
  checkLayout(a.layout)
+ const groupIds=new Set()
+ for(const g of a.groups||[]){
+ check(typeof g.title==='string'&&validId.test(g.id)&&!groupIds.has(g.id),'Invalid group '+g.id)
+ groupIds.add(g.id);checkLayout(g.layout)
+ if(g.divider)check(/^#[0-9a-f]{6}$/i.test(g.divider.color||'#223e56')&&['offset','weight','inset'].every(k=>g.divider[k]===undefined||Number.isFinite(g.divider[k])),'Invalid divider')
+ check(a.pages.flatMap(p=>p.boxes).filter(b=>b.groupId===g.id&&b.foundation).length<=1,'Multiple foundations for '+g.title)
+ }
  if(a.view)check([2,4,8,16].includes(a.view.sensitivity)&&typeof a.view.grid==='boolean'&&typeof a.view.snap==='boolean','Invalid grid preferences')
  if(a.targetPages!==undefined)check(Number.isInteger(a.targetPages)&&a.targetPages>=1&&a.targetPages<=a.pages.length,'Invalid page target')
  check(a.version===1&&a.pages?.length&&[a.width,a.height].every(n=>Number.isFinite(n)&&n>=2&&n<=50),'Invalid project version or size')
  for(let m of [a.margins,a.even||a.margins])check(m.length===4&&m.every(n=>Number.isFinite(n)&&n>=0)&&m[0]+m[2]<a.height-.5&&m[1]+m[3]<a.width-.5,'Margins leave insufficient space')
  if(a.numbers)check(['Top left','Top right','Bottom left','Bottom right'].includes(a.numbers.corner)&&['1','1/4','Page 1','Page 1 of 4'].includes(a.numbers.format)&&Number.isInteger(a.numbers.start)&&Number.isFinite(a.numbers.size)&&Number.isFinite(a.numbers.offset),'Invalid page numbering')
  for(let [key,v] of Object.entries(a.style))check(Object.hasOwn(base,key)&&typeof v===typeof base[key]&&(typeof v!=='string'||/^[#\w ,.-]+$/.test(v)),'Invalid document style')
- let ids=new Set()
+ let ids=new Set(groupIds)
  for(let p of a.pages)for(let drawing of p.ink||[]){
  check(validId.test(drawing.id)&&/^#[\da-f]{6}$/i.test(drawing.color)&&Number.isFinite(drawing.weight)&&drawing.points?.length&&drawing.points.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(Number.isFinite)),'Invalid drawing')
  }
  for(let p of a.pages)for(let o of [p,...p.boxes.flatMap(b=>[b,...b.elements])]){
  checkLayout(o.layout)
+ if(o.groupId)check(groupIds.has(o.groupId),'Unknown group '+o.groupId)
  check(typeof o.id==='string'&&validId.test(o.id)&&!ids.has(o.id),'Invalid project ID');ids.add(o.id)
  if(o!==p)check([o.x,o.y,o.w,o.h].every(Number.isFinite)&&o.w>0&&o.h>0,'Invalid geometry')
  check(Array.isArray(o.boxes)+Array.isArray(o.elements)+!!o.data===1,'Invalid project hierarchy')

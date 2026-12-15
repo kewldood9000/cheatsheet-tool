@@ -8,7 +8,7 @@ function constrainTopic(b,start,w,h){
  b.w=width;b.h=Math.min(h,maxH)
  if(compress)b.style.spacing=0
  if(room(b).w<4)return false
- if(b.resize==='Scale'&&!compress){
+ if(b.resize==='Scale'&&!compress&&!b.elements.some(fixedGeometry)){
  const from=room(initial),to=room(b),factor=Math.min(to.w/from.w,to.h/from.h)
  if(factor<=0)return false
  for(const e of b.elements)if(!e.locked){
@@ -56,7 +56,7 @@ function columnDrag(e){
  const cell=e.target.closest('#pages .el th,#pages .el td')
  if(!cell)return false
  const table=cell.closest('table'),o=find(table.closest('.el').dataset.id)
- if(!o||locked(o)||o.data.type!=='table')return false
+ if(!o||locked(o)||o.sizeLock||o.data.type!=='table')return false
  const rect=cell.getBoundingClientRect(),cells=Array.from(table.rows[0].cells)
  const index=Math.abs(e.clientX-rect.right)<5?cell.cellIndex:Math.abs(e.clientX-rect.left)<5?cell.cellIndex-1:-1
  if(index<0||index>=cells.length-1)return false
@@ -164,7 +164,7 @@ function cram(){
  const original=doc,target=targetCount(),count=boxes().flatMap(b=>b.elements).length
  check(count,'Add content before cramming.')
  const overflow=doc.pages.slice(target)
- check(!overflow.some(p=>p.ink?.length||p.locked||p.boxes.some(b=>locked(b)||b.elements.some(e=>e.locked))),'Move drawings or unlock content on overflow pages before cramming.')
+ check(!overflow.some(p=>p.ink?.length||p.locked||p.boxes.some(b=>locked(b)||fixedGeometry(b)||b.elements.some(e=>e.locked||fixedGeometry(e)))),'Move drawings or unlock content on overflow pages before cramming.')
  const first=layoutOf().columns||automaticColumns[doc.mode]||2
  const columns=[...new Set([first,3,2,4])]
  if(doc.pages.length<=target&&!validate().length)return
@@ -181,7 +181,7 @@ function cram(){
  delete doc.targetPages
  doc.mode='Balanced'
  doc.layout={...layoutOf(),columns:cols,columnGap:0,behavior:'Flexible',span:true,inside:0,balance:'Sequential',order:'Auto',density:'Maximum'}
- const list=boxes().filter(b=>!locked(b)&&!b.elements.some(e=>e.locked))
+ const list=boxes().filter(b=>!locked(b)&&!fixedGeometry(b)&&!b.elements.some(e=>e.locked||fixedGeometry(e)))
  for(const p of doc.pages)if(!p.locked){delete p.layout;p.style.gap=0}
  for(const b of list){
  delete b.layout;delete b.fitted
