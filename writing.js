@@ -1,7 +1,23 @@
 'use strict'
 const tags=['b','i','u','s','sub','sup','mark']
-function rich(v){
- return String(v??'').split(/(\[\/?(?:b|i|u|s|sub|sup|mark)\])/g).map((x,i)=>i%2?'<'+x.slice(1,-1)+'>':markdownRich(x)).join('')
+function rich(v){return renderRich(v,false)}
+function renderRich(v,editable){
+ // Only paired markup is formatting. Standalone units such as [s] are literal.
+ const parts=String(v??'').split(/(\$[^$\n]+\$|\[\/?(?:b|i|u|s|sub|sup|mark)\])/g)
+ const stack=[]
+ for(let i=1;i<parts.length;i+=2){
+ const token=parts[i]
+ if(token.startsWith('$')){
+ const source=token.slice(1,-1)
+ parts[i]=editable?'<span contenteditable=false data-equation="'+esc(source)+'">'+math(source)+'</span>':math(source)
+ }else if(token[1]!=='/')stack.push(i)
+ else if(parts[stack.at(-1)]==='['+token.slice(2)){
+ const start=stack.pop(),tag=token.slice(2,-1)
+ parts[start]='<'+tag+'>'
+ parts[i]='</'+tag+'>'
+ }
+ }
+ return parts.map((part,i)=>i%2?part:markdownRich(part)).join('')
 }
 function frameCSS(e){
  const f=e.frame
@@ -48,7 +64,7 @@ function serializeRich(root){
  return Array.from(root.childNodes,convert).join('')
 }
 function editableHTML(raw){
- return raw.split(/(\$[^$\n]+\$)/).map((v,i)=>i%2?'<span contenteditable=false data-equation="'+esc(v.slice(1,-1))+'">'+math(v.slice(1,-1))+'</span>':rich(v)).join('')
+ return renderRich(raw,true)
 }
 function writingTools(o){
  if(locked(o))return
