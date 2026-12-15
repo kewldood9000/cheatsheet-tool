@@ -180,7 +180,7 @@ function cram(){
  Object.assign(e.style,{paragraph:0,line:Math.min(t.line,1.08),cell:Math.min(t.cell,1)})
  }
  }
- try{pack(list,doc.pages)}catch(e){if(e.message.includes('Cannot fit')||e.message.includes('too narrow'))continue;throw e}
+ try{if(boxes().some(b=>b.groupId))organizeTopics(boxes(),list);else pack(list,doc.pages)}catch(e){if(e.message.includes('Cannot fit')||e.message.includes('too narrow'))continue;throw e}
  draw()
  if(boxes().flatMap(b=>b.elements).length!==count)throw Error('Content count changed.')
  const issues=validate().filter(([,m])=>!['Below minimum font','Small heading','Empty topic'].includes(m))

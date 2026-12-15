@@ -318,3 +318,5 @@ function seatSupplement(b,areas,fill){
  }
  return false
 }
+
+actions['Repack group']=()=>{const group=currentBox()?.groupId;if(group)propose(()=>organizeTopics(boxes().filter(b=>b.groupId===group)))}

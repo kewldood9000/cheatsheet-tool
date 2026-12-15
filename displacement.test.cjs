@@ -9,7 +9,7 @@ await p.goto(require('url').pathToFileURL(path.resolve('index.html')).href)
 await p.evaluate(()=>{
  doc=fresh();zoom=.85
  for(let x of [30,135,240]){
- const b=box();Object.assign(b,{x,y:60,w:100,h:125});doc.pages[0].boxes.push(b)
+ const b=box();Object.assign(b,{x,y:60,w:100,h:125,overlap:false});doc.pages[0].boxes.push(b)
  }
  choose(boxes()[0])
 })
