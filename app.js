@@ -144,7 +144,7 @@ Object.assign(actions,{
  'Reset overrides':()=>change(()=>selected().style={}),
  '−':()=>scale(-.1),'+':()=>scale(.1),'Fit width':()=>scale(($('article').clientWidth-64)/(96*doc.width)-zoom),
  Preview:()=>openPaperPreview(),
- 'Export PDF':async()=>{await ready();audit();if(confirm((excess()?pageSummary()+'. All '+doc.pages.length+' pages will print. ':'')+(alerts.length?alerts.length+' issues — content may be clipped. ':'')+'Print at 100% / actual size. Match paper size, margins None, disable headers and footers, enable background graphics. Choose Save as PDF.'))window.print()},
+ 'Export PDF':async()=>{await ready();audit();if(confirm((excess()?pageSummary()+'. All '+doc.pages.length+' pages will print. ':'')+(alerts.length?alerts.length+' issues — content may be clipped. ':'')+'Save as PDF at 100% with '+doc.width.toFixed(2)+' × '+doc.height.toFixed(2)+' in paper. Use no margins, disable headers and footers, and enable background graphics. Anything beyond the paper edge will be clipped.'))window.print()},
  Save:()=>download(doc.title+'.project.json',doc),'Save As':()=>{let name=prompt('Project name',doc.title);if(name){change(()=>doc.title=name);actions.Save()}},
  Open:()=>$('#open').click()
 })
