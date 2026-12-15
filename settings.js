@@ -106,6 +106,8 @@ function setupHints(){
  const tips={
  'Auto-Pack':'Rearrange topics and elements to reduce unused space while respecting column settings.',
  'Auto-Fit':'Tighten boundaries around content while keeping the current arrangement.',
+ 'Export Content':'Download an AI-editable document, content only or a full project backup.',
+ 'Auto-Fill':'Use remaining printable space to increase readability without adding pages.',
  'Auto-Cram':'Fit all topics into the target pages. Preview compressed spacing and any type reduction before applying.',
  'Auto-Optimize':'Compare fitting and packing passes and preview the best valid layout.',
  Whitespace:'Highlight unused space and opportunities to reclaim it.',

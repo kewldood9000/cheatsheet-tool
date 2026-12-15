@@ -173,6 +173,7 @@ function cram(){
  for(const scale of [1,.95,.9,.85,.8,.75,.7,.6,.5,.4,.3]){
  for(const cols of (scale===1?columns:[3,2,4])){
  doc=copy(original)
+ setAdjust(shiftType((scale-1)*Math.min(doc.style.body,doc.style.formula)))
  const extra=doc.pages.splice(target)
  const firstPage=doc.pages.find(p=>!p.locked)
  check(firstPage,'Unlock a target page before cramming.')
@@ -185,11 +186,11 @@ function cram(){
  for(const b of list){
  delete b.layout;delete b.fitted
  const s=style(b)
- Object.assign(b.style,{spacing:0,padding:Math.min(1,s.padding),heading:s.heading*scale})
+ Object.assign(b.style,{spacing:0,padding:Math.min(1,s.padding)})
  for(const e of b.elements){
  delete e.fitted
  const t=style(e)
- Object.assign(e.style,{scale:t.scale*scale,paragraph:0,line:Math.min(t.line,1.08),cell:Math.min(t.cell,1)})
+ Object.assign(e.style,{paragraph:0,line:Math.min(t.line,1.08),cell:Math.min(t.cell,1)})
  }
  }
  try{pack(list,doc.pages)}catch(e){if(e.message.includes('Cannot fit')||e.message.includes('too narrow'))continue;throw e}
@@ -211,6 +212,6 @@ actions['Auto-Cram']=()=>{
  if(result?.scale<1)$('[data-cmd="Apply layout"]',modal).textContent='Apply smaller type and layout'
  const info=document.createElement('p')
  info.className='cramNote'
- info.textContent=result?'Auto-Cram · '+result.cols+' columns · '+Math.round(result.scale*100)+'% of previous type scale. Check readability before printing. '+(result.scale<1?'Applying accepts smaller type, including any below-minimum warnings.':''):'Already within the page target.'
+ info.textContent=result?'Auto-Cram · '+result.cols+' columns · '+typeSummary(proposal)+'. Check readability before printing. '+(result.scale<1?'Applying accepts smaller type, including any below-minimum warnings.':''):'Already within the page target.'
  $('#delta').parentElement.after(info)
 }

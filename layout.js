@@ -18,7 +18,7 @@ function clamp(o){
 let measurements=null
 function measure(e,s){
  if(!measurements)return measureContent(e,s)
- const key=JSON.stringify([e.id,e.w,s])
+ const key=JSON.stringify([e.id,e.w,s,doc.adjustments])
  if(!measurements.has(key))measurements.set(key,measureContent(e,s))
  return measurements.get(key)
 }
@@ -146,13 +146,13 @@ function validate(){
  const offset=(o.x-a.x)/step
  if(Math.abs(o.w+cfg.columnGap-step)>.1||Math.abs(offset-Math.round(offset))>.001)warn(o,'Outside column grid')
  }
- if(!o.elements.length)warn(o,'Empty topic');if(style(o).heading<doc.style.minimum)warn(o,'Small heading')
+ if(!o.elements.length)warn(o,'Empty topic');if(printed(o,style(o)).heading<doc.style.minimum)warn(o,'Small heading')
  group(o.elements,room(o))
  }else{
  let n=node(o),c=$('.content',n),s=style(o)
  if(c.scrollWidth*s.scale>o.w+1||c.getBoundingClientRect().height/zoom>o.h+.5)warn(o,'Content overflow')
  if($('.bad',c)||all('img',c).some(i=>i.complete&&!i.naturalWidth))warn(o,'Check math, graph or image')
- if((o.data.type==='formula'?s.formula:s.body)*s.scale<doc.style.minimum)warn(o,'Below minimum font')
+ if(smallestType(o)<doc.style.minimum-.001)warn(o,'Below minimum font')
  }
  })
  }
@@ -197,7 +197,7 @@ function tighten(e){
  if(locked(e))return
  e.fitted=true
  const s=style(e),host=$('#measure')
- const key=measurements&&JSON.stringify(['tight',e.id,e.w,s])
+ const key=measurements&&JSON.stringify(['tight',e.id,e.w,s,doc.adjustments])
  if(measurements?.has(key)){Object.assign(e,measurements.get(key));return}
  host.style.width=e.w+'px'
  host.innerHTML=content(e,s)

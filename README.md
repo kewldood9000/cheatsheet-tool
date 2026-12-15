@@ -90,8 +90,19 @@ model.js defines the registry and validators. render.js produces escaped HTML, K
 
 ## Editing elements
 
-Choose Format → Text and formula sizes to set an exact point size or adjust by half a point. Each action affects existing unlocked elements of the selected type across all pages, including local overrides. Inline math follows its surrounding text. Check layout warnings after enlargement and use Undo to reverse the batch.
+Choose Format → Text and formula sizes for document-wide adjustments in points. Text affects all prose and headings. Formulas includes inline math. Use ±0.5, Shift ±1 or Ctrl ±0.1. Reset both fields to zero to return to baseline.
 
 Select a table to edit headers, cells and column percentages. Blank widths are automatic. Scroll the grid horizontally for wide tables. Use Undo to recover removed rows or columns. Select a graph to edit individual points and curves.
 
 Select a formula and choose Edit terms to replace individual symbols or numbers. Use Fraction, Root, Power, Index or Sum to insert expressions at the cursor. The source field supports advanced LaTeX.
+
+## Filling available space
+
+Auto-Cram and Auto-Fill share the same visible text and formula adjustments. Auto-Fill tests larger type, then spacing, inside the page target. Review the comparison before applying. Font adjustments are additive and do not replace baseline styles. The target percentage measures topic rectangles. It cannot guarantee exact coverage. Older saved sizes and object scales form the starting baseline.
+
+## AI editing round trip
+
+1. Save the native project. Export Content → AI Editable Document includes IDs, settings, content, layout and a revision fingerprint. Images use references by default. Embed images to make the document self-contained, or use Full Project Backup to keep an exact native copy.
+2. Attach the editable JSON to a study chat. In Generate AI Prompt choose the source and Revise Existing Cheatsheet or Audit Existing Cheatsheet. Put specific instructions in Additional Notes.
+3. Import the returned revision into the unchanged original. Inspect each operation, preview the result and apply selected changes. Deletions start unchecked. A stale revision or incorrect document ID requires a fresh export. An edited complete export can also be compared in this way. Omissions never delete objects.
+4. Undo reverses a revision in one step. Restore an embedded editable document from Import Content in a blank project. Use File → Open for native backups.
