@@ -92,69 +92,6 @@ actions['Text and formula sizes']=()=>{
  }
  update()
 }
-const fillDefaults={text:true,formula:true,spacing:true,padding:true,gutters:false,goal:98}
-function autoFill(options=fillDefaults){
- const source=doc,target=targetCount()
- check(boxes().length,'Add content first.')
- check(!doc.pages.slice(target).some(p=>p.boxes.length||p.ink?.length),'Run Auto-Cram before expanding content on overflow pages.')
- let best,level=0,used=0
- function trial(delta,space=0){
- doc=copy(source)
- doc.pages.length=target
- delete doc.targetPages
- setAdjust(shiftType(delta,options.text,options.formula))
- const movable=boxes().filter(b=>!locked(b)&&!fixedGeometry(b)&&!b.elements.some(e=>e.locked||fixedGeometry(e)))
- if(options.gutters)doc.layout={...layoutOf(),columnGap:layoutOf().columnGap+space}
- for(const b of movable){
- const s=style(b)
- if(space&&options.spacing)b.style.spacing=s.spacing+space
- if(space&&options.padding)b.style.padding=s.padding+space
- }
- try{
- if(boxes().some(b=>b.groupId))organizeTopics(boxes(),movable)
- else pack(movable,doc.pages.slice())
- draw()
- if(validate().some(([,m])=>!['Small heading','Below minimum font','Empty topic'].includes(m)))return false
- }catch(err){if(/Cannot fit|too narrow/.test(err.message))return false;throw err}
- const area=sum(boxes().map(b=>b.w*b.h))/sum(doc.pages.map(p=>safe(p).w*safe(p).h))
- if(!best||delta>level||delta===level&&area>used){best=doc;level=delta;used=area}
- return true
- }
- measurements=new Map()
- try{
- if(!validate().some(([,m])=>!['Small heading','Below minimum font','Empty topic'].includes(m))){
- best=copy(source);best.pages.length=target;delete best.targetPages;used=sum(boxes().map(b=>b.w*b.h))/sum(doc.pages.slice(0,target).map(p=>safe(p).w*safe(p).h))
- }
- if(options.text||options.formula){
- let lo=0,hi=10
- while(hi<=640&&used*100<options.goal&&trial(hi/10)){lo=hi;hi*=2}
- while(hi-lo>1&&used*100<options.goal){
- const mid=Math.floor((hi+lo)/2)
- if(trial(mid/10))lo=mid;else hi=mid
- }
- }
- if(options.spacing||options.padding||options.gutters){
- let low=0,high=32
- while(high-low>1&&used*100<options.goal){
- const step=Math.floor((low+high)/2)
- if(trial(level,step/2))low=step;else high=step
- }
- }
- check(best,'No valid expansion found. Check the layout first.')
- doc=best
- }finally{measurements=null}
-}
-actions['Auto-Fill']=()=>{
- show('Auto-Fill','<p>Increase readability within '+targetCount()+' pages. Locked content stays fixed.</p>'+
- Object.entries({text:'Increase text',formula:'Increase formulas',spacing:'Increase element spacing',padding:'Increase padding',gutters:'Increase column gaps',goal:'Target utilization (%)'}).map(([k,label])=>field(label,fillDefaults[k],k)).join('')+
- btn('Preview Auto-Fill','Preview fill','primary')+btn('Cancel','Close'))
-}
-actions['Preview fill']=()=>{
- const v=values()
- if(v.goal<1||v.goal>100)return alert('Use a target from 1 to 100%.')
- propose(()=>autoFill(v))
-}
-
 document.addEventListener('keydown',e=>{
  const n=e.target
  if(!['ArrowUp','ArrowDown'].includes(e.key)||!['style.body','style.formula','style.heading','style.minimum'].includes(n.dataset?.key))return

@@ -19,12 +19,12 @@
  header strong{display:flex;align-items:center;gap:8px;letter-spacing:-.35px}
  #title{width:175px;background:#222833;color:#eef3fc}
  #status{color:#a0afc5;max-width:155px}
- #menus,#menus summary,nav .tools,nav button,.remove button{display:flex;align-items:center}
- #menus details{position:relative;border:0}
- #menus summary,#menus>button{padding:6px 8px;font-size:13px;font-weight:400;border:0;border-radius:5px;list-style:none}
- #menus summary:hover,#menus details[open] summary{background:#303a49}
- #menus details>div{position:absolute;z-index:20;top:34px;left:0;min-width:174px;padding:5px;background:#252c37;border:1px solid #404958;border-radius:8px;box-shadow:0 8px 25px #0007}
- #menus details button{width:100%;border:0;text-align:left;padding:8px 12px}
+ nav .tools,nav button,.remove button{display:flex;align-items:center}
+
+
+
+
+
  button,input,textarea,select{background:#262d39;border-color:#3a4556;color:#e3eaf3}
  button:hover,.on,button[aria-pressed=true]{color:#89f0d6;background:#193e3c;border-color:#387a71}
  button:disabled{opacity:.38;cursor:default}
@@ -86,7 +86,7 @@
  .grip{display:block;cursor:col-resize;background:#28313e}
  .grip:hover{background:#56c6b2}
  body{font-size:calc(13px * var(--ui,1))}
- nav button,#menus summary,#menus>button,footer{font-size:calc(12px * var(--ui,1))}
+ nav button,.drop summary,footer{font-size:calc(12px * var(--ui,1))}
  h3{font-size:.88em}
  aside{padding:12px}
  summary{user-select:none}
@@ -131,7 +131,7 @@
  .proof .ink *{pointer-events:none}
  .clean .page{font-size:13px}
  #pages .page,#measure,.mini .page{font-size:13px}
- @media(max-width:1350px){header{gap:7px;padding:7px 10px}#title{width:136px}#status{font-size:10px;max-width:85px}#menus summary{padding:6px}nav{gap:4px}nav button{padding:6px}}
+ @media(max-width:1350px){header{gap:7px;padding:7px 10px}#title{width:136px}#status{font-size:10px;max-width:85px}.drop summary{padding:6px}nav{gap:4px}nav button{padding:6px}}
  @media(max-width:1150px){#status{display:block}main{grid-template-columns:var(--left,182px) 4px minmax(0,1fr) 4px var(--right,282px)}}
 }
 
@@ -221,7 +221,7 @@
  #revisionPreview .mini{overflow:hidden;pointer-events:none}
  #revisionStatus{color:#ffd795}
  #typePreview .stats{grid-template-columns:repeat(3,1fr)}
- @media(max-width:1500px){header{gap:5px}#file button,#menus summary{padding:6px}#title{width:130px}nav button{gap:4px;padding:6px}}
+ @media(max-width:1500px){header{gap:5px}#file button,.drop summary{padding:6px}#title{width:130px}nav button{gap:4px;padding:6px}}
 }
 
 .content .katex,.content .katex .base,.visual .katex{white-space:nowrap;overflow-wrap:normal;word-break:normal}
@@ -236,3 +236,63 @@
  #treeTools #fixOverflow:hover:enabled{background:#225653}
  #fixResult{display:block;color:#b9d5dd;line-height:1.4}
 }
+
+@media screen{
+ body{grid-template-columns:minmax(0,1fr)}
+ header,#workspace,#formatTools,#parents,#marks,.drop summary{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+ #workspace svg{display:block}
+ .drop{position:relative;border:0}
+ .drop summary{padding:6px 9px;border:1px solid #424f60;border-radius:6px;cursor:pointer}
+ .drop summary:after{content:'⌄';color:#91dcca}
+ .drop>div{position:absolute;top:100%;right:0;z-index:80;background:#222b37;border:1px solid #495465;box-shadow:0 12px 32px #0007;border-radius:8px;padding:6px;width:220px;max-height:65vh;overflow:auto}
+ #workspace .drop>div{left:0;right:auto}
+ .drop button{display:block;text-align:left;width:100%;border:0}
+ nav{min-width:0}
+ #scope{max-width:180px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;background:#17403e;color:#92f1df;border-radius:6px;padding:6px 10px;text-transform:capitalize;font-weight:600}
+ #sizes label{margin:0 4px;font-size:12px}
+ #sizes input{width:66px;padding:5px;color:#eff6ff}
+ #unit{color:#9fd9ce}
+ #formatPanel{position:fixed;inset:108px auto auto max(8px,calc(50% - 230px));margin:0;background:#1d2530;color:#e4edf7;border:1px solid #526479;border-radius:12px;width:min(460px,95vw);max-height:calc(100dvh - 120px);padding:14px;box-shadow:0 12px 38px #0008;overflow:auto}
+ #formatPanel fieldset{border:none;padding:0;margin:5px 0;min-width:0}
+ #formatPanel>.row{justify-content:space-between}
+ #formatPanel #pendingBar{background:#1d2530;position:sticky;bottom:-14px;padding-bottom:12px;z-index:2}
+ #marks .editbar button{padding:4px 6px}
+ .sheet:has(>.page.sel){outline:3px solid #28cdb1;outline-offset:3px}
+ nav button:disabled{cursor:help;opacity:.55}
+ @media(max-width:960px){
+ header strong,#status{display:none}
+ #file{margin-left:auto}
+ main{grid-template-columns:145px 3px minmax(0,1fr) 3px 235px}
+ aside{padding:8px}
+ }
+ @media(max-width:680px){
+ main{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(130px,1.5fr) minmax(90px,1fr)}
+ main>article{grid-row:1;grid-column:1/-1}
+ main>:not(article,aside){display:none}
+ #file .drop>div{position:fixed;top:90px;right:8px}
+ footer{display:none}
+ header,nav{max-height:24vh;overflow:auto}
+ header:has(.drop[open]){overflow:visible}
+ }
+}
+@media print{#formatPanel{display:none!important}}
+
+@media screen{
+ dialog:has(#aiTask):has(#promptBody){position:fixed;inset:6vh 2vw auto auto;margin:0;width:min(680px,94vw);max-height:88vh;overflow:auto;z-index:110;border-radius:14px;padding:20px;box-shadow:0 16px 60px #0009}
+ .aiHeading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+ .aiHeading h2{margin:0}
+ #promptMode label{font-weight:600}
+ #promptMode select{width:72%;font-weight:400}
+ #targetPath{padding:9px 12px;border-left:3px solid #71d7bf;background:#152f32;color:#9aefdb;overflow-wrap:anywhere}
+ #promptBody .promptGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+ #promptBody #notes,#promptBody #reference{height:10vh}
+ #promptBody #prompt{height:25vh}
+ .aiTypes{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+ .aiTypes label{background:#252d39;padding:5px;margin:0;border-radius:5px;font-size:12px}
+ .aiHint,#sourceHint{line-height:1.5;color:#b7ccdf}
+ #aiPages{max-height:34vh;overflow:auto}
+ #report pre{white-space:pre-wrap;overflow-wrap:anywhere}
+ @media(max-width:740px){#promptBody .promptGrid{grid-template-columns:1fr}#promptBody .promptGrid section+section{position:static}}
+}
+
+@media screen{#promptMode input[type=search]{width:100%}#promptMode>button{margin-bottom:9px}#promptBody label{line-height:1.3}#promptBody select{min-width:0}}

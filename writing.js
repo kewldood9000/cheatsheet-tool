@@ -44,9 +44,9 @@ function remeasure(o){
  const p=parent(b),r=safe(p)
  if(needed>b.h&&b.y+needed<=r.y+r.h&&!obstacles(p,p.boxes.filter(t=>t!==b)).some(t=>hit({...b,h:needed},t)))b.h=needed
 }
-actions.Frame=()=>change(()=>{let o=selected();o.frame=o.frame?null:{side:'all',weight:1,line:'solid',color:'#111111',pad:2};remeasure(o)})
-actions['Clear fill']=()=>change(()=>{let o=selected();delete o.frame.fill;remeasure(o)})
-actions['Box math']=()=>change(()=>{let o=selected();o.boxed=!o.boxed;remeasure(o)})
+actions.Frame=()=>change(()=>{let o=selected();o.frame=o.frame?null:{side:'all',weight:1,line:'solid',color:'#111111',pad:2};if(!o.sizeLock)o.h=measure(o,style(o)).h})
+actions['Clear fill']=()=>change(()=>{let o=selected();delete o.frame.fill;if(!o.sizeLock)o.h=measure(o,style(o)).h})
+actions['Box math']=()=>change(()=>{let o=selected();o.boxed=!o.boxed;if(!o.sizeLock)o.h=measure(o,style(o)).h})
 const symbols='→ right arrow|← left arrow|↑ up arrow|↓ down arrow|↔ both|⇒ implies|⇐ implied|⇔ equivalent|↦ maps|↗ diagonal|↘ diagonal|π pi|ω omega|Ω Omega ohm|θ theta|φ phi|Δ delta|Σ sigma|μ micro mu|λ lambda|τ tau|∞ infinity|≈ approximately|≠ unequal|≤ less|≥ greater|± plus minus|× multiply|÷ divide|∠ angle|√ root|∫ integral|∂ partial|∇ nabla|α alpha|β beta'.split('|')
 const templates={Fraction:'\\frac{a}{b}',Integral:'\\int_{a}^{b} f(x)\\,dx',Sum:'\\sum_{n=0}^{N-1} x[n]',Matrix:'\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}',Piecewise:'\\begin{cases}x&x>0\\\\0&x\\le0\\end{cases}'}
 function serializeRich(root){
@@ -83,6 +83,11 @@ function mountEditor(area,o,key){
  const latex=key==='latex',wrap=document.createElement('div'),bar=document.createElement('div'),visual=document.createElement('div')
  area.before(wrap);wrap.className='writer';bar.className='row editbar';visual.className='visual'
  wrap.append(bar,area,visual)
+ const marks=document.createElement('div')
+ marks.className='row editbar'
+ function activate(){if(!latex)$('#marks').replaceChildren(marks)}
+ wrap.addEventListener('focusin',activate)
+ if(!latex&&!$('#marks').children.length)activate()
  let range
  function rememberRange(){
  const s=getSelection();if(s.rangeCount&&visual.contains(s.anchorNode))range=s.getRangeAt(0).cloneRange()
@@ -94,7 +99,7 @@ function mountEditor(area,o,key){
  }
  function button(label,title,fn){
  let b=document.createElement('button');b.type='button';b.title=title;b.setAttribute('aria-label',title);b.textContent=label
- b.onmousedown=e=>{rememberRange();e.preventDefault()};b.onclick=()=>{restore();fn()};bar.append(b)
+ b.onmousedown=e=>{rememberRange();e.preventDefault()};b.onclick=()=>{restore();fn()};(['B','I','U','S','x²','x₂','▧','Tx'].includes(label)?marks:bar).append(b)
  }
  function commit(){
  area.value=serializeRich(visual)
@@ -108,7 +113,7 @@ function mountEditor(area,o,key){
  function sync(){visual.innerHTML=latex?math(o.boxed?'\\boxed{'+area.value+'}':area.value,o.data.display):editableHTML(area.value)}
  if(latex){
  equationTools(area,visual,wrap)
- $('#editor [data-key="data.display"]').addEventListener('change',sync)
+ $('#formatPanel [data-key="data.display"]').addEventListener('change',sync)
  }
  area.oninput=()=>{sync();if(modal.contains(area))edit(area)}
  area.onchange=()=>{if(modal.contains(area))finish()}
@@ -145,8 +150,8 @@ function mountEditor(area,o,key){
  button('⛶','Expand editor',()=>{
  if(modal.open){modal.close();return}
  let marker=document.createComment('editor')
- wrap.before(marker);show('Edit '+esc(key),'<div id=expanded></div>');$('#expanded').append(wrap)
- modal.addEventListener('close',()=>{finish();marker.replaceWith(wrap)},{once:true})
+ wrap.before(marker);show('Edit '+esc(key),'<div id=expanded></div>');$('#expanded').append(wrap);if(!latex)wrap.prepend(marks)
+ modal.addEventListener('close',()=>{finish();marker.replaceWith(wrap);activate()},{once:true})
  })
  sync()
 }

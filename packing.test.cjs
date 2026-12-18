@@ -16,13 +16,16 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  draw()
  if(!validate().some(([,w])=>w==='Overlap'))throw Error('Allowed collision was hidden')
  const previous=JSON.stringify(doc.style),ids=objects().map(o=>o.id).sort().join()
- organizeTopics(boxes());draw()
+ refresh();choose();actions['Auto-Pack']()
+ if(!proposal)throw Error($('#working')?.textContent||'No layout')
+ actions['Apply layout']()
  if(doc.pages[1].boxes[0]?.id!=='overview'||doc.pages[1].boxes.length!==3)throw Error('Group order or preference')
  if(validate().length||objects().map(o=>o.id).sort().join()!==ids||JSON.stringify(doc.style)!==previous)throw Error('Packing regression')
- choose(find('overview'))
+ find('overview').h+=5;choose(find('overview'))
  actions['Repack group']()
  if(!document.querySelector('#after .mini'))throw Error('Missing group preview')
  })
  console.log('Smart packing passed')
  }finally{await browser.close()}
 })()
+

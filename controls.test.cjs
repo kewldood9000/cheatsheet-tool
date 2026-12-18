@@ -27,7 +27,7 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  assert.deepEqual(issues,[])
  await chooseType('table')
  await click('+ Column');await click('+ Row')
- await fill('Header 3','Result');await fill('Row 2 column 3','42');await fill('Column 3 width','30')
+ await fill('Header 3','Result');await fill('Row 2 column 3','42');await p.click('nav [popovertarget]');await fill('Column 3 width','30')
  await p.keyboard.press('Tab')
  assert.deepEqual(await p.evaluate(()=>{let d=JSON.parse(JSON.stringify(selected().data));return [d.rows[1][2],d.headers[2],d.widths[2],node(selected()).querySelector('tr:last-child td:last-child').textContent]}),['42','Result',30,'42'])
  await click('Remove row 2');await click('Remove column 3')

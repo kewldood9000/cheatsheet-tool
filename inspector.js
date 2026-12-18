@@ -67,9 +67,9 @@ function localLayout(o){
  if(!o)return ''
  const l=layoutOf(o),multi=selection.length>1
  let inside=''
- if(o.boxes)inside=columnFields(l,true)+buttons('Pack page|Fit page')
- else if(o.elements)inside=field('Internal columns',l.inside||'Auto','inside',['Auto',1,2,3])+(multi?buttons('Pack selected|Fit selected'):'')
- else if(multi)inside=buttons('Pack selected|Fit selected')
+ if(o.boxes)inside=columnFields(l,true)
+ else if(o.elements)inside=field('Internal columns',l.inside||'Auto','inside',['Auto',1,2,3])
+ 
  if(!multi&&!o.boxes){
  inside+=field('Manual layout',!!o.manual,'manual')+field('Lock position',!!o.positionLock,'positionLock')+field('Lock size',!!o.sizeLock,'sizeLock')
  if(o.data)inside+=field('Vertical alignment',o.vertical||'top','vertical',['top','middle','bottom'])
@@ -79,11 +79,11 @@ function localLayout(o){
  inside+='</div>'
  }
  const image=isImage(o)&&!multi?'<div id=imagePanel><h3>Image size · px</h3>'+field('Width',+o.w.toFixed(2),'imageWidth')+field('Height',+(o.w/o.data.ratio).toFixed(2),'imageHeight')+field('Lock ratio',!!o.aspectLocked,'aspectLocked')+field('Image fit',o.imageMode||(o.data.crop?'Crop':'Contain'),'imageMode',['Contain','Crop','Stretch'])+'<small id=originalRatio></small><div class=row>'+buttons('Restore proportions|Reset image size')+'</div></div>':''
- return '<fieldset '+(locked(o)&&!multi?'disabled':'')+'>'+image+'<details><summary>Layout</summary>'+inside+'</details></fieldset><div id=pendingBar><small role=status></small><div class=row>'+btn('Apply Changes','Apply selection','primary')+btn('Reset','Reset selection')+'</div></div>'
+ return '<fieldset '+(locked(o)&&!multi?'disabled':'')+'>'+image+'<details open><summary>Layout</summary>'+inside+'</details></fieldset><div id=pendingBar><small role=status></small><div class=row>'+btn('Apply Changes','Apply selection','primary')+btn('Reset','Reset selection')+'</div></div>'
 }
 function bindInspector(o){
  if(!o)return
- const root=$('#editor'),bar=$('#pendingBar'),apply=$('[data-cmd="Apply selection"]',bar),reset=$('[data-cmd="Reset selection"]',bar)
+ const root=$('#formatPanel'),bar=$('#pendingBar'),apply=$('[data-cmd="Apply selection"]',bar),reset=$('[data-cmd="Reset selection"]',bar)
  apply.disabled=reset.disabled=true
  bindColumns(root)
  const fields=all('[data-key]',root),get=k=>fields.find(n=>n.dataset.key===k)

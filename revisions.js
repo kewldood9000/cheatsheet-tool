@@ -1,18 +1,11 @@
 'use strict'
-const objectives=['Generate New Cheatsheet','Append Content','Revise Existing Cheatsheet','Audit Existing Cheatsheet']
-const revisionLayouts=['Fit affected topics','Preserve existing layout','Optimize affected pages','Auto-Optimize document','Auto-Cram','Auto-Fill']
+
+const revisionLayouts=['Fit affected topics','Preserve existing layout','Optimize affected pages','Auto-Cram','Auto-Fill']
 const opFields={
  addTopic:'pageId, topic {id,title,elements}',updateTopic:'topicId, changes {title or section}',removeTopic:'topicId',
  addElement:'topicId, element {id,type,...}',updateElement:'elementId, changes {only changed data fields}',removeElement:'elementId',
  moveElement:'elementId, topicId, optional index',moveTopic:'topicId, pageId, optional section and index',
  updateFormatting:'targetId, changes {style fields}',updateLayout:'targetId, changes {x,y,w,h or columns,inside,columnGap}'
-}
-function objectivePrompt(v,intro,notes){
- const audit=v.Objective===objectives[3]
- const context=v['Study source']===genericMode?'Use only my request and the supplied export.':intro.split('This file will be appended')[0]
- return context+' Review the attached AI Editable Document using the relevant study materials. Independently verify equations and flag uncertainty. Respect locks and the page budget.\nPreferences '+JSON.stringify(v)+'\nAdditional Notes\n'+notes+'\n'+
- (audit?'Return a coverage and accuracy audit only. Identify missing concepts and equations, mistakes, duplicates and space tradeoffs by topic and element ID. Do not produce edits.':
- 'Return a downloadable UTF-8 file named Changes.revision.json containing only requested changes. If the export is missing, request it. Copy documentId and baseRevision exactly from the export. Use existing IDs for targets and new unique IDs for additions. Use zero-based indices. Omitted items stay unchanged. Never remove, move or reformat anything unless explicitly requested. Keep existing types. Verify the JSON and escape LaTeX backslashes. Use the following envelope, replacing the example values.\n'+JSON.stringify({schemaVersion:'1.0',fileType:'revision',documentId:'COPY_ID',baseRevision:'COPY_REVISION',operations:[{operation:'updateElement',elementId:'existingId',changes:{description:'Corrected explanation'}}]})+'\nAllowed operation names and fields '+JSON.stringify(opFields)+'\nFor element shapes only, use this registry. Do not return a full topic import.\n'+JSON.stringify(types))
 }
 function stable(value){
  return JSON.stringify(value,(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v)
@@ -193,7 +186,7 @@ function applyOperations(ops,mode){
  const changed=boxes().filter(b=>touched.has(b.id))
  if(mode==='Fit affected topics')changed.forEach(b=>fit(b))
  if(mode==='Optimize affected pages')for(const p of doc.pages.filter(p=>affected.has(p.id)))pack(p.boxes,[p])
- if(mode==='Auto-Optimize document')optimize()
+
  if(mode==='Auto-Cram'){draw();cram()}
  if(mode==='Auto-Fill'){draw();autoFill()}
  checkProject(doc)

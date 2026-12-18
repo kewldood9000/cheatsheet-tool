@@ -18,7 +18,6 @@ async function manualSave(as=false){
 const members=b=>b?.section?parent(b).boxes.filter(x=>x.section===b.section):b?[b]:[]
 const sectionKey=(p,name)=>'group:'+p.id+':'+name
 const sections=p=>[...new Set(p.boxes.map(b=>b.section||''))]
-const sectionControls=b=>field('Section',b.section||'','section')+btn('Group topics')+(b.section?field('Section outline',!!b.outline,'outline')+field('Show section title',!!b.sectionTitle,'sectionTitle'):'')
 function reveal(o){
  if(!o)return
  let p=currentPage(),b=currentBox()
@@ -64,61 +63,26 @@ function layoutMetrics(warnings){
  return {'Pages used':pages.length,'Boxed area':Math.round(100*boxed/(usable||1))+'%','Estimated free area':Math.max(0,Math.round(100*(1-boxed/(usable||1))))+'%',
  'Overlap':count(/Overlap/),'Clipping risk':count(/overflow|Outside topic/),'Margin issues':count(/margin|outside page/),'Smallest body or math':sizes.length?+Math.min(...sizes).toFixed(2)+' pt':'—','Total issues':warnings.length}
 }
-function optimize(){
- if(boxes().some(b=>b.groupId)){organizeTopics(boxes());return}
- measurements=new Map()
- try{compareLayouts()}finally{measurements=null}
-}
-function compareLayouts(){
- const original=doc
- let best,score=Infinity
- const seen=new Set()
- function consider(){
- const signature=JSON.stringify(doc.pages.map(p=>p.boxes.map(b=>[b.id,b.x,b.y,b.w,b.h,b.elements.map(e=>[e.id,e.x,e.y,e.w,e.h,e.style])])))
- if(seen.has(signature+JSON.stringify(doc.adjustments)))return
- seen.add(signature+JSON.stringify(doc.adjustments))
- draw()
- const warnings=validate()
- if(warnings.some(([,w])=>/Overlap|overflow|Outside|collision|Below minimum|Small heading/.test(w)))return
- const list=boxes(),used=doc.pages.filter(p=>p.boxes.length)
- const cost=used.length*1e9+sum(list.map(b=>b.w*b.h))+sum(used.map(p=>Math.max(...p.boxes.map(b=>b.y+b.h))))*10
- if(cost<score){score=cost;best=copy(doc)}
- }
- consider()
- for(const variant of ['fit','pack','fit-pack','reduce']){
- if(variant==='reduce'&&(!layoutOf().reduce||best&&best.pages.filter(p=>p.boxes.length).length<=targetCount()))continue
- doc=copy(original)
- try{
- if(variant==='reduce')setAdjust(shiftType(-.5))
- if(variant.startsWith('fit'))boxes().forEach(b=>fit(b,'fit'))
- if(variant!=='fit')pack(boxes(),doc.pages)
- else arrange(doc.pages,boxes())
- consider()
- boxes().forEach(b=>fit(b,'fit'))
- arrange(doc.pages,boxes())
- consider()
- }catch(e){if(!e.message.includes('Cannot fit'))throw e}
- }
- check(best,'No safe improvement found. Review layout issues or add a page.')
- doc=best
-}
-function propose(fn,view){
+function propose(fn,view,automatic){
+ proposal=null
  const metrics=layoutMetrics(alerts)
  const before=doc,orig=selection.slice()
  show('Review layout','<div class=row>'+btn('Apply layout','Apply layout','primary')+btn('Cancel','Close')+'<span id=delta></span></div><div class="split compare"><div>Before<div id=before></div></div><div>Proposed<div id=after></div></div></div>')
  const width=Math.min(340,innerWidth*.4)
  miniatures($('#before'),width)
+ const pagesRoot=$('#pages'),savedNodes=[...pagesRoot.childNodes],paper=$('#paper').textContent
  try{
  doc=copy(before);fn()
  if(view)doc.view=view
- checkProject(doc);draw();proposal=doc
- const warnings=validate(),after=layoutMetrics(warnings)
+ checkProject(doc);draw()
+ const warnings=automatic?validateAutomatic(automatic.scope,automatic.mode,automatic.opts):validate(),after=layoutMetrics(warnings)
+ proposal=doc
  $('#delta').textContent=(warnings.length?warnings.length+' issues · check before applying':'No layout issues')+' · '+pageSummary()
  $('.compare',modal).insertAdjacentHTML('beforebegin','<div class=stats>'+Object.keys(metrics).map(k=>'<div>'+k+'<strong>'+metrics[k]+' → '+after[k]+'</strong></div>').join('')+'</div>')
  miniatures($('#after'),width)
  if(JSON.stringify(before.adjustments)!==JSON.stringify(doc.adjustments))$('#delta').textContent+=' · '+typeSummary()
  }catch(e){modal.close();alert(e.message)}
- finally{doc=before;selection=orig;draw();audit()}
+ finally{doc=before;selection=orig;pagesRoot.replaceChildren(...savedNodes);$('#paper').textContent=paper}
 }
 function compactSections(list){
  for(let p of doc.pages)for(let name of sections(p)){
@@ -172,7 +136,7 @@ function importSettings(){
  return {where,preset:presetList().get(v.layoutPreset),section:$('#incoming').value.trim()}
 }
 function duplicates(a){
- if($('#incoming')&&($('#incoming').value===''&&(a.document?.importMode==='append'||sourceMode===projectMode)))$('#incoming').value=a.document?.title||a.topics[0].title
+ if($('#incoming')&&($('#incoming').value===''&&(a.document?.importMode==='append')))$('#incoming').value=a.document?.title||a.topics[0].title
  const seen=new Set(),matches=[]
  function visit(d,report){
  let value=d.latex||d.text||d.steps?.join(' ')
@@ -207,7 +171,7 @@ function startStudio(){
  actions['Fix all overflow']=fixAllOverflow
  Object.assign(actions,{
  Open:openProject,Save:()=>manualSave(),'Save As':()=>manualSave(true),
- 'Apply layout':()=>{modal.close();change(()=>doc=proposal)},
+ 'Apply layout':()=>{if(!proposal||!modal.open)return;modal.close();change(()=>doc=proposal)},
  'Find and replace':()=>show('Find and replace','<p>Exact text across unlocked titles and content, including LaTeX.</p><label>Find<input id=term></label><label>Replace with<input id=replacement></label>'+btn('Replace all')),
  'Replace all':replaceTerms,
  'Group topics':()=>{let a=selection.map(find).filter(b=>b.elements&&!locked(b));if(!a.length&&currentBox()&&!locked(currentBox()))a=[currentBox()]

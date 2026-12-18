@@ -147,62 +147,6 @@ function cancelMove(){
 }
 document.addEventListener('pointercancel',cancelMove)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){e.stopImmediatePropagation();cancelMove()}},true)
-function cram(){
- const original=doc,target=targetCount(),count=boxes().flatMap(b=>b.elements).length
- check(count,'Add content before cramming.')
- const overflow=doc.pages.slice(target)
- check(!overflow.some(p=>p.ink?.length||p.locked||p.boxes.some(b=>locked(b)||fixedGeometry(b)||b.elements.some(e=>e.locked||fixedGeometry(e)))),'Move drawings or unlock content on overflow pages before cramming.')
- const first=layoutOf().columns||automaticColumns[doc.mode]||2
- const columns=[...new Set([first,3,2,4])]
- if(doc.pages.length<=target&&!validate().length)return
- measurements=new Map()
- try{
- for(const scale of [1,.95,.9,.85,.8,.75,.7,.6,.5,.4,.3]){
- for(const cols of (scale===1?columns:[3,2,4])){
- doc=copy(original)
- setAdjust(shiftType((scale-1)*Math.min(doc.style.body,doc.style.formula)))
- const extra=doc.pages.splice(target)
- const firstPage=doc.pages.find(p=>!p.locked)
- check(firstPage,'Unlock a target page before cramming.')
- firstPage.boxes.push(...extra.flatMap(p=>p.boxes))
- delete doc.targetPages
- doc.mode='Balanced'
- doc.layout={...layoutOf(),columns:cols,columnGap:0,behavior:'Flexible',span:true,inside:0,balance:'Sequential',order:'Auto',density:'Maximum'}
- const list=boxes().filter(b=>!locked(b)&&!fixedGeometry(b)&&!b.elements.some(e=>e.locked||fixedGeometry(e)))
- for(const p of doc.pages)if(!p.locked){delete p.layout;p.style.gap=0}
- for(const b of list){
- delete b.layout;delete b.fitted
- const s=style(b)
- Object.assign(b.style,{spacing:0,padding:Math.min(1,s.padding)})
- for(const e of b.elements){
- delete e.fitted
- const t=style(e)
- Object.assign(e.style,{paragraph:0,line:Math.min(t.line,1.08),cell:Math.min(t.cell,1)})
- }
- }
- try{if(boxes().some(b=>b.groupId))organizeTopics(boxes(),list);else pack(list,doc.pages)}catch(e){if(e.message.includes('Cannot fit')||e.message.includes('too narrow'))continue;throw e}
- draw()
- if(boxes().flatMap(b=>b.elements).length!==count)throw Error('Content count changed.')
- const issues=validate().filter(([,m])=>!['Below minimum font','Small heading','Empty topic'].includes(m))
- if(!issues.length){
- return {scale,cols}
- }
- }
- }
- throw Error('No clean fit found. Check locked topics, wide tables or equations, and increase the target if needed. No changes applied.')
- }finally{measurements=null}
-}
-actions['Auto-Cram']=()=>{
- let result
- propose(()=>{result=cram()})
- if(!modal.open||!$('#delta'))return
- if(result?.scale<1)$('[data-cmd="Apply layout"]',modal).textContent='Apply smaller type and layout'
- const info=document.createElement('p')
- info.className='cramNote'
- info.textContent=result?'Auto-Cram · '+result.cols+' columns · '+typeSummary(proposal)+'. Check readability before printing. '+(result.scale<1?'Applying accepts smaller type, including any below-minimum warnings.':''):'Already within the page target.'
- $('#delta').parentElement.after(info)
-}
-
 // Plan from the original positions on every pointer frame. Only commit on release.
 function pushPlan(page,anchors){
  const bounds=safe(page),active=new Set(anchors.map(b=>b.id))

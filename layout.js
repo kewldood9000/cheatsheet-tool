@@ -143,7 +143,7 @@ function validate(){
  all('.err').forEach(n=>n.classList.remove('err'))
  function group(items,a){
  items.forEach((o,i)=>{
- if(o.elements&&room(o).h<0)warn(o,'Content overflow')
+
  if(outside(o,a))warn(o,o.data?'Outside topic':'Outside margins')
  if(items.slice(0,i).some(u=>hit(u,o)))warn(o,'Overlap')
  if(o.elements){
@@ -154,7 +154,10 @@ function validate(){
  if(Math.abs(o.w+cfg.columnGap-step)>.1||Math.abs(offset-Math.round(offset))>.001)warn(o,'Outside column grid')
  }
  if(!o.elements.length)warn(o,'Empty topic');if(printed(o,style(o)).heading<doc.style.minimum)warn(o,'Small heading')
- group(o.elements,room(o))
+ const s=style(o),headNode=$('.head',node(o))
+ const extra=Math.ceil(headNode.getBoundingClientRect().height/zoom-.0001)+2*(s.padding+s.border)
+ if(o.h<extra)warn(o,'Content overflow')
+ group(o.elements,{x:0,y:0,w:o.w-2*(s.padding+s.border),h:o.h-extra})
  }else{
  let n=node(o),c=$('.content',n),s=style(o)
  if(all('.katex',c).some(m=>m.getBoundingClientRect().width/zoom>o.w+1||m.closest('td,th')&&m.closest('td,th').scrollWidth>m.closest('td,th').clientWidth+1))warn(o,'Formula overflow — widen the box or reduce formula size')
@@ -199,6 +202,32 @@ function analyze(p){
  return area.toFixed(2)+' in² usable · '+ink.toFixed(1)+' occupied · '+(area-ink).toFixed(1)+' unused · '+ratio(map.length-counts[0])+' boxed · '+Math.round(100*counts[3]/Math.max(1,map.length-counts[0]))+'% internal use · '+ratio(counts[0]+counts[1])+' potentially recoverable'
 }
 
+// Search all text frame widths in parallel. A read pass follows each
+// write pass, avoiding one browser layout for every individual width trial.
+function batchTighten(list){
+ const host=$('#measure')
+ const rows=list.filter(b=>!anchored(b)&&!locked(b)).flatMap(b=>b.elements).map(e=>({e,s:style(e),lo:1,hi:Math.ceil(e.w)}))
+ host.innerHTML=rows.map(({e,s})=>content(e,s)).join('')
+ rows.forEach((r,i)=>{
+ r.node=host.children[i]
+ r.h=Math.ceil(r.node.getBoundingClientRect().height)+1
+ if(['graph','image','diagram','table','divider'].includes(r.e.data.type)||r.node.scrollWidth*r.s.scale>r.e.w+1)r.lo=r.hi
+ })
+ for(let pass=0;pass<16;pass++){
+ const active=rows.filter(r=>r.lo<r.hi)
+ if(!active.length)break
+ for(const r of active){
+ r.mid=Math.floor((r.lo+r.hi)/2)
+ r.node.style.width=r.mid/r.s.scale+'px'
+ }
+ for(const r of active){
+ if(Math.ceil(r.node.getBoundingClientRect().height)+1<=r.h&&r.node.scrollWidth*r.s.scale<=r.mid+.2)r.hi=r.mid
+ else r.lo=r.mid+1
+ }
+ }
+ for(const {e,s,hi,h} of rows)measurements.set(JSON.stringify(['tight',e.id,e.w,s,doc.adjustments]),{w:Math.min(e.w,hi+2),h})
+ host.replaceChildren()
+}
 // Keep the rendered line count while trimming each text frame. Use one DOM
 // subtree per element so the width search doesn't re-typeset equations.
 function tighten(e){
@@ -430,97 +459,3 @@ async function fixAllOverflow(){
  }catch(err){doc=old;refresh();result.textContent=err.message}
 }
 
-// Try several box widths and group arrangements before giving up on the page budget.
-function organizeTopics(targets,eligible=targets){
- const pages=doc.pages,allBoxes=boxes(),requested=new Set(targets),allowed=new Set(eligible)
- const movable=b=>allowed.has(b)&&!locked(b)&&!fixedGeometry(b)
- const units=new Map()
- for(const b of allBoxes){
- if(!requested.has(b))continue
- const key=b.groupId||b.id
- if(!units.has(key))units.set(key,[])
- units.get(key).push(b)
- }
- const ordered=[...units.values()].sort((a,b)=>(groupFor(a[0])?.order??Infinity)-(groupFor(b[0])?.order??Infinity))
- for(const list of ordered)list.sort((a,b)=>Number(!!b.foundation)-Number(!!a.foundation))
- const variants=new Map()
- function shape(b,w){
- let cache=variants.get(b)
- if(!cache){cache=new Map();variants.set(b,cache)}
- if(cache.has(w))return cache.get(w)
- const baseline=copy(b)
- let result
- try{
- fit(b,'pack',false,w,true)
- const r=room(b)
- if(!b.elements.some((e,i)=>outside(e,r)||measure(e,style(e)).wide||b.elements.slice(0,i).some(t=>hit(e,t))))result=copy(b)
- }catch(e){if(!e.message.includes('too narrow'))throw e}
- finally{Object.assign(b,baseline)}
- cache.set(w,result)
- return result
- }
- const baseBins=pages.map(p=>p.boxes.filter(b=>!movable(b)))
- const logical=(a,b)=>a.y<b.y-.05||Math.abs(a.y-b.y)<=.05&&a.x<=b.x+.05
- const pending=ordered.filter(list=>list.some(movable))
- const previousMeasurements=measurements
- measurements=new Map()
- try{
- for(const strategy of [0,1,2,3,4,5,6,7]){
- const bins=baseBins.map(x=>x.slice())
- const queues=strategy>=6&&targets.length===allBoxes.length?pending.flatMap(list=>{
- const parts=new Map()
- for(const b of list){const p=parent(b);if(!parts.has(p))parts.set(p,[]);parts.get(p).push(b)}
- return [...parts.values()]
- }):pending
- const queue=strategy===5?[...pending].sort((a,b)=>sum(b.map(t=>t.w*t.h))-sum(a.map(t=>t.w*t.h))):queues
- let success=true
- for(const list of queue){
- const ids=new Set(list.map(b=>b.id)),prefs=groupFor(list[0])?.preferredPage||list[0].meta?.preferredPage
- const anchored=list.filter(b=>!movable(b)).map(parent)
- const source=parent(list[0])
- const choices=[...pages].sort((p,q)=>Number(pages.indexOf(q)+1===prefs)-Number(pages.indexOf(p)+1===prefs)||Number(q===source)-Number(p===source))
- let placed=false
- for(const p of choices){
- if(locked(p)||anchored.some(q=>q!==p))continue
- if(list.some(b=>p!==parent(b)&&JSON.stringify(style(p))!==JSON.stringify(style(parent(b)))))continue
- const index=pages.indexOf(p),area=safe(p),used=obstacles(p,bins[index].filter(b=>!ids.has(b.id)))
- const gap=strategy>=3?0:style(p).gap
- const target=[]
- for(const b of list){
- if(!movable(b)){target.push(b);continue}
- const cfg=layoutOf(b),col=columnWidth(b,p)
- const widths=cfg.behavior==='Strict'?[col]:[b.w,col,area.w/3,area.w/4,area.w/5,area.w,area.w/2]
- const candidates=[...new Set(widths)].filter(w=>w<=area.w+.01&&w>=28).map(w=>shape(b,w)).filter(Boolean)
- const inner=room(b)
- if(cfg.behavior!=='Strict'&&!b.elements.some((e,i)=>outside(e,inner)||measure(e,style(e)).h>e.h+1||measure(e,style(e)).wide||b.elements.slice(0,i).some(t=>hit(t,e))))candidates.unshift(b)
- const floor=target.at(-1)
- const xs=[area.x,...[...used,...target].map(o=>o.x+o.w+gap)]
- const ys=[area.y,...[...used,...target].map(o=>o.y+o.h+gap),...target.map(o=>o.y)]
- let best,cost=Infinity
- for(const c of candidates)for(const x of new Set(xs))for(const y of new Set(ys)){
- const r={...c,x,y}
- if(cfg.behavior==='Strict'){
- const offset=(x-area.x)/(col+cfg.columnGap)
- if(Math.abs(offset-Math.round(offset))>.001)continue
- }
- if(outside(r,area)||floor&&!logical(floor,r)||[...used,...target].some(o=>hit(o,r,gap)))continue
- const frame=bounds([...target,r])
- if(list.length>1&&used.some(o=>hit(o,frame)))continue
- const score=(strategy%3===0?frame.w*frame.h:strategy%3===1?frame.h*area.w+frame.w:frame.w*area.h+frame.h)+y*2+x
- if(score<cost){best=r;cost=score}
- }
- if(!best)break
- target.push(best)
- }
- if(target.length!==list.length||target.some((b,i)=>i&&!logical(target[i-1],b)))continue
- if(target.some((b,i)=>target.slice(0,i).some(t=>hit(b,t))))continue
- bins[index]=[...bins[index].filter(b=>!ids.has(b.id)),...target]
- placed=true;break
- }
- if(!placed){success=false;break}
- }
- if(success){pages.forEach((p,i)=>p.boxes=bins[i]);return}
- }
- throw Error('Cannot fit all groups: Auto-Pack could not fit every group on the existing pages at its current font size. Check locked boxes and page space.')
- }finally{measurements=previousMeasurements}
-}

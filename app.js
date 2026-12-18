@@ -32,33 +32,31 @@ function inspect(){
  html+=o?field('Page name',o.title,'title'):''
  html+='<p>'+pageSummary()+'<br>'+doc.width+' × '+doc.height+' inches</p>'
  }else{
- html+=field('Locked',o.locked,'locked')+'<fieldset style="padding:0;border:0" '+(locked(o)?'disabled':'')+'>'
- if(b===o)html+=field('Topic',o.title,'title')+field('Resize',b.resize,'resize',['Preserve','Reflow','Scale','Repack'])+buttons('Fit box|Repack box')+groupTools(b)+sectionControls(b)+'<details><summary>＋ Add content</summary><div class=row>'+Object.keys(types).map(t=>btn('+ '+t,'add:'+t)).join('')+'</div></details>'
+ html+='<fieldset style="padding:0;border:0" '+(locked(o)?'disabled':'')+'>'
+ if(b===o)html+=field('Topic',o.title,'title')+groupTools(b)+field('Section',b.section,'section')+'<details><summary>＋ Add content</summary><div class=row>'+Object.keys(types).map(t=>btn('+ '+t,'add:'+t)).join('')+'</div></details>'
  else{
- html+=field('Name',d.name,'data.name')+frameControls(o)
+ html+=field('Name',d.name,'data.name')
  if(['table','graph'].includes(d.type))html+='<div id=matrixEditor></div>'
  for(let [k,v] of Object.entries(types[d.type])){
  if(d.type==='table'&&!['title','example'].includes(k)||['points','curves'].includes(k))continue
  let value=d[k]
  if(k==='src'){html+='<input type=file id=asset accept="image/*">';continue}
- if(isImage(o)&&['ratio','crop'].includes(k))continue
+ if(['display','grid','stem','ratio','crop'].includes(k))continue
  else if(typeof v==='boolean'||typeof v==='number')html+=field(k,value,'data.'+k)
  else html+='<div>'+k+(Array.isArray(v)?(['rows','points','widths'].includes(k)?' · JSON':' · one per line'):'')+'</div><textarea data-key="data.'+k+'">'+esc(Array.isArray(v)?(['rows','points','widths'].includes(k)?JSON.stringify(value):value.join('\n')):value)+'</textarea>'
  }
- html+=btn('Fit element')
  }
- let dest=d?boxes():doc.pages
- html+='<label>Move to<select id=dest>'+dest.map((t,i)=>'<option value="'+t.id+'" '+(t===parent(o)?'selected':'')+'>'+ (i+1)+' '+esc(t.boxes?pageLabel(t):t.title)+'</option>').join('')+'</select></label>'+field('Allow overlap',!!o.overlap,'overlap')+'</fieldset>'
- if(selection.length>1)html+=buttons('Left|Top|Space X|Space Y')
+ html+='</fieldset>'
  }
- if(o)html+='<details><summary>Arrange</summary>'+buttons('Earlier|Later|Duplicate')+(o.boxes?'':buttons('To front|To back'))+'</details>'+'<details><summary>Formatting overrides</summary>'+localStyles(o)+btn('Reset overrides')+'</details>'
  let removal=o?'<div class="remove">'+toolIcon('Delete','Delete '+(selection.length>1?'selection':o.boxes?'page':b===o?'topic':'element'),true)+'</div>':''
- if(selection.length>1)html='<h2>'+selection.length+' selected</h2>'+buttons('Left|Top|Space X|Space Y'+(o.elements?'|Group topics':''))+'<details><summary>Formatting overrides</summary>'+localStyles(o)+btn('Reset overrides')+'</details>'
- $('#editor').innerHTML=html+localLayout(o)+removal
+ if(selection.length>1)html='<h2>'+selection.length+' selected</h2>'+(o.elements?btn('Assign section','Group topics'):'')
+ $('#editor').innerHTML=html+removal
+ renderFormatPanel(o)
  if(d&&selection.length===1){writingTools(o);if($('#matrixEditor'))matrixEditor(o)}
  bindInspector(o)
 }
 function audit(){
+ if(typeof syncAI==='function')syncAI()
  syncToolbar()
  alerts=validate();navigate();utilization()
  all('canvas',$('#pages')).forEach(n=>n.remove())
@@ -83,7 +81,9 @@ function edit(n){
  else if(k.startsWith('data.')){
  let key=k.slice(5)
  if(Array.isArray(o.data[key]))v=['rows','points','widths'].includes(key)?JSON.parse(v):v?v.split('\n'):[]
- let data={...o.data,[key]:v};validateData(data);o.data=data;remeasure(o)
+ let data={...o.data,[key]:v};validateData(data);o.data=data
+ if(n.closest('#formatPanel')){if(!o.sizeLock)o.h=measure(o,style(o)).h}
+ else remeasure(o)
  }else if(k.startsWith('style.')){
  check(typeof v!=='string'||/^[#\w ,.-]+$/.test(v),'Invalid style');o.style[k.slice(6)]=v
  }else{let old=copy(o);o[k]=v;if(['x','y','w','h'].includes(k))resize(o,old)}
@@ -94,7 +94,7 @@ function finish(k){
  if(backup){remember(backup);backup=null;if(['locked','x','y','w','h'].includes(k))inspect();audit()}
 }
 $('#title').dataset.key='project'
-for(let root of [$('#editor'),$('#title')]){
+for(let root of [$('#editor'),$('#title'),$('#formatPanel')]){
  root.oninput=e=>edit(e.target)
  root.onchange=e=>{
  let n=e.target,o=selected()
@@ -123,11 +123,15 @@ function paste(){
  if(o.elements)o.foundation=false;renew(o);insert(o);ids.push(o.id)
  }selection=ids})
 }
-function layout(fitOnly){
+function tightenDocument(){
  propose(()=>{
  check(boxes().length,'Add a topic first.')
- if(fitOnly)boxes().forEach(b=>fit(b,'fit'))
- else organizeTopics(boxes())
+ measurements=new Map()
+ try{
+ const list=boxes().filter(b=>!anchored(b)&&!locked(b))
+ batchTighten(list)
+ list.forEach(b=>fit(b,'fit'))
+ }finally{measurements=null}
  })
 }
 Object.assign(actions,{
@@ -135,7 +139,7 @@ Object.assign(actions,{
  'Add page':()=>change(()=>insert(page())),'Add topic':()=>change(()=>insert(box())),
  'Fit element':()=>change(()=>{tighten(selected())}),
  'Fit box':()=>change(()=>fit(currentBox(),'fit')),'Repack box':()=>change(()=>fit(currentBox())),
- 'Auto-Optimize':()=>propose(optimize),'Auto-Pack':()=>layout(false),'Auto-Fit':()=>layout(true),
+ 'Auto-Fit':tightenDocument,
  'Whitespace':()=>{heat=!heat;audit();$('#issues').scrollIntoView({block:'nearest'})},
  Validate:()=>{audit();$('#issues').scrollIntoView({block:'nearest'});if(!alerts.length)notice('No layout issues')},
  Undo:()=>historyStep(undo,redo),Redo:()=>historyStep(redo,undo),
@@ -163,6 +167,7 @@ document.onclick=e=>{
 }
 $('#outline').addEventListener('toggle',e=>{if(e.target.isConnected){let id=e.target.dataset.tree;if(e.target.open)fold.delete(id);else fold.add(id)}},true)
 document.onkeydown=e=>{
+ if(e.key==='Escape'&&$('#formatPanel:popover-open'))return
  if(e.target.isContentEditable||$('dialog').open||e.target.matches('input,textarea,select'))return
  let cmd=e.ctrlKey&&!e.key.startsWith('Arrow')?({s:'Save',z:e.shiftKey?'Redo':'Undo',y:'Redo',c:'Copy',v:'Paste',d:'Duplicate'})[e.key.toLowerCase()]:e.key
  if(actions[cmd]){e.preventDefault();actions[cmd]()}
@@ -185,10 +190,12 @@ document.onkeydown=e=>{
  }
 }
 $('article').onpointerdown=e=>{
+ // Commit the old target before pointerdown changes selection and rebuilds the inspector.
+ if(document.activeElement.closest('nav,#editor,#formatPanel,#title'))document.activeElement.blur()
  if(columnDrag(e))return
  let t=e.target.closest('[data-id]'),o=t&&find(t.dataset.id),handle=e.target.matches('.handle')
  if(!handle&&o?.data&&doublePress(o.id,e)){if(isImage(o)){choose(o);if(!locked(o))expandImage(o)}else openInline(o);return}
- if(!o||o.boxes){drag={pan:true,x:e.clientX,y:e.clientY};if(o)choose(o);return}
+ if(!o||o.boxes){drag={pan:true,x:e.clientX,y:e.clientY};if(o||selection.length)choose(o);return}
  if(e.ctrlKey||!selection.includes(o.id))choose(o,false,e.ctrlKey)
  if(e.ctrlKey||locked(o)||(!handle&&o.positionLock)||document.body.classList.contains('clean'))return
  if(isImage(o)){e.preventDefault();$('article').setPointerCapture(e.pointerId)}
@@ -254,3 +261,4 @@ document.onpointerup=e=>{
  remember(state.old);refresh()
 }
 async function ready(){await Promise.all([document.fonts.ready,...all('#pages img').map(i=>i.decode().catch(()=>{}))])}
+

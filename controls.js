@@ -24,7 +24,9 @@ function matrixEditor(o){
  if(!input.validity.valid)return
  backup??=copy(doc)
  write(numeric?Number(input.value):input.value)
- remeasure(o);draw();clearTimeout(timer);timer=setTimeout(audit,160)
+ if(input.closest('#widths')){if(!o.sizeLock)o.h=measure(o,style(o)).h}
+ else remeasure(o)
+ draw();clearTimeout(timer);timer=setTimeout(audit,160)
  }
  input.onblur=()=>{if(!input.validity.valid||numeric&&!input.value&&input.placeholder!=='Auto')input.value=input.defaultValue;finish()}
  input.defaultValue=value
@@ -42,7 +44,7 @@ function matrixEditor(o){
  if(!rows.length&&!d.headers.length)d.headers=Array(cols+1).fill('')
  if(d.widths.reduce((a,b)=>a+b,0)>=100)d.widths=d.widths.map(v=>+(v*cols/(cols+1)).toFixed(3))
  }))
- line('p').textContent=table?rows.length+' rows × '+cols+' columns · Widths in %':'Coordinates'
+ line('p').textContent=table?rows.length+' rows × '+cols+' columns':'Coordinates'
  const scroller=line();scroller.className='matrixScroll'
  const grid=line('table',scroller)
  function row(label,render){
@@ -56,7 +58,9 @@ function matrixEditor(o){
  for(let r of [d.headers,...rows])r.splice(j,1)
  d.widths.splice(j,1)
  }),'Remove column '+(j+1)).disabled=cols===1)
- row('%',(td,j)=>{
+ const widths=$('#widths');widths.innerHTML='<h3>Column widths (%)</h3>'
+ range.forEach(j=>{
+ const td=line('label',widths);td.textContent='Column '+(j+1)
  let input=fieldCell(td,'Column '+(j+1)+' width',d.widths[j]||'',v=>{
  while(d.widths.length<=j)d.widths.push(0)
  d.widths[j]=v

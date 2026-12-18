@@ -1,9 +1,9 @@
 'use strict';
 const modal=$('dialog'),ai=btn('Generate AI Prompt','Generate AI Prompt','primary')
-$('#file').innerHTML=btn('Import Content')+btn('Export Content')+ai
 buildToolbar()
 actions.Close=()=>modal.close()
 function show(title,html){
+ if(modal.open&&$('#aiTask'))modal.close()
  modal.innerHTML='<div style="float:right">'+btn('Close')+'</div><h2>'+title+'</h2>'+html
  if(!modal.open)modal.showModal()
 }
@@ -12,9 +12,9 @@ function preset(k,v){let name=prompt('Preset name');if(name)try{localStorage.set
 function presets(k,apply){
  try{return Object.keys(localStorage).filter(x=>x.startsWith(k+'/')).map(x=>{actions['load:'+x]=()=>apply(JSON.parse(localStorage.getItem(x)));return btn(x.slice(k.length+1),'load:'+x)}).join('')}catch{return ''}
 }
-const guide='<p>Study in ChatGPT. Generate and copy a prompt here, paste it into that same study conversation and download the resulting .cheatsheet.json. Use Import Content, check the preview and apply. Review packing and validation, refine individual boxes, save a project, then export a PDF.</p>'
-actions.Help=()=>show('Study session workflow',guide+ai+'<p>Ctrl + S save, Z undo, Y or Shift + Z redo, C copy, V paste, D duplicate. Delete removes a selection. Arrows move by one pixel, Shift by ten. Escape clears selection. Ctrl-click selects siblings. Hold Alt to bypass object snapping. Drag a header to move a topic. Use the corner handle to resize.</p><p>Use $math$, **bold**, *italic* and lines starting with - for bullets. See README for graph and import syntax. Geometry uses 96 px per inch. Preview opens a real-size window. Enter the monitor diagonal and native resolution, then check the one-inch line with a ruler. Print at actual size without browser headers, footers or extra margins.</p>')
-actions.New=()=>show('New project',field('Title','Untitled cheatsheet')+field('Printable pages',1)+presetField('Default layout')+buttons('Create|Import Content')+ai+'<h3>Try an example</h3>'+buttons('Circuit laws|Signals|Final exam'))
+const guide='<p>Choose a target and task in Generate AI Prompt. Paste the prompt into an external chat with your source materials. Bring the resulting JSON back to this tab. Use Import, check the preview and apply. Review packing and validation, refine individual boxes, save a project, then export a PDF.</p>'
+actions.Help=()=>show('Study session workflow',guide+'<p>Click outside the paper to adjust the document. Text and Formula show document offsets (Δ pt) or the selected size (pt). Use ↑ Box or ↑ Page to select a parent. Open Style &amp; layout for overrides. Apply staged changes before closing. Project saves an editable file. Browser autosave stays on this device.</p><p>Ctrl + S save, Z undo, Y or Shift + Z redo, C copy, V paste, D duplicate. Delete removes a selection. Arrows move by one pixel, Shift by ten. Escape clears selection. Ctrl-click selects siblings. Hold Alt to bypass object snapping. Drag a header to move a topic. Use the corner handle to resize.</p><p>Use $math$, **bold**, *italic* and lines starting with - for bullets. See README for graph and import syntax. Geometry uses 96 px per inch. Preview opens a real-size window. Enter the monitor diagonal and native resolution, then check the one-inch line with a ruler. Print at actual size without browser headers, footers or extra margins.</p>')
+actions.New=()=>show('New project',field('Title','Untitled cheatsheet')+field('Printable pages',1)+presetField('Default layout')+btn('Create')+'<h3>Try an example</h3>'+buttons('Circuit laws|Signals|Final exam'))
 actions.Create=()=>{let v=values();if(!Number.isInteger(v['Printable pages'])||v['Printable pages']<1||v['Printable pages']>100)return alert('Use 1–100 pages')
  change(()=>{fileHandle=null;doc=fresh();doc.title=v.Title;setPreset(doc,presetList().get(v.layoutPreset)||defaultPreset());doc.pages=Array.from({length:v['Printable pages']},page)});modal.close()}
 const looks={Standard:base,Compact:{body:6,padding:3,spacing:2,gap:4},'High Density':{body:6,formula:6,heading:8,padding:2,spacing:2,gap:2,line:1.1},'Black and White':{header:'#ffffff',edge:'#000000',ink:'#000000',graphColor:'#000000'},'Color-Coded Topics':{}}
@@ -27,78 +27,21 @@ actions.Formatting=()=>{modal.dataset.palette='';format()}
 function readStyle(){return Object.fromEntries(Object.entries(values()).map(([k,v])=>[k.slice(6),v]))}
 actions['Save format']=()=>preset('format',readStyle())
 actions['Apply style']=()=>{change(()=>{doc.style=readStyle();if(modal.dataset.palette==='Color-Coded Topics')boxes().forEach((b,i)=>b.style.header??=['#e5dbff','#d2f0ed','#ffebc7'][i%3])});modal.close()}
-const prefs='Academic subject|Course|Exam|Printable pages|Detail|Density|Preferred types|Grouping|Historical exam priorities|Formula naming'.split('|')
-const toggles='Worked examples|Procedures|Definitions|Concepts|Short-answer theory|Common mistakes|Graphs|Tables|Conditions'.split('|')
-function schema(){
- return 'Version 1.0. Root requires schemaVersion "1.0" and topics array. Optional document {title:string, subject:string, requestedPages:integer 1–100, importMode:"append", "update" or "new"}. Each topic requires title and elements array. Optional priority high/medium/low, preferredPage (1-based), preferredWidth (px). Give each topic and element a globally unique stable id starting with a letter, then letters/digits/_/- up to 100 characters. Every element needs type; name optional. The following type registry shows field shapes and sample values. Replace sample content. Required fields by type are '+Object.entries(types).map(([t,f])=>[t,requiredFields.filter(k=>k in f).join(",")]).filter(([,k])=>k).map(a=>a.join(".")).join(", ")+'.  Graph needs curves or points. Other fields optional. Use only these types:\n'+JSON.stringify(types,null,1)+'\nArrays of strings for steps, headers, definitions, curves. Table rows are arrays of strings; widths are percentages. Graph curves use x, pi, + - * / ^, sin cos abs exp sqrt log tan, explicit multiplication. For piecewise use "x^2;0;3" (expression;min;max). points are numeric [x,y] pairs. Set curves:[] for data only, stem:true for spectra. Images require embedded base64 data URLs; omit images if unavailable.'
-}
 const blankMode='Project — Blank Chat',projectMode='Project — Current Chat',directMode='Standalone Chat',genericMode='Generic — Custom Request'
 const sources={
- [blankMode]:'Start a new conversation within a project and generate a comprehensive cheatsheet using relevant project files and instructions.',
+ [blankMode]:'Use relevant available files and instructions from the new project conversation. Stay within the requested task.',
  [projectMode]:'Extract what you learned in this specific project conversation, using project files for supporting context.',
- [directMode]:'Generate a cheatsheet using the current conversation, directly uploaded files and existing study context.',
- [genericMode]:'Provide JSON formatting and compatibility requirements for a custom request. You determine the content and scope.'
-}
-let sourceMode=''
-function makePrompt(input){
- const v={...input},mode=v['Study source'],topic=mode===projectMode
- const notes=String(v['Additional Notes']||'').trim()
- delete v['Additional Notes']
- const config=presetList().get(v.layoutPreset)||{layout:layoutOf(),style:doc.style}
- const instructions='For revisions, reuse the exact topic and element IDs supplied by the user. Include complete replacement fields for each changed element within its original topic. Use new IDs only for additions. Set document.importMode to "update" for Update by ID. If IDs are unavailable for a revision, ask for the original JSON before attempting an in-place update.\n'+(mode===genericMode?'':'Validate solutions against the question and corrections independently of answer keys.\n')+(notes?'Additional Notes (take priority over general preferences while keeping valid JSON)\n'+notes+'\n':'')
- let intro=mode===blankMode?'This is a new chat in a project. Follow project instructions and review all relevant available project files, including lectures, assignments, historical exams and references. Identify recurring problem types without assuming prior discussion. ':topic?'You are in an existing project. Extract everything learned in THIS conversation only, from the first exchange through the latest correction. Infer its specific topic or topics from our discussion. Use available project files and instructions to clarify notation, facts and conventions for these topics only. Exclude unrelated project material and other chats. Trace each question, follow-up, worked solution, misconception, correction, shortcut, edge case and exam hint. Consolidate repetitions, keep the final corrected reasoning and explain why common wrong approaches fail. This file will be appended alongside files from other topic chats. For new topics set document.importMode to "append". Prefix all NEW IDs with a short stable topic slug. The page budget applies to the combined sheet. Do not pad or truncate this topic to fill it. ':'Use the entire existing study conversation and all directly uploaded materials, including lectures, previous exam patterns, instructor conventions, corrections, problem-solving methods and my weak areas. '
- if([objectives[2],objectives[3]].includes(v.Objective))return objectivePrompt(v,intro,notes)
- if(v.Objective===objectives[0])intro=intro.split('This file will be appended')[0]
- const goal=v.Objective===objectives[1]?'Produce only additional material. Set document.importMode to "append". ':v.Objective===objectives[0]?'Create a fresh document with document.importMode set to "new". ':''
- const brief=mode===genericMode?'Follow only my custom request and the notes below. Do not expand the scope. ':intro+'Infer unspecified preferences from context. Produce a complete academic import for Cheatsheet Builder, which handles layout locally. Group related content in logical exam order. Include descriptive formula names, units, symbols, assumptions, applicability, exceptions, common errors and ordered solution methods where relevant. Preserve important intermediate steps. Include complete formulas, variable definitions, relevant graphs and tables, worked examples, conceptual explanations and short-answer theory. Respect explicit preferences below. Prioritize past exam questions. Flag uncertainty separately. Do not invent facts or silently omit important topics to meet the page budget. Keep content editable. Use a separate formula element for each main equation, with a concise name, raw KaTeX-compatible latex, boolean display, and separate string fields for description, variables and conditions. Use inline math only for short references. Use text for prose, procedure.steps for ordered instructions and variables.definitions for glossaries. Use table elements for comparisons, never Markdown tables, screenshots or aligned spaces. Use optional headers and rectangular rows of matching length, quote even numeric cells, and use widths:[] for automatic sizing or positive percentages totaling 100. Use graph elements for plots with explicit axis bounds and labels. Keep every type and its fields directly on the element, without a data wrapper. Normally omit geometry for automatic layout.\n'+JSON.stringify(Object.fromEntries(Object.entries(v).filter(([,x])=>x&&x!=='Infer')))+'\nLayout preferences: '+JSON.stringify(config.layout)+'. Body '+config.style.body+' pt, formulas '+config.style.formula+' pt. Prefer concise procedures and narrow tables for multi-column sheets.\n'
- return goal+(v.Objective===objectives[1]?brief.replace('Produce a complete academic import','Produce only requested additions'):brief)+instructions+groupPrompt()+'\nUse raw LaTeX without delimiters in latex, $...$ for inline math in prose. Escape every backslash in JSON (e.g. "\\\\frac{a}{b}"). Example valid file:\n'+JSON.stringify(engineeringExample)+'\nValidate by parsing JSON, checking version, fields, unique stable IDs, escaping, complete coverage and math. Create and attach an actual downloadable UTF-8 file named '+(mode===genericMode?'Custom.cheatsheet.json':topic?'Course_Topic.cheatsheet.json':'Course_Exam.cheatsheet.json')+', substituting appropriate names. Return the download link and a short coverage summary with any omissions. Do not just paste JSON. Only if file creation is unavailable return the entire valid JSON in one code block without commentary inside.'
-}
-function projectPrefs(){
- return {'Academic subject':doc.subject,Exam:doc.title,'Printable pages':targetCount(),Density:layoutOf().density}
-}
-function generator(v=projectPrefs()){
- const current=v['Study source']||''
- show('Generate AI Prompt','<div id=promptMode>'+field('Study source',current,'Study source',['',...Object.keys(sources)])+'<p></p></div><div id=promptBody hidden></div>')
- const select=$('#promptMode select'),body=$('#promptBody')
- select.options[0].value='';select.options[0].textContent='Select a study source…'
- function mount(){
- sourceMode=select.value
- $('#promptMode p').textContent=sources[sourceMode]||'Choose where you intend to paste this prompt to configure generation settings.'
- body.hidden=!sourceMode
- if(!sourceMode){body.replaceChildren();return}
- const generic=sourceMode===genericMode
- body.innerHTML='<div class=promptGrid><section>'+field('Generation objective',v.Objective||(sourceMode===projectMode?objectives[1]:objectives[0]),'Objective',objectives)+(generic?'<h3>Custom request</h3><p>Describe the request here or in your chat. Supply previous IDs for updates.</p>':presetField()+prefs.map(k=>field(k,v[k]??'',k)).join('')+'<details><summary>Content preferences</summary>'+toggles.map(k=>field(k,v[k]||'Infer',k,['Infer','Yes','No'])).join('')+'</details>')+
- '<div class=promptGroup><strong>Presets</strong><div class=row>'+btn('Save preset')+(generic?'':btn('Use Current Project Settings'))+btn('Reset to Defaults')+presets('prompt',generator)+'</div></div><div class=promptGroup><strong>Reference</strong><div class=row>'+buttons('Preview Schema|Preview Example')+'</div></div></section>'+
- '<section><label for=prompt>Generated prompt</label><textarea readonly id=prompt></textarea><label for=notes>Additional Notes</label><textarea id=notes data-key="Additional Notes" placeholder="For example, emphasize op-amp saturation and include a worked example.">'+esc(v['Additional Notes']??v['Additional instructions']??'')+'</textarea><div class=row>'+btn('Copy Prompt','Copy Prompt','primary')+buttons('Download TXT|Import Generated File')+'</div><p role=status id=feedback></p></section></div>'
- if(!generic&&v.layoutPreset&&presetList().has(v.layoutPreset))$('[data-key=layoutPreset]',body).value=v.layoutPreset
- if(!generic)$('[data-key=layoutPreset]',body).oninput=e=>{
- const preset=presetList().get(e.target.value)
- $('[data-key=Density]',body).value=(preset?.layout||layoutOf()).density
- }
- body.oninput=()=>{$('#prompt').value=makePrompt(values());$('#feedback').textContent=''}
- body.oninput()
- }
- select.onchange=()=>{v={...v,...values()};mount()};mount()
-}
-actions['Generate AI Prompt']=()=>generator()
-actions['Use Current Project Settings']=()=>generator({...values(),...projectPrefs(),layoutPreset:'Current settings'})
-actions['Reset to Defaults']=()=>generator({'Study source':sourceMode})
-actions['Save preset']=()=>{let v=values();preset('prompt',v);generator(v)}
-actions['Copy Prompt']=async()=>{let t=makePrompt(values());$('#prompt').value=t;try{await navigator.clipboard.writeText(t);$('#feedback').textContent='Copied ✓'}catch{$('#prompt').select();$('#feedback').textContent=document.execCommand('copy')?'Copied ✓':'Press Ctrl+C'}}
-actions['Download TXT']=()=>download('Study-prompt.txt',makePrompt(values()))
-for(const name of ['Preview Schema','Preview Example'])actions[name]=()=>{
- const ref=document.createElement('dialog')
- ref.innerHTML='<button style="float:right">Close</button><h2>'+name+'</h2><textarea readonly style="height:58vh"></textarea>'
- $('textarea',ref).value=JSON.stringify(values().Objective===objectives[2]?{schemaVersion:'1.0',fileType:'revision',documentId:'COPY_ID',baseRevision:'COPY_REVISION',operations:name==='Preview Schema'?opFields:[{operation:'updateElement',elementId:'existingId',changes:{text:'Updated material'}}]}:name==='Preview Schema'?schema2():engineeringExample,null,2)
- $('button',ref).onclick=()=>ref.close();ref.onclose=()=>ref.remove();document.body.append(ref);ref.showModal()
+ [directMode]:'Use this conversation and directly uploaded materials only.',
+ [genericMode]:'Follow the supplied request and its authorized scope. No project history is needed.'
 }
 let pending,rawSource=''
-function importDialog(raw=rawSource,exampleFile=false){
+function importDialog(raw=rawSource,exampleFile=false,expected=null){
  pending=null
- show('Import content',ai+'<p>Choose a JSON, Markdown or text file, or paste its contents.</p><input id=upload type=file accept=".json,.md,.txt"><textarea id=raw style="height:22vh">'+esc(raw)+'</textarea>'+'<label>Import mode<select data-key=target><option value="New document">Replace</option><option>Append</option><option>Fill Empty Space</option><optgroup label="Advanced"><option>Selected page</option><option>Selected topic</option><option>Update by ID</option><option>Apply Revision</option></optgroup></select></label><p id=modeHelp></p>'+presetField()+importOptions()+btn('Preview import')+'<div id=report></div>')
+ show('Import content','<p>Choose a JSON, Markdown or text file, or paste its contents.</p><input id=upload type=file accept=".json,.md,.txt"><textarea id=raw style="height:22vh">'+esc(raw)+'</textarea>'+'<label>Import mode<select data-key=target><option value="New document">Replace</option><option>Append</option><option>Fill Empty Space</option><optgroup label="Advanced"><option>Selected page</option><option>Selected topic</option><option>Update by ID</option><option>Apply Revision</option></optgroup></select></label><p id=modeHelp></p>'+presetField()+importOptions()+btn('Preview import')+'<div id=report></div>')
+ $('#raw').expectedAI=expected
  const modeField=$('[data-key=target]',modal)
  const occupied=boxes().length||doc.pages.some(p=>p.ink?.length)||targetCount()>1
- modeField.value=occupied||sourceMode===projectMode&&!exampleFile?'Append':'New document'
+ modeField.value=occupied?'Append':'New document'
  modeField.oninput=()=>modeField.dataset.chosen='yes'
  modeField.onchange=()=>{
  let target=modeField.value
@@ -122,14 +65,20 @@ function importDialog(raw=rawSource,exampleFile=false){
  $('#raw').oninput=()=>{pending=null;rawSource=$('#raw').value;$('#report').textContent=''}
  if(raw)actions['Preview import']()
 }
-actions['Import Content']=actions['Import Generated File']=()=>importDialog()
+actions['Import Content']=()=>importDialog()
+actions['Import Generated File']=()=>{const r=currentAI();if(r)importDialog('',false,r.ticket?.requestId||'full')}
 actions['Preview import']=()=>{
  rawSource=$('#raw').value;pending=null
  try{
  const incoming=rawSource.trim().startsWith('{')?JSON.parse(rawSource):null
+ const expected=$('#raw').expectedAI
+ if(expected==='full')check(incoming?.schemaVersion==='2.0','Expected a complete grouped 2.0 sheet. Use Import for other file types.')
+ else if(expected)check(incoming?.fileType==='scoped'&&incoming.requestId===expected,'This response does not match the active AI request. Return the requested scoped JSON.')
  const choice=$('[data-key=target]',modal)
+ if(incoming?.fileType==='scoped'||incoming?.requestId||incoming?.targetIds)return reviewScoped(incoming)
  if(!choice.dataset.chosen){
  const hint=incoming?.document?.importMode
+ if(hint==='new'&&incoming?.schemaVersion==='2.0'&&!boxes().length&&!doc.pages.some(p=>p.ink?.length))choice.value='New document'
  if(hint==='append')choice.value='Append'
  if(hint==='fill')choice.value='Fill Empty Space'
  if(hint==='update')choice.value='Update by ID'
@@ -163,7 +112,9 @@ async function applyImport(a,mode,opts={}){
  if(a.schemaVersion==='2.0'){
  await importGroups(a,mode);selection=[]
  if(mode==='New document')fileHandle=null
- remember(old);rawSource='';modal.close();refresh();return
+ remember(old);rawSource='';modal.close();refresh();
+ if(excess()||alerts.length)notice('Imported · '+pageSummary()+' · '+alerts.length+' layout issues. Review before printing.')
+ return
  }
  if(opts.where&&mode!=='New document'){let dest=find(opts.where);if(dest?.boxes)p=dest;else if(dest?.elements){target=dest;p=parent(dest)}}
  if(mode==='New document'){
@@ -319,4 +270,4 @@ function seatSupplement(b,areas,fill){
  return false
 }
 
-actions['Repack group']=()=>{const group=currentBox()?.groupId;if(group)propose(()=>organizeTopics(boxes().filter(b=>b.groupId===group)))}
+

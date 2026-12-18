@@ -77,7 +77,7 @@ function settings(config={style:doc.style,layout:layoutOf(),mode:doc.mode},name=
  show('Layout settings',presetField('Custom')+'<div class=split><section><h3>Columns</h3>'+columnFields(l)+'</section><section><h3>Spacing and packing</h3>'+
  field('Packing',config.mode,'mode',modes)+field('Density',l.density,'density',['Comfortable','Standard','Compact','Maximum','Custom'])+
  field('Topic gap (px)',s.gap,'gap')+field('Element gap (px)',s.spacing,'spacing')+field('Padding (px)',s.padding,'padding')+
- field('Allow font reduction during optimization',l.reduce,'reduce')+field('Grid',grid,'grid')+field('Snap',snap,'snap')+field('Map cell (px)',sensitivity,'sensitivity',[2,4,8,16])+
+ field('Grid',grid,'grid')+field('Snap',snap,'snap')+field('Map cell (px)',sensitivity,'sensitivity',[2,4,8,16])+
  '</section></div><p id=typeInfo></p><div class=row>'+btn('Apply Layout','Review settings','primary')+buttons('Save Layout Preset|Set as Default|Reset Defaults')+'</div><p id=layoutStatus></p>')
  $('#typeInfo').textContent='Body '+s.body+' pt · Formulas '+s.formula+' pt · Minimum '+s.minimum+' pt. Presets include formatting. Change type sizes in Format.'
  bindColumns(modal)
@@ -92,7 +92,7 @@ function settings(config={style:doc.style,layout:layoutOf(),mode:doc.mode},name=
  function read(){
  const v=values()
  check(Math.min(v.gap,v.spacing,v.padding)>=0,'Spacing cannot be negative.')
- return {layout:{...readColumns(v),balance:v.balance,density:v.density,reduce:v.reduce},style:{...s,gap:v.gap,spacing:v.spacing,padding:v.padding},mode:v.mode}
+ return {layout:{...readColumns(v),balance:v.balance,density:v.density,reduce:false},style:{...s,gap:v.gap,spacing:v.spacing,padding:v.padding},mode:v.mode}
  }
  for(let [cmd,fn] of Object.entries({
  'Review settings':cfg=>{const v=values();propose(()=>{setPreset(doc,cfg);pack(boxes(),doc.pages,true,false,true)}, {grid:v.grid,snap:v.snap,sensitivity:+v.sensitivity})},
@@ -109,7 +109,7 @@ function setupHints(){
  'Export Content':'Download an AI-editable document, content only or a full project backup.',
  'Auto-Fill':'Use remaining printable space to increase readability without adding pages.',
  'Auto-Cram':'Fit all topics into the target pages. Preview compressed spacing and any type reduction before applying.',
- 'Auto-Optimize':'Compare fitting and packing passes and preview the best valid layout.',
+
  Whitespace:'Highlight unused space and opportunities to reclaim it.',
  Validate:'Check clipping, overlap, small type and margin violations.',
  Preview:'See the printable sheet at a calibrated size.',
@@ -122,12 +122,12 @@ function setupHints(){
  const tip=document.createElement('div');tip.id='hint';tip.hidden=true;tip.role='tooltip';document.body.append(tip)
  let timeout
  function hide(){clearTimeout(timeout);tip.hidden=true}
- for(const b of all('nav button,#file button,#menus button')){
+ for(const b of all('nav button,#file button,#workspace button')){
  const t=tips[b.dataset.cmd];if(!t)continue
- b.removeAttribute('title');b.setAttribute('aria-description',t)
+ b.dataset.hint=t;b.removeAttribute('title');b.setAttribute('aria-description',t)
  b.onfocus=b.onmouseenter=()=>{hide();timeout=setTimeout(()=>{
  if(!b.getClientRects().length)return
- let r=b.getBoundingClientRect();tip.textContent=t;tip.hidden=false
+ let r=b.getBoundingClientRect();tip.textContent=b.getAttribute('aria-description')||t;tip.hidden=false
  tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,r.left))+'px';tip.style.top=r.bottom+7+'px'
  },380)}
  b.onblur=b.onmouseleave=b.onpointerdown=hide
