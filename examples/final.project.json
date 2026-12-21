@@ -1,5 +1,5 @@
 {
-  "documentId": "ua66f9559-a90a-4bed-aad4-9296d9e5ad04",
+  "documentId": "u2733a7fc-132b-4520-a81b-be5b2686020e",
   "version": 1,
   "title": "Electrical engineering final • review",
   "subject": "",
@@ -38,7 +38,7 @@
   },
   "pages": [
     {
-      "id": "u89d82954-1220-49ec-83fa-a55c27c611d0",
+      "id": "u7e0458b0-c695-47fc-95d5-ef1d7a914d1e",
       "title": "Page",
       "style": {},
       "boxes": [
@@ -49,6 +49,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Resistance",
           "elements": [
@@ -59,6 +60,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "V=IR",
@@ -78,6 +80,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -112,6 +115,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -130,6 +134,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute V",
@@ -149,6 +154,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Use passive sign convention.",
@@ -164,6 +170,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{R}=\\frac{\\text{V}}{\\text{I}}",
@@ -191,6 +198,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Power",
           "elements": [
@@ -201,6 +209,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "P=VI",
@@ -220,6 +229,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -254,6 +264,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -272,6 +283,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute P",
@@ -291,6 +303,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Use DC or instantaneous values.",
@@ -306,6 +319,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{I}=\\frac{\\text{P}}{\\text{V}}",
@@ -333,6 +347,7 @@
           "w": 398.4,
           "h": 180,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Capacitance",
           "elements": [
@@ -343,6 +358,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "Q=CV",
@@ -362,6 +378,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -396,6 +413,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -414,6 +432,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute Q",
@@ -433,6 +452,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Linear capacitor.",
@@ -448,6 +468,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{V}=\\frac{\\text{Q}}{\\text{C}}",
@@ -475,6 +496,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Energy",
           "elements": [
@@ -485,6 +507,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "E=Pt",
@@ -504,6 +527,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -538,6 +562,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -556,6 +581,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute E",
@@ -575,6 +601,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Constant power.",
@@ -590,6 +617,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{t}=\\frac{\\text{E}}{\\text{P}}",
@@ -617,6 +645,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Conductance",
           "elements": [
@@ -627,6 +656,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "I=GV",
@@ -646,6 +676,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -680,6 +711,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -698,6 +730,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute I",
@@ -717,6 +750,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Linear resistor.",
@@ -732,6 +766,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{V}=\\frac{\\text{I}}{\\text{G}}",
@@ -759,6 +794,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Inductor voltage",
           "elements": [
@@ -769,6 +805,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "V=L\\alpha",
@@ -788,6 +825,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -822,6 +860,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -840,6 +879,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute V",
@@ -859,6 +899,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "α is current slope.",
@@ -874,6 +915,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{α}=\\frac{\\text{V}}{\\text{L}}",
@@ -901,6 +943,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Capacitor current",
           "elements": [
@@ -911,6 +954,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "I=C\\beta",
@@ -930,6 +974,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -964,6 +1009,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -982,6 +1028,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute I",
@@ -1001,6 +1048,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "β is voltage slope.",
@@ -1016,6 +1064,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{β}=\\frac{\\text{I}}{\\text{C}}",
@@ -1043,6 +1092,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "RC time constant",
           "elements": [
@@ -1053,6 +1103,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\tau=RC",
@@ -1072,6 +1123,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -1106,6 +1158,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -1124,6 +1177,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute τ",
@@ -1143,6 +1197,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "First-order response.",
@@ -1158,6 +1213,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{C}=\\frac{\\text{τ}}{\\text{R}}",
@@ -1181,7 +1237,7 @@
       ]
     },
     {
-      "id": "ua69545dd-60d2-4e80-80b6-94006a76ed50",
+      "id": "ubb439c50-1eda-4157-acd3-2bc2ec21f913",
       "title": "Page",
       "style": {},
       "boxes": [
@@ -1192,6 +1248,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Wave speed",
           "elements": [
@@ -1202,6 +1259,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "v=f\\lambda",
@@ -1221,6 +1279,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -1255,6 +1314,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -1273,6 +1333,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute v",
@@ -1292,6 +1353,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -1307,6 +1369,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{λ}=\\frac{\\text{v}}{\\text{f}}",
@@ -1334,6 +1397,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Samples",
           "elements": [
@@ -1344,6 +1408,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "N=F_sT",
@@ -1363,6 +1428,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -1397,6 +1463,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -1415,6 +1482,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute N",
@@ -1434,6 +1502,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -1449,6 +1518,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{T}=\\frac{\\text{N}}{\\text{Fs}}",
@@ -1476,6 +1546,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "DFT bin frequency",
           "elements": [
@@ -1486,6 +1557,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "f_k=k\\Delta f",
@@ -1505,6 +1577,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -1539,6 +1612,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -1557,6 +1631,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute fk",
@@ -1576,6 +1651,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -1591,6 +1667,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{Δf}=\\frac{\\text{fk}}{\\text{k}}",
@@ -1618,6 +1695,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Sampling rate",
           "elements": [
@@ -1628,6 +1706,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "F_s=N\\Delta f",
@@ -1647,6 +1726,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -1681,6 +1761,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -1699,6 +1780,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute Fs",
@@ -1718,6 +1800,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -1733,6 +1816,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{Δf}=\\frac{\\text{Fs}}{\\text{N}}",
@@ -1760,6 +1844,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Angular frequency",
           "elements": [
@@ -1770,6 +1855,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\omega=2\\pi f",
@@ -1789,6 +1875,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -1823,6 +1910,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -1841,6 +1929,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute ω",
@@ -1860,6 +1949,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -1875,6 +1965,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{f}=\\frac{\\text{ω}}{\\text{2π}}",
@@ -1902,6 +1993,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Phase delay magnitude",
           "elements": [
@@ -1912,6 +2004,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\phi=\\omega t",
@@ -1931,6 +2024,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -1965,6 +2059,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -1983,6 +2078,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute φ",
@@ -2002,6 +2098,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -2017,6 +2114,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{t}=\\frac{\\text{φ}}{\\text{ω}}",
@@ -2044,6 +2142,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Cycles",
           "elements": [
@@ -2054,6 +2153,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "n=ft",
@@ -2073,6 +2173,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -2107,6 +2208,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -2125,6 +2227,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute n",
@@ -2144,6 +2247,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -2159,6 +2263,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{t}=\\frac{\\text{n}}{\\text{f}}",
@@ -2186,6 +2291,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Distance",
           "elements": [
@@ -2196,6 +2302,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "d=vt",
@@ -2215,6 +2322,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -2249,6 +2357,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -2267,6 +2376,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute d",
@@ -2286,6 +2396,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -2301,6 +2412,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{t}=\\frac{\\text{d}}{\\text{v}}",
@@ -2324,7 +2436,7 @@
       ]
     },
     {
-      "id": "u682682bf-1166-48b4-8ab6-d97d5afe940d",
+      "id": "u157c2614-98f2-4e56-b856-476e3a108b7a",
       "title": "Page",
       "style": {},
       "boxes": [
@@ -2335,6 +2447,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "ADC full span",
           "elements": [
@@ -2345,6 +2458,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "V_{FS}=2^N q",
@@ -2364,6 +2478,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -2398,6 +2513,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -2416,6 +2532,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute VFS",
@@ -2435,6 +2552,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -2450,6 +2568,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{q}=\\frac{\\text{VFS}}{\\text{2ᴺ}}",
@@ -2477,6 +2596,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Ideal DAC",
           "elements": [
@@ -2487,6 +2607,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "V_o=Dq",
@@ -2506,6 +2627,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -2540,6 +2662,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -2558,6 +2681,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute Vo",
@@ -2577,6 +2701,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -2592,6 +2717,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{q}=\\frac{\\text{Vo}}{\\text{D}}",
@@ -2619,6 +2745,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Ramp test",
           "elements": [
@@ -2629,6 +2756,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "H=MC",
@@ -2648,6 +2776,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -2682,6 +2811,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -2700,6 +2830,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute H",
@@ -2719,6 +2850,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -2734,6 +2866,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{C}=\\frac{\\text{H}}{\\text{M}}",
@@ -2761,6 +2894,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Gain",
           "elements": [
@@ -2771,6 +2905,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "V_o=AV_i",
@@ -2790,6 +2925,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -2824,6 +2960,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -2842,6 +2979,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute Vo",
@@ -2861,6 +2999,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -2876,6 +3015,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{Vi}=\\frac{\\text{Vo}}{\\text{A}}",
@@ -2903,6 +3043,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Data throughput",
           "elements": [
@@ -2913,6 +3054,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "R_b=NF_s",
@@ -2932,6 +3074,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -2966,6 +3109,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -2984,6 +3128,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute Rb",
@@ -3003,6 +3148,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -3018,6 +3164,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{Fs}=\\frac{\\text{Rb}}{\\text{N}}",
@@ -3045,6 +3192,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Record duration",
           "elements": [
@@ -3055,6 +3203,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "T=NT_s",
@@ -3074,6 +3223,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -3108,6 +3258,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -3126,6 +3277,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute T",
@@ -3145,6 +3297,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -3160,6 +3313,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{Ts}=\\frac{\\text{T}}{\\text{N}}",
@@ -3187,6 +3341,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Clock division",
           "elements": [
@@ -3197,6 +3352,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "f_i=Df_o",
@@ -3216,6 +3372,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -3250,6 +3407,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -3268,6 +3426,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute fi",
@@ -3287,6 +3446,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -3302,6 +3462,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{fo}=\\frac{\\text{fi}}{\\text{D}}",
@@ -3329,6 +3490,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Pulse width",
           "elements": [
@@ -3339,6 +3501,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "t_H=DT",
@@ -3358,6 +3521,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -3392,6 +3556,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -3410,6 +3575,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute tH",
@@ -3429,6 +3595,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -3444,6 +3611,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{T}=\\frac{\\text{tH}}{\\text{D}}",
@@ -3467,7 +3635,7 @@
       ]
     },
     {
-      "id": "u3f1253d9-1089-4196-ae29-cb0341fc6a9f",
+      "id": "ue085c3f0-7840-4d18-8f6b-74d6247a99f6",
       "title": "Page",
       "style": {},
       "boxes": [
@@ -3478,6 +3646,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Thermal rise",
           "elements": [
@@ -3488,6 +3657,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\Delta T=P\\theta",
@@ -3507,6 +3677,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -3541,6 +3712,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -3559,6 +3731,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute ΔT",
@@ -3578,6 +3751,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -3593,6 +3767,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{θ}=\\frac{\\text{ΔT}}{\\text{P}}",
@@ -3620,6 +3795,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Feedback bandwidth",
           "elements": [
@@ -3630,6 +3806,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "GBW=A_vB",
@@ -3649,6 +3826,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -3683,6 +3861,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -3701,6 +3880,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute GBW",
@@ -3720,6 +3900,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -3735,6 +3916,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{B}=\\frac{\\text{GBW}}{\\text{Av}}",
@@ -3762,6 +3944,7 @@
           "w": 398.4,
           "h": 180,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Transconductance",
           "elements": [
@@ -3772,6 +3955,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "i_d=g_mv_{gs}",
@@ -3791,6 +3975,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -3825,6 +4010,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -3843,6 +4029,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute id",
@@ -3862,6 +4049,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -3877,6 +4065,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{vgs}=\\frac{\\text{id}}{\\text{gm}}",
@@ -3904,6 +4093,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Slew excursion",
           "elements": [
@@ -3914,6 +4104,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\Delta V=SR\\,t",
@@ -3933,6 +4124,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -3967,6 +4159,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -3985,6 +4178,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute ΔV",
@@ -4004,6 +4198,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -4019,6 +4214,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{t}=\\frac{\\text{ΔV}}{\\text{SR}}",
@@ -4046,6 +4242,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Flux linkage",
           "elements": [
@@ -4056,6 +4253,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\Psi=LI",
@@ -4075,6 +4273,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -4109,6 +4308,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -4127,6 +4327,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute Ψ",
@@ -4146,6 +4347,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -4161,6 +4363,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{I}=\\frac{\\text{Ψ}}{\\text{L}}",
@@ -4188,6 +4391,7 @@
           "w": 398.4,
           "h": 180,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Field force",
           "elements": [
@@ -4198,6 +4402,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "F=qE",
@@ -4217,6 +4422,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -4251,6 +4457,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -4269,6 +4476,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute F",
@@ -4288,6 +4496,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -4303,6 +4512,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{E}=\\frac{\\text{F}}{\\text{q}}",
@@ -4330,6 +4540,7 @@
           "w": 398.4,
           "h": 180,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Charge transport",
           "elements": [
@@ -4340,6 +4551,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "Q=It",
@@ -4359,6 +4571,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -4393,6 +4606,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -4411,6 +4625,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute Q",
@@ -4430,6 +4645,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -4445,6 +4661,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{t}=\\frac{\\text{Q}}{\\text{I}}",
@@ -4472,6 +4689,7 @@
           "w": 398.4,
           "h": 179,
           "style": {},
+          "overlap": true,
           "locked": false,
           "title": "Resistive loss",
           "elements": [
@@ -4482,6 +4700,7 @@
               "w": 191.2,
               "h": 12,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "P=I^2R",
@@ -4501,6 +4720,7 @@
               "w": 386.4,
               "h": 47,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "title": "",
@@ -4535,6 +4755,7 @@
               "w": 386.4,
               "h": 22,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "steps": [
@@ -4553,6 +4774,7 @@
               "w": 386.4,
               "h": 40,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "problem": "Compute P",
@@ -4572,6 +4794,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "text": "Assume ideal linear behavior.",
@@ -4587,6 +4810,7 @@
               "w": 191.2,
               "h": 11,
               "style": {},
+              "overlap": true,
               "locked": false,
               "data": {
                 "latex": "\\text{R}=\\frac{\\text{P}}{\\text{I²}}",

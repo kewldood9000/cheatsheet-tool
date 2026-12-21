@@ -46,7 +46,10 @@ function matrixEditor(o){
  }))
  line('p').textContent=table?rows.length+' rows × '+cols+' columns':'Coordinates'
  const scroller=line();scroller.className='matrixScroll'
+ scroller.tabIndex=0
  const grid=line('table',scroller)
+ grid.setAttribute('aria-label',table?'Table contents':'Graph coordinates')
+ if(table)line('small').textContent='Resize columns on the page or set percentages in Style & layout.'
  function row(label,render){
  let tr=line('tr',grid),th=line('th',tr);th.textContent=label
  for(let j of range)render(line('td',tr),j)

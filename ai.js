@@ -7,31 +7,20 @@ const aiPurposes=['Content only','Style only','Content and style']
 const aiContent={procedure:'Step-by-step solutions',formula:'Formulas',example:'Worked examples',table:'Tables',text:'Concise theory',definition:'Definitions',graph:'Graphs',image:'Images / diagrams',warning:'Common mistakes',condition:'Conditions',variables:'Variable key',subheading:'Headings',divider:'Dividers'}
 const aiMethods=['Edit in place','Append','Replace contents']
 let aiDialog
-function aiPaths(){
- const paths=new Map([['@document','Document · '+doc.title]])
- const foundations=new Map(boxes().filter(b=>b.groupId&&b.foundation).map(b=>[b.groupId,b]))
- doc.pages.forEach((p,i)=>{
- const name='Page '+(i+1)+' · '+p.title
- paths.set(p.id,name)
- p.boxes.forEach((b,j)=>{
- const g=groupFor(b),base=foundations.get(b.groupId)
- const prefix=g&&!b.foundation?(base?.title||g.title)+' › Sub-box ':'Box '
- const path=name+' › '+prefix+(j+1)+' · '+(b.label?b.label+' ':'')+b.title
- paths.set(b.id,path)
- b.elements.forEach((e,k)=>paths.set(e.id,path+' › '+(k+1)+' · '+e.data.type+' · '+String(e.data.name||e.data.text||e.data.latex||e.data.title||e.data.caption||e.data.steps?.[0]||e.data.type).slice(0,55)))
- })
- })
- if(selection.length>1)paths.set('@multiple',selection.length+' selected objects')
- return paths
-}
 function aiOptions(list,value){
  return [...list].map(([id,title])=>'<option value="'+esc(id)+'" '+(id===value?'selected':'')+'>'+esc(title)+'</option>').join('')
 }
 function aiSelect(label,id,list,value){
  return '<label>'+label+'<select id="'+id+'">'+aiOptions(list,value)+'</select></label>'
 }
-function aiSelector(){
- const s=selectionScope(),o=s.targets[0],paths=aiPaths(),key=s.kind==='document'?'@document':s.kind==='multiple'?'@multiple':o?.id
+function aiPreferences(v){
+ return Object.fromEntries(Object.entries(v).filter(([k])=>k.startsWith('include-')||['Study source','detail'].includes(k)))
+}
+function aiSelector({fromExplorer=false,reset=false}={}){
+ const s=selectionScope(),o=s.targets[0],key=s.kind==='document'?aiRoot:s.kind==='multiple'?'@multiple':o?.id
+ if(s.kind==='missing')return aiInvalid('Select a current target.')
+ const prior=reset?'':$('#aiTask')?.value
+ const preferences=reset?{}:{...aiDialog?.preferences,...aiPreferences(values())}
  const tasks=Object.entries(aiTasks).filter(([k])=>{
  if(k==='edit'&&o?.data?.type==='divider')return false
  if(k==='full')return s.kind==='document'
@@ -41,44 +30,55 @@ function aiSelector(){
  if(k==='organize')return s.container||o?.boxes||s.kind==='document'||s.kind==='multiple'&&o?.elements
  return true
  })
- const prior=$('#aiTask')?.value
- aiDialog={paths,key,signature:selection.join(),rev:revisionKey(),scope:s,context:selectionContext()}
- $('#promptMode').innerHTML=aiSelect('Task','aiTask',[['','Choose a task…'],...tasks],prior)+aiSelect('Selected Target','aiTarget',paths,key)+'<p id=targetPath></p>'
- if(paths.size>24){
- const search=document.createElement('input')
- search.type='search';search.placeholder='Filter targets by name or path'
- search.setAttribute('aria-label','Filter targets')
- search.oninput=()=>{
- const query=search.value.trim().toLowerCase()
- $('#aiTarget').innerHTML=aiOptions([...paths].filter(([id,name])=>id===key||name.toLowerCase().includes(query)),key)
+ const context=selectionContext(),nodes=aiTree()
+ const sameDoc=aiDialog?.context.documentId===context.documentId
+ const ex=aiDialog?.explorer||{location:aiRoot,history:[],query:''}
+ aiExplorerReset(ex,nodes,key,!sameDoc)
+ ex.revision=context.revision
+ ex.documentId=context.documentId
+ if(!fromExplorer){
+  ex.location=nodes.get(key)?.parent||nodes.get(selection[0])?.parent||aiRoot
+  ex.query=''
+  ex.history=[]
  }
- $('#targetPath').before(search)
- }
- if(s.kind!=='document')control($('#promptMode'),'Switch to Document for full generation',()=>choose())
- $('#targetPath').textContent=selection.length>1?selection.map(id=>paths.get(id)).join(' • '):paths.get(key)
- $('#aiTarget').onchange=e=>{
- const id=e.target.value
- if(id!=='@document'&&!find(id))return aiInvalid('This target no longer exists. Select a current target.')
- choose(id==='@document'?null:find(id),true)
- }
- $('#aiTask').onchange=()=>aiForm()
- aiForm()
+ const mounted=!!$('#aiExplorer')
+ aiDialog={paths:new Map([...nodes].map(([id,n])=>[id,n.path])),key,signature:selection.join(),rev:context.revision,scope:s,context,explorer:ex,preferences}
+ if(!mounted){
+  $('#promptMode').innerHTML='<div class=ai-target-layout><section id=aiExplorer class=ui-panel aria-label="Target explorer"></section><section id=aiCommitted class=ui-panel aria-labelledby=aiCommittedHeading><h3 id=aiCommittedHeading>Selected target</h3><strong id=aiTargetName></strong><small id=aiTargetType></small><p id=targetPath></p><small id=aiScopeHint>Related sub-boxes can be browsed here; selecting this box authorizes only its own elements.</small></section></div><div id=aiTaskField></div>'
+  aiExplorerMount(ex)
+ }else if(!fromExplorer||reset)aiExplorerRender(ex)
+ $('#aiTaskField').innerHTML=aiSelect('Task','aiTask',[['','Choose a task.'],...tasks],tasks.some(([id])=>id===prior)?prior:'')
+ $('#aiTask').onchange=()=>{aiDialog.preferences={...aiDialog.preferences,...aiPreferences(values())};aiForm(false,aiDialog.preferences)}
+ aiExplorerSummary()
+ if(!fromExplorer)aiExplorerReveal()
+ aiForm(false,preferences)
 }
 function aiInvalid(reason){
- if(!$('#aiTask'))return
- aiDialog.invalid=true
+ if(!$('#aiTask')||!aiDialog)return
+ const s=aiDialog,ex=s.explorer,rev=revisionKey(),id=documentKey()
+ if(ex.revision!==rev||ex.documentId!==id){
+  aiExplorerReset(ex,aiTree(),s.key,ex.documentId!==id)
+  ex.revision=rev;ex.documentId=id
+  aiExplorerRender(ex)
+ }
+ cancelAIExplorerClick(ex)
+ s.invalid=true;s.result=null
+ $('#aiTask').value='';$('#aiTask').disabled=true
+ aiExplorerSummary()
  $('#promptBody').hidden=false
  $('#promptBody').innerHTML='<p role=alert></p><button id=reloadTargets>Refresh targets</button>'
  $('#promptBody p').textContent=reason
- $('#reloadTargets').onclick=()=>{aiSelector();$('#aiTask').value='';aiForm()}
+ $('#reloadTargets').onclick=()=>aiSelector({reset:true})
 }
 function syncAI(){
  if(!aiDialog||!modal.open||!$('#aiTask'))return
- if(aiDialog.context.targets.some(t=>!find(t.id)))return aiInvalid('A target was removed. Refresh and choose a valid target.')
- if(aiDialog.signature!==selection.join())return aiSelector()
- if(aiDialog.rev!==revisionKey())aiInvalid('The sheet changed. Refresh to use its latest contents.')
+ const s=aiDialog,rev=revisionKey()
+ if(s.context.documentId!==documentKey())return aiInvalid('The document was replaced. Refresh or select a target in the new document.')
+ if(s.context.targets.some(t=>!find(t.id)))return aiInvalid('A target was removed. Refresh and choose a valid target.')
+ if(s.rev!==rev)return aiInvalid('The sheet changed. Refresh or select a target to use its latest contents.')
+ if(s.signature!==selection.join())return aiSelector({fromExplorer:!!s.explorer.committing})
 }
-function aiForm(keep=false){
+function aiForm(keep=false,preferences={}){
  const task=$('#aiTask').value,body=$('#promptBody')
  const old=keep?values():{},s=aiDialog.scope,o=s.targets[0],single=s.kind!=='multiple'
  aiDialog.result=null
@@ -99,7 +99,7 @@ function aiForm(keep=false){
  }
  if(full){
  const c=aiDialog.context.settings
- html+='<p class=aiHint>'+c.pages+' pages · '+c.width+' × '+c.height+' in · '+(c.width>c.height?'Landscape':'Portrait')+' · margins '+c.margins.join(' / ')+' in · '+esc(c.layout.density)+' density. Change these in document settings.</p>'
+ html+='<p class=aiHint>'+c.pages+(c.pages===1?' page · ':' pages · ')+c.width+' × '+c.height+' in · '+(c.width>c.height?'Landscape':'Portrait')+' · margins '+c.margins.join(' / ')+' in · '+esc(c.layout.density)+' density. Change these in document settings.</p>'
  html+=field('Subject',doc.subject,'subject')+field('Exam topics','','topics')+field('Exam priorities','','priorities')+field('Grouping','','grouping')+field('Formula naming','','naming')
  }
  if(action==='new'||action==='move'||action==='merge'){
@@ -132,10 +132,18 @@ function aiForm(keep=false){
  html+='<label for=notes>Additional instructions</label><textarea id=notes data-key=notes placeholder="Describe what to change or emphasize"></textarea>'+
  '<details><summary>Source and preferences</summary>'+field('Study source','Any external chat','Study source',['Any external chat',...Object.keys(sources)])+'<p id=sourceHint></p><div class=row>'+btn('Save preset')+btn('Reset to Defaults')+'</div><div id=aiPresets></div></details>'
  body.innerHTML='<div class=promptGrid><section>'+html+'</section><section><h3>Prompt preview</h3><textarea id=prompt readonly aria-label="Generated prompt"></textarea><p id=feedback role=status></p><div class=row>'+btn('Copy Prompt','Copy Prompt','primary')+btn('Download TXT')+btn('Download context','AI context')+'</div><div class="row promptGroup">'+buttons('Preview Schema|Preview Example|Import Generated File')+'</div></section></div>'
+ $('[data-key="Study source"]',body).setAttribute('aria-describedby','sourceHint')
  aiDialog.action=action
  aiDialog.task=task
  aiDialog.style=style
  aiDialog.invalid=false
+ const retained=keep?aiPreferences(old):preferences
+ for(const n of all('[data-key]',body)){
+ const v=retained[n.dataset.key]
+ if(v===undefined)continue
+ if(n.type==='checkbox')n.checked=!!v
+ else if(n.tagName==='SELECT'&&[...n.options].some(o=>o.value===v))n.value=v
+ }
  $('#aiPresets').innerHTML=presets('prompt',v=>{
  for(const n of all('[data-key]',body)){
  const k=n.dataset.key
@@ -308,9 +316,11 @@ function currentAI(){
 }
 actions['Generate AI Prompt']=()=>{
  if(modal.open)modal.close()
- modal.innerHTML='<div class=aiHeading><h2>Generate AI Prompt</h2>'+btn('Close')+'</div><div id=promptMode></div><div id=promptBody hidden></div>'
+ cancelAIExplorerClick();aiDialog=null
+ dialogFrame(modal,'Generate AI Prompt','<div id=promptMode></div><div id=promptBody hidden></div>','generator')
  modal.show()
  aiSelector()
+ focusSurface(modal)
 }
 actions['Copy Prompt']=async()=>{
  const r=currentAI();if(!r)return
@@ -320,16 +330,19 @@ actions['Copy Prompt']=async()=>{
 }
 actions['Download TXT']=()=>{const r=currentAI();if(r)download('Study-prompt.txt',r.text)}
 actions['AI context']=()=>{const r=currentAI();if(r?.context)download('Selected-context.json',r.context)}
-actions['Reset to Defaults']=()=>aiForm()
+actions['Reset to Defaults']=()=>{aiDialog.preferences={};aiForm()}
 actions['Save preset']=()=>preset('prompt',Object.fromEntries(Object.entries(values()).filter(([k])=>k.startsWith('include-')||['Study source','detail'].includes(k))))
 for(const name of ['Preview Schema','Preview Example'])actions[name]=()=>{
  const r=currentAI();if(!r)return
  const ref=document.createElement('dialog')
- ref.innerHTML='<button style="float:right">Close</button><h2>'+name+'</h2><textarea readonly style="height:58vh"></textarea>'
- $('textarea',ref).value=JSON.stringify(name==='Preview Schema'?r.schema:r.example,null,2)
- $('button',ref).onclick=()=>ref.close();ref.onclose=()=>ref.remove();document.body.append(ref);ref.showModal()
+ dialogFrame(ref,name,'<textarea aria-label="'+name+'" readonly spellcheck=false></textarea>','reference')
+ styleControls(ref)
+  $('textarea',ref).value=JSON.stringify(name==='Preview Schema'?r.schema:r.example,null,2)
+ ref.onclose=()=>ref.remove();document.body.append(ref);ref.showModal();focusSurface(ref)
 }
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&modal.open&&$('#aiTask')&&!$('dialog:modal')){e.preventDefault();e.stopImmediatePropagation();modal.close()}
 },true)
-modal.addEventListener('close',()=>{if(!modal.open)aiDialog=null})
+modal.addEventListener('close',()=>{if(!modal.open){cancelAIExplorerClick();aiDialog=null}})
+
+

@@ -3,7 +3,9 @@ let refreshPreview
 function openPaperPreview(){
  const d=modal,win=window,controller=new AbortController()
  const signal=controller.signal
- d.classList.add('proof','clean')
+ d.className='proof clean'
+ d.removeAttribute('aria-labelledby')
+ delete d.dataset.surface
  d.setAttribute('aria-label','Actual size preview')
  d.addEventListener('close',()=>{
   controller.abort()
@@ -12,7 +14,7 @@ function openPaperPreview(){
   d.removeAttribute('aria-label')
   d.replaceChildren()
  },{once:true})
- d.innerHTML='<header><strong>Actual size</strong><label>Monitor diagonal (in)<input id="diagonal" type="number" min="1" step="any" placeholder="e.g. 27"></label><label>Resolution (px)<input aria-label="Horizontal resolution" id="rx" type="number" min="1"></label> × <input aria-label="Vertical resolution" id="ry" type="number" min="1"><label>Correction (%)<input type="number" id="adjust" step=".1" min="1"></label><button id="detect">Detect resolution</button><label><input type="checkbox" id="gray">Grayscale</label><button id="close">Close</button><div class="calibration"><span id="ruler"></span><span id="info"></span></div></header><article><div id="proofPages"></div></article>'
+ d.innerHTML='<header><strong>Actual size</strong><label>Monitor diagonal (in)<input id="diagonal" type="number" min="1" step="any" placeholder="e.g. 27"></label><div class="monitorSize" role="group" aria-label="Resolution in pixels">Resolution (px)<span class="resolution"><input aria-label="Horizontal resolution" id="rx" type="number" min="1"> × <input aria-label="Vertical resolution" id="ry" type="number" min="1"></span></div><label>Correction (%)<input type="number" id="adjust" step=".1" min="1"></label><button id="detect">Detect resolution</button><label><input type="checkbox" id="gray">Grayscale</label><button id="close">Close</button><div class="calibration"><span id="ruler"></span><span id="info"></span></div></header><article><div id="proofPages"></div></article>'
  const get=id=>d.querySelector('#'+id)
  let stored={}
  try{stored=JSON.parse(localStorage.getItem('paper-monitor')||'{}')}catch{}
@@ -53,5 +55,5 @@ function openPaperPreview(){
   watch=win.matchMedia('(resolution: '+ratio()+'dppx)')
   watch.addEventListener('change',()=>{scalePaper();monitor()},{once:true,signal})
  }
- d.showModal();monitor();refreshPreview()
+ d.showModal();get('diagonal').focus();monitor();refreshPreview()
 }

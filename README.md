@@ -4,11 +4,23 @@
 
 Extract the entire folder. Double-click launch.bat or open index.html in current Chrome or Edge. Keep the math folder next to the HTML. No installation, server, AI key or network connection is needed. The editor starts on a blank Letter page or recovers the last local project. Choose New and try Signals, then Apply import, for a quick tour.
 
+## Workspace
+
+Use the green scope selector beside Insert to switch to a parent box, page or the full document. Format and Layout hold document settings. For selected items, use Style & layout. On small screens, open Menu for project and editing commands and More for folded formatting groups.
+
+The two panel buttons at either end of the formatting bar toggle the outline and inspector. Drag a divider or focus it and use the arrow keys to resize. Double-click or press Home to reset it. On narrow screens, the panels open over the page. Press Escape to close one.
+
+## Settings and editors
+
+Use the bottom action row to review or apply changes. In Layout settings, Review layout opens a comparison. Apply layout commits the proposal. Close or Cancel dismisses a staged preview. Text editing and interface scaling are live. The preview's Actual size controls affect the monitor view.
+
+The inspector lets you edit table cells and graph coordinates directly. Use Style & layout to set table column percentages, or drag column boundaries on the sheet. Expand a writing field to work in a larger window. Close it to return to the inspector.
+
 ## Resizing, page transfers and Auto-Cram
 
 New sheets start with 0.1-inch margins and a 0 px column gap. Saved margins are retained. Check the printable area of your printer before printing. Drag a topic corner to compact its contents until it reaches the smallest measured size that fits. Drag the header toward the top or bottom of the workspace to scroll between pages. Red indicates overflow. Release on a page with room or press Escape to cancel.
 
-Drag a table column boundary directly on the page to redistribute width between neighboring columns. Document mode → Type options lets you edit both groups before a single Apply.
+Drag a table column boundary directly on the page to redistribute width between neighboring columns. Document mode → Format → Text and formula sizes lets you edit both groups before a single Apply.
 
 For a fixed page budget, set the target in Page Setup and choose Auto-Cram. It tries tighter spacing and different column counts before reducing type. Check any reduced type size in the review. Locked topics and drawings may prevent a fit. Cancel keeps the original document. Undo reverses the entire operation.
 
@@ -16,7 +28,7 @@ For a fixed page budget, set the target in Page Setup and choose Auto-Cram. It t
 
 Click outside the pages and choose Layout for document-wide settings. Choose a preset or set columns, density and gaps independently. Auto columns use the packing mode. Strict keeps a fixed grid, Flexible permits wide content to span columns when enabled. Manual keeps existing topic widths. Internal columns control the contents of each topic. Apply Layout opens a review, then Apply layout commits it. Set as Default applies to new projects in this browser. A preset on append affects incoming topics.
 
-Select a page, topic or element to format it. Click outside all pages for document scope. **Auto-Pack** reflows content, tries alternate widths and moves topics to reclaim space while preserving point sizes. **Tighten boxes** trims existing frames without reordering topics. **Limits** controls gaps and compression. Choose Preview Auto-Cram to try a different page count. Apply commits the new allocation. Cram stops at the higher of the document minimum and your selected minimum.
+Select a page, topic or element to format it. Click outside all pages for document scope. **Auto-Pack** reflows content, tries alternate widths and moves topics to reclaim space while preserving point sizes. **Options → Tighten boxes** trims existing frames without reordering topics. **Options → Fit limits** controls gaps and compression. Choose Preview Auto-Cram to try a different page count. Apply commits the new allocation. Cram stops at the higher of the document minimum and your selected minimum.
 
 Select an object to edit local overrides. Apply Changes commits the preview and Reset discards it. Apply before switching selections. Text and canvas dragging are live. Corner handles on images use the original aspect ratio. Edge handles stretch unless the ratio lock is on. Double-click an image for a larger editor.
 
@@ -29,7 +41,7 @@ For consolidation select the source topic and choose **Merge into another box**.
 ## From study session to print
 
 1. Click outside the pages and choose Page setup. For two double-sided sheets, use four pages and choose duplex printing in the browser. Margins are in inches.
-2. Choose **Generate AI Prompt**. The Selected Target starts at the current selection. Choose another target in the panel or click the canvas. For a full sheet switch to Document and choose Generate entire cheat sheet. Study source is optional.
+2. Choose **Generate AI Prompt**. The explorer opens at the current renderer selection. Click an item to target it, double-click a folder to browse its children, or use Back, Up and the clickable breadcrumbs. Space selects the focused row; Enter opens a folder or selects a leaf. Search all pages by name, type or path; the locate button beside a result shows its containing folder. The Selected target card is independent of the browsing location. To generate a full sheet, browse to Document and choose **Select Current Container**, then choose Generate entire cheat sheet. Canvas and outline selection also update the target. If the sheet changes, refresh or explicitly select a current target before regenerating. Study source is optional.
 3. Choose **Copy Prompt** or **Download TXT** and send the prompt to the external chat. Attach the screenshot, sketch or study files there. When requested, include Selected-context.json. For a scoped edit keep this tab open and the project unchanged. A returned update must match the request ID, document, revision, targets and allowed operations.
 4. Use **Import Generated File** for this request, or **Import** from the header. Check the preview and choose Apply AI update for a scoped response. Undo reverses it in one step. For a full sheet review the mode. Replace starts over after confirmation. Append continues below the last occupied area, adding overflow pages when needed. Fill Empty Space searches gaps across existing pages and may reflow incoming boxes. If some cannot fit, confirm extra pages or cancel the entire import. Advanced destinations and revisions remain available.
 5. Check the warnings under Document. Click an issue to jump to the object. Fill missing images, correct equations, increase space, add pages or adjust the formatting before printing. Click Whitespace to see unused regions. Blue is outside topics and amber is inside. These estimates include small fragments that may be impossible to combine. Toggle it off with the same button.
@@ -46,7 +58,7 @@ New topics that do not fit go on numbered placeholder pages. Long topics can spl
 
 ## Editor shortcuts and layout
 
-Drag either sidebar divider. Tools → Interface size adjusts controls separately from the document. Ctrl + wheel zooms at the cursor. The left toolbar controls depth, focus and page thumbnails. Click the chevron to expand a branch or its name to select it. Use the search field to jump to matching text. Tools → Find and replace works across unlocked content, including formula source. It is case sensitive.
+Drag either sidebar divider. View → Interface size adjusts controls separately from the document. Ctrl + wheel zooms at the cursor. The left toolbar controls depth, focus and page thumbnails. Click the chevron to expand a branch or its name to select it. Use the search field to jump to matching text. Edit → Find and replace works across unlocked content, including formula source. It is case sensitive.
 
 Ctrl-click topic boxes on a page, then use Assign section. The Section field also sets membership. A blank name removes membership. Click the section in the navigator to move its boxes as a group. Check Section outline to frame a group or Show section title to prefix a topic heading. Select the group, then use Auto-Pack in the toolbar. Drag one topic to another page or an element to another box. Hold Alt to bypass alignment guides. Ctrl+Arrow moves a tenth of a pixel. Style & layout controls stacking order.
 
@@ -54,7 +66,7 @@ Under Import choose Selected page or Selected topic to see the destination choos
 
 Double-click a text element or formula for the floating editor. The inspector's visual editor supports Ctrl+B/I/U, strikes, subscript, superscript, highlighting and plain-text paste. Use Ω to search arrows or symbols and ƒx for templates. Use Code to edit text markup. Double-click inline math to edit the expression. Formula fields use LaTeX and a live preview. Expand the editor for more space. Border frames the element. Box equation frames only the expression. Clear a fill with Transparent. A very large formula may still need a wider topic.
 
-Tools → Drawing opens the tool picker. Drag across a page to draw. Drag the middle to move, drag an endpoint to adjust and double-click to edit or remove a drawing. Shift constrains lines to an axis. Use document mode → Page numbers for position, style, mirroring, format, placeholders and margins. Preview includes a grayscale switch.
+Insert → Drawing opens the tool picker. Drag across a page to draw. Drag the middle to move, drag an endpoint to adjust and double-click to edit or remove a drawing. Shift constrains lines to an axis. Use document mode → Layout → Page numbers for position, style, mirroring, format, placeholders and margins. Preview includes a grayscale switch.
 
 Changes from the automatic tools open a side-by-side review. Apply layout commits as one undo step. The boxed percentage uses topic rectangles and can count overlaps twice. Whitespace estimates ink coverage separately and suggests potential moves based on geometry. Always inspect warnings and print a test page before an exam.
 
@@ -62,7 +74,7 @@ Changes from the automatic tools open a side-by-side review. Apply layout commit
 
 The editor uses a dark workspace with white printable pages. New projects use 6 pt body text, 6 pt formulas and 8 pt headings. Previously saved projects retain their own settings. To switch an older project to the new defaults, choose document mode → Styles → Standard → Apply style. This resets global styling but preserves individual overrides.
 
-Use Project for opening and saving files, Tools for editing and navigation, and the formatting bar for the active selection. Hover over toolbar icons for labels. The zoom percentage button fits the page width. Delete is at the bottom of the right sidebar.
+Use Project for opening and saving files, Edit for clipboard and search, Review for layout checks, View for preview and help, Insert for new material, and the formatting bar for the active selection. Hover over toolbar icons for labels. The zoom percentage button fits the page width. Delete is at the bottom of the right sidebar.
 
 Click a page or topic in the navigator. Add topic, then choose an element type. Edit the element at right. Use the topic header to drag a whole box. A selected object's lower right handle resizes it. Geometry uses CSS pixels, 96 per inch. Elements are relative to the padded interior below the title. Formatting uses points for fonts and pixels for spacing. A dot indicates an override. Reset overrides restores inheritance. Colors accept hex such as #153c54. Scale is a multiplier. Click the small chevron beside a navigator entry to collapse it.
 
@@ -96,7 +108,7 @@ model.js defines the registry and validators. render.js produces escaped HTML, K
 
 ## Editing elements
 
-Click outside the pages and choose Type options for document-wide adjustments in points. Text affects all prose and headings. Formulas includes inline math. Use ±0.5, Shift ±1 or Ctrl ±0.1. Reset both fields to zero to return to baseline.
+Click outside the pages and choose Format → Text and formula sizes for document-wide adjustments in points. Text affects all prose and headings. Formulas includes inline math. Use ±0.5, Shift ±1 or Ctrl ±0.1. Reset both fields to zero to return to baseline.
 
 Select a table to edit headers, cells and column percentages. Blank widths are automatic. Scroll the grid horizontally for wide tables. Use Undo to recover removed rows or columns. Select a graph to edit individual points and curves.
 
@@ -119,7 +131,7 @@ Use Import for either version. The [engineering example](examples/op-amps.groups
 
 - Root requires schemaVersion "2.0" and groups. Optional document includes title, subject, requestedPages, importMode (new, append or update), width and height in inches, margins [top,right,bottom,left] in inches, style, adjustments and layout. New document applies document settings. Append and Update by ID keep the destination document settings. Page numbers are one-based.
 - Each group needs id, title and boxes. Reference, numeric order, preferredPage, layout and divider are optional. The divider has visible, weight (px), color (#RRGGBB), outline, offset (vertical px) and inset (each side in px). The outline is optional and rectangular. The group does not reserve a rectangle. The navigator orders groups by order. Select a group in the navigator to move its boxes together on that page.
-- Each box has id, title and elements. Use label for a visible reference such as A2, foundation:true on at most one box per group, and page for page assignment. Boxes may override layout and style. The nesting assigns membership. The foundation title is enlarged. Tools → New topic group starts a group with selected boxes or creates a foundation. Box settings controls membership, label and role. Edit group controls order and boundaries. Use Add sub-box for additional members.
+- Each box has id, title and elements. Use label for a visible reference such as A2, foundation:true on at most one box per group, and page for page assignment. Boxes may override layout and style. The nesting assigns membership. The foundation title is enlarged. Insert → New topic group starts a group with selected boxes or creates a foundation. Box settings controls membership, label and role. Edit group controls order and boundaries. Use Add sub-box for additional members.
 - Each element needs a unique id and a supported type. Supply content fields directly on the element. The schema lists required fields by type. Use role "main" (+1.5 pt unless overridden) or "supporting" for formulas, boxed to frame an equation and style.formula for an explicit baseline. Omit the name to show just the equation. Automatic equation wrapping is disabled. Use aligned LaTeX for intentional lines. Check Validate for overflow before printing. Resize, repack or adjust formula size if unresolved.
 - Tables use rows of strings. Omit headers or use [] for a headerless table. Use title for a spanning caption, example for a shared note below and widths for column percentages. Drag dividers to change widths. Automatic packing can try alternate widths for two-column tables without specified percentages. Use style.cell for padding.
 - x, y, w, h are CSS pixels at 96 per inch. Boxes use the paper's top-left origin. Elements use the inner content origin below the heading and inside padding. Supply both coordinates for exact placement. Without coordinates the builder looks for a free area. Omitted sizes are measured. Inspect warnings if constraints cannot be satisfied. Manual placement can be enabled in the sidebar. Zoom does not change these numbers.

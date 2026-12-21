@@ -82,10 +82,13 @@ function writingTools(o){
 function mountEditor(area,o,key){
  const latex=key==='latex',wrap=document.createElement('div'),bar=document.createElement('div'),visual=document.createElement('div')
  area.before(wrap);wrap.className='writer';bar.className='row editbar';visual.className='visual'
+ const name=key==='latex'?'LaTeX source':key.replace(/([a-z])([A-Z])/g,'$1 $2')
+ area.setAttribute('aria-label',name)
+ if(!latex){visual.setAttribute('role','textbox');visual.setAttribute('aria-label',name);visual.setAttribute('aria-multiline','true')}
  wrap.append(bar,area,visual)
  const marks=document.createElement('div')
  marks.className='row editbar'
- function activate(){if(!latex)$('#marks').replaceChildren(marks)}
+ function activate(){if(!latex&&!wrap.closest('#expanded'))$('#marks').replaceChildren(marks)}
  wrap.addEventListener('focusin',activate)
  if(!latex&&!$('#marks').children.length)activate()
  let range
@@ -128,9 +131,9 @@ function mountEditor(area,o,key){
  button('→','Insert arrow',()=>insertText('→'))
  button('Code','Toggle source',()=>{area.hidden=!area.hidden;visual.hidden=!area.hidden;sync();(area.hidden?visual:area).focus()})
  }
- let panel=document.createElement('div');bar.after(panel)
+ let panel=document.createElement('div');panel.className='writerTools';bar.after(panel)
  button('Ω','Search symbols',()=>{
- panel.innerHTML='<input type=search placeholder="Find symbol"><div class=row></div>'
+ panel.innerHTML='<input type=search aria-label="Find symbol" placeholder="Find symbol"><div class=row></div>'
  let search=$('input',panel)
  search.oninput=()=>{let out=$('div',panel);out.replaceChildren()
  for(let entry of symbols.filter(s=>s.toLowerCase().includes(search.value.toLowerCase()))){
@@ -150,7 +153,8 @@ function mountEditor(area,o,key){
  button('⛶','Expand editor',()=>{
  if(modal.open){modal.close();return}
  let marker=document.createComment('editor')
- wrap.before(marker);show('Edit '+esc(key),'<div id=expanded></div>');$('#expanded').append(wrap);if(!latex)wrap.prepend(marks)
+ wrap.before(marker);show('Edit '+(latex?'equation':esc(name)),'<div id=expanded></div>');$('#expanded').append(wrap);if(!latex)wrap.prepend(marks)
+ restore()
  modal.addEventListener('close',()=>{finish();marker.replaceWith(wrap);activate()},{once:true})
  })
  sync()
@@ -160,15 +164,15 @@ function doublePress(id,e){let prev=lastPress;lastPress={id,x:e.clientX,y:e.clie
 function openInline(o){
  if(locked(o))return
  choose(o)
+ if($('#editor').hidden){$('#showEditor').click();$('#editor .writer textarea:not([hidden]),#editor .visual[contenteditable]')?.focus();return}
  let input=$('#editor .writer textarea:not([hidden]),#editor .visual[contenteditable]')
  if(!input)return
  let r=node(o).getBoundingClientRect(),wrap=input.closest('.writer')
  wrap.classList.add('floating')
  wrap.style.left=Math.max(6,Math.min(innerWidth-426,r.left))+'px'
- wrap.style.top=Math.max(6,Math.min(innerHeight-350,r.top))+'px'
+ wrap.style.top=Math.max(6,Math.min(innerHeight-wrap.offsetHeight-12,r.top))+'px'
  input.focus()
  const stop=e=>{if(e.type==='pointerdown'&&wrap.contains(e.target)||e.type==='keydown'&&e.key!=='Escape')return
  wrap.classList.remove('floating');finish();document.removeEventListener('pointerdown',stop,true);document.removeEventListener('keydown',stop,true)}
  document.addEventListener('pointerdown',stop,true);document.addEventListener('keydown',stop,true)
 }
-

@@ -4,8 +4,9 @@ buildToolbar()
 actions.Close=()=>modal.close()
 function show(title,html){
  if(modal.open&&$('#aiTask'))modal.close()
- modal.innerHTML='<div style="float:right">'+btn('Close')+'</div><h2>'+title+'</h2>'+html
+ dialogFrame(modal,title,html)
  if(!modal.open)modal.showModal()
+ focusSurface(modal)
 }
 function values(){return Object.fromEntries(all('[data-key]',modal).map(n=>[n.dataset.key,val(n)]))}
 function preset(k,v){let name=prompt('Preset name');if(name)try{localStorage.setItem(k+'/'+name,JSON.stringify(v))}catch{alert('Could not save preset')}}
@@ -13,13 +14,13 @@ function presets(k,apply){
  try{return Object.keys(localStorage).filter(x=>x.startsWith(k+'/')).map(x=>{actions['load:'+x]=()=>apply(JSON.parse(localStorage.getItem(x)));return btn(x.slice(k.length+1),'load:'+x)}).join('')}catch{return ''}
 }
 const guide='<p>Choose a target and task in Generate AI Prompt. Paste the prompt into an external chat with your source materials. Bring the resulting JSON back to this tab. Use Import, check the preview and apply. Review packing and validation, refine individual boxes, save a project, then export a PDF.</p>'
-actions.Help=()=>show('Study session workflow',guide+'<p>Click outside the paper to adjust the document. Text and Formula show document offsets (Δ pt) or the selected size (pt). Use ↑ Box or ↑ Page to select a parent. Open Style &amp; layout for overrides. Apply staged changes before closing. Project saves an editable file. Browser autosave stays on this device.</p><p>Ctrl + S save, Z undo, Y or Shift + Z redo, C copy, V paste, D duplicate. Delete removes a selection. Arrows move by one pixel, Shift by ten. Escape clears selection. Ctrl-click selects siblings. Hold Alt to bypass object snapping. Drag a header to move a topic. Use the corner handle to resize.</p><p>Use $math$, **bold**, *italic* and lines starting with - for bullets. See README for graph and import syntax. Geometry uses 96 px per inch. Preview opens a real-size window. Enter the monitor diagonal and native resolution, then check the one-inch line with a ruler. Print at actual size without browser headers, footers or extra margins.</p>')
-actions.New=()=>show('New project',field('Title','Untitled cheatsheet')+field('Printable pages',1)+presetField('Default layout')+btn('Create')+'<h3>Try an example</h3>'+buttons('Circuit laws|Signals|Final exam'))
+actions.Help=()=>show('Study session workflow','<h3>Build a sheet</h3>'+guide+'<h3>Format a selection</h3><p>Click outside the paper to adjust the document. Text and Formula show document offsets (Δ pt) or the selected size (pt). Open the scope selector beside Insert to choose a parent box, page or the document. On compact screens check Menu and More for folded controls. Open Style &amp; layout for overrides. Apply staged changes before closing. Project saves an editable file. Browser autosave stays on this device.</p><h3>Shortcuts</h3><dl class=helpKeys><dt>Ctrl + S</dt><dd>Save project</dd><dt>Ctrl + Z</dt><dd>Undo</dd><dt>Ctrl + Y or Ctrl + Shift + Z</dt><dd>Redo</dd><dt>Ctrl + C, V or D</dt><dd>Copy, paste or duplicate</dd><dt>Delete</dt><dd>Remove selection</dd><dt>Escape</dt><dd>Clear selection</dd><dt>Arrow keys</dt><dd>Move 1 px or 10 px with Shift</dd><dt>Ctrl-click</dt><dd>Select siblings</dd></dl><p>Hold Alt to bypass snapping. Drag a header to move a topic. Use the corner handle to resize.</p><h3>Writing and printing</h3><p>Use $math$, **bold**, *italic* and lines starting with - for bullets. See README for graph and import syntax. Geometry uses 96 px per inch. Preview opens a real-size window. Enter the monitor diagonal and native resolution, then check the one-inch line with a ruler. Print at actual size without browser headers, footers or extra margins.</p>')
+actions.New=()=>show('New project',field('Title','Untitled cheatsheet')+field('Printable pages',1)+presetField('Default layout')+btn('Create')+'<h3>Try an example</h3><div class=row>'+buttons('Circuit laws|Signals|Final exam')+'</div>')
 actions.Create=()=>{let v=values();if(!Number.isInteger(v['Printable pages'])||v['Printable pages']<1||v['Printable pages']>100)return alert('Use 1–100 pages')
  change(()=>{fileHandle=null;doc=fresh();doc.title=v.Title;setPreset(doc,presetList().get(v.layoutPreset)||defaultPreset());doc.pages=Array.from({length:v['Printable pages']},page)});modal.close()}
 const looks={Standard:base,Compact:{body:6,padding:3,spacing:2,gap:4},'High Density':{body:6,formula:6,heading:8,padding:2,spacing:2,gap:2,line:1.1},'Black and White':{header:'#ffffff',edge:'#000000',ink:'#000000',graphColor:'#000000'},'Color-Coded Topics':{}}
 function format(s=doc.style){
- show('Global formatting',Object.keys(looks).map(k=>btn(k)).join('')+presets('format',format)+'<div style="columns:2;column-gap:30px">'+styleFields(null)+'</div>'+buttons('Save format|Apply style'))
+ show('Global formatting','<h3>Style presets</h3><div class="row presetTools">'+Object.keys(looks).map(k=>btn(k)).join('')+presets('format',format)+'</div><div class="formatGrid">'+styleFields(null)+'</div>'+buttons('Save format|Apply style'))
  all('[data-key]',modal).forEach(n=>{let v=s[n.dataset.key.slice(6)];if(n.type==='checkbox')n.checked=v;else n.value=v})
 }
 for(let k in looks)actions[k]=()=>{format({...base,...looks[k]});modal.dataset.palette=k}
@@ -37,9 +38,10 @@ const sources={
 let pending,rawSource=''
 function importDialog(raw=rawSource,exampleFile=false,expected=null){
  pending=null
- show('Import content','<p>Choose a JSON, Markdown or text file, or paste its contents.</p><input id=upload type=file accept=".json,.md,.txt"><textarea id=raw style="height:22vh">'+esc(raw)+'</textarea>'+'<label>Import mode<select data-key=target><option value="New document">Replace</option><option>Append</option><option>Fill Empty Space</option><optgroup label="Advanced"><option>Selected page</option><option>Selected topic</option><option>Update by ID</option><option>Apply Revision</option></optgroup></select></label><p id=modeHelp></p>'+presetField()+importOptions()+btn('Preview import')+'<div id=report></div>')
+ show('Import content','<label>Choose a JSON, Markdown or text file<input id=upload type=file accept=".json,.md,.txt"></label><label for=raw>Or paste the contents</label><textarea id=raw spellcheck=false>'+esc(raw)+'</textarea>'+'<label>Import mode<select data-key=target><option value="New document">Replace</option><option>Append</option><option>Fill Empty Space</option><optgroup label="Advanced"><option>Selected page</option><option>Selected topic</option><option>Update by ID</option><option>Apply Revision</option></optgroup></select></label><p id=modeHelp class=ui-help></p>'+presetField()+importOptions()+btn('Preview import')+'<div id=report tabindex="-1" aria-live="polite"></div>')
  $('#raw').expectedAI=expected
  const modeField=$('[data-key=target]',modal)
+ modeField.setAttribute('aria-describedby','modeHelp')
  const occupied=boxes().length||doc.pages.some(p=>p.ink?.length)||targetCount()>1
  modeField.value=occupied?'Append':'New document'
  modeField.oninput=()=>modeField.dataset.chosen='yes'
@@ -95,6 +97,14 @@ actions['Preview import']=()=>{
  pending=parse(rawSource)
  $('#report').innerHTML='<h3>'+pending.topics.length+' topics</h3>'+duplicates(pending)+pending.topics.map(t=>'<div>'+esc(t.title)+' · '+t.elements.map(d=>esc(d.type)).join(', ')+'</div>').join('')+btn('Apply import','Apply import','primary')}
  catch(e){$('#report').textContent=e.message+' — source retained above.'}
+ finally{
+   const report=$('#report')
+   if(report?.textContent){
+     report.classList.toggle('failed',!report.querySelector('button'))
+     report.focus({preventScroll:true})
+     report.scrollIntoView({block:'start'})
+   }
+ }
 }
 async function applyImport(a,mode,opts={}){
  if(mode==='Replace')mode='New document'
@@ -269,5 +279,3 @@ function seatSupplement(b,areas,fill){
  }
  return false
 }
-
-

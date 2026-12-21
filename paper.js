@@ -17,7 +17,13 @@ function obstacles(p,items){
 actions['Page numbers']=()=>{
  let v=doc.numbers||defaults
  show('Page numbers',field('Show page numbers',v.enabled,'enabled')+'<div class=split><div id=corners>'+['Top left','Top right','Bottom left','Bottom right'].map(k=>btn(k,'corner '+k,k===v.corner?'on':'')).join('')+'</div><div>'+field('Format',v.format,'format',['1','1/4','Page 1','Page 1 of 4'])+field('Font size (pt)',v.size,'size')+field('Style',v.font,'font',['Regular','Bold','Italic'])+'<label>Color<input type=color data-key=color value="'+esc(v.color)+'"></label>'+field('Inset (px)',v.offset,'offset')+field('Start at',v.start,'start')+field('Skip first page',v.skip,'skip')+field('Mirror even pages',v.alternate,'alternate')+field('Omit placeholders',v.omit,'omit')+field('Use reserved margin',v.reserved,'reserved')+'</div></div><p>Reserved margins may be clipped by your printer. Otherwise Auto-Pack reserves the selected corner.</p>'+btn('Apply numbering'))
- for(let b of all('#corners button'))b.onclick=()=>{all('#corners button').forEach(n=>n.classList.toggle('on',n===b))}
+ for(const b of all('#corners button')){
+   b.setAttribute('aria-pressed',String(b.classList.contains('on')))
+   b.onclick=()=>all('#corners button').forEach(n=>{
+     n.classList.toggle('on',n===b)
+     n.setAttribute('aria-pressed',String(n===b))
+   })
+ }
 }
 actions['Apply numbering']=()=>{
  let v=values();v.corner=$('#corners .on').textContent
@@ -53,6 +59,13 @@ function inkSVG(a){
 function inkDialog(a){
  let v=a||inkDefaults
  show(a?'Edit drawing':'Draw on page',field('Tool',v.kind,'kind',['Line','Horizontal','Vertical','Arrow','Rectangle','Pen','Label'])+field('Label',v.label,'label')+field('Stroke width',v.weight,'weight')+field('Style',v.line,'line',['Solid','Dashed','Dotted','Double'])+'<label>Color<input type=color data-key=color value="'+esc(v.color)+'"></label>'+field('Fill rectangle',v.fill,'fill')+field('Behind topics',v.behind,'behind')+field('Lock position',v.locked,'locked')+'<p>Drag to draw. Hold Shift for a straight axis. Drag a drawing or its endpoints to adjust it. Double-click to edit.</p>'+btn(a?'Apply drawing':'Start drawing','Ink apply','primary')+(a?buttons('Duplicate drawing|Delete drawing'):''))
+ const tool=$('[data-key=kind]',modal)
+ tool.onchange=()=>{
+   $('[data-key=label]',modal).parentElement.hidden=tool.value!=='Label'
+   $('[data-key=fill]',modal).parentElement.hidden=tool.value!=='Rectangle'
+   $('[data-key=line]',modal).parentElement.hidden=tool.value==='Label'
+ }
+ tool.onchange()
  actions['Ink apply']=()=>{
  let opts=values();if(opts.weight<.5||opts.weight>80)return alert('Choose 0.5–80 px')
  modal.close()
@@ -106,4 +119,3 @@ function suggestions(p){
  }
  return (matches.length?'<details><summary>Topics that fit here</summary>'+matches.slice(0,8).join('')+'</details>':'')+(elements.length?'<details><summary>Element moves that fit</summary>'+elements.join('')+'</details>':'')
 }
-

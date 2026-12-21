@@ -50,7 +50,7 @@ actions['Export Content']=()=>{
  $('#exportHelp').textContent=[
  'Includes content, IDs, layout, drawings and revision information. Keep this project open or save a backup before asking for changes. Image references require the original project unless embedded.',
  'Academic content and embedded images for a new import. Layout and revision information are omitted.',
- 'Exact editable project with images, drawings and layout. Restore with File → Open.',
+ 'Exact editable project with images, drawings and layout. Restore with Project → Open.',
  'Portable grouped content, exact geometry, embedded images and typography. Use a native backup for drawings and full project recovery.'
  ][mode.selectedIndex]
  };mode.onchange()
@@ -216,7 +216,7 @@ function reviewRevision(file){
  const name=[item?.data?parent(item).title:'',item?.title||item?.data?.name||item?.data?.type||op.topic?.title||id,op.element?.name||op.element?.type].filter(Boolean).join(' / ')
  return '<div class=revisionRow><input type=checkbox aria-label="Change '+(i+1)+'" '+(op.operation.startsWith('remove')?'':'checked')+'><details><summary>'+esc(key+' · '+name)+'</summary><pre>'+esc(JSON.stringify({previous,proposed:op},null,2))+'</pre></details></div>'
  })
- host.innerHTML='<h3>Review changes</h3><p>'+Object.entries(counts).map(([k,v])=>v+' '+k).join(' · ')+' · '+(boxes().flatMap(b=>b.elements).length-ids.size)+' existing elements unchanged</p><div class=row>'+buttons('Select All|Deselect All')+'</div><div id=revisionList>'+entries.join('')+'</div>'+field('After revision',ops.some(o=>o.operation==='updateLayout')?revisionLayouts[1]:revisionLayouts[0],'afterRevision',revisionLayouts)+'<div class=row>'+btn('Preview Changes','Show revision')+btn('Apply Selected Changes','Commit revision','primary')+btn('Cancel','Close')+'</div><p id=revisionStatus role=status></p><div id=revisionPreview></div>'
+ host.innerHTML='<h3>Review changes</h3><p>'+Object.entries(counts).map(([k,v])=>v+' '+k).join(' · ')+' · '+(boxes().flatMap(b=>b.elements).length-ids.size)+' existing elements unchanged</p><div class=row>'+buttons('Select All|Deselect All')+'</div><div id=revisionList>'+entries.join('')+'</div>'+field('After revision',ops.some(o=>o.operation==='updateLayout')?revisionLayouts[1]:revisionLayouts[0],'afterRevision',revisionLayouts)+'<div class=row>'+btn('Preview Changes','Show revision')+btn('Apply Selected Changes','Commit revision','primary')+'</div><p id=revisionStatus role=status></p><div id=revisionPreview></div>'
  const checks=all('.revisionRow input',host),status=$('#revisionStatus'),preview=$('#revisionPreview')
  function changed(){preview.replaceChildren();status.textContent=checks.filter(n=>n.checked).length+' of '+ops.length+' selected'}
  host.onchange=changed;changed()
@@ -231,7 +231,7 @@ function reviewRevision(file){
  doc=copy(old);applyOperations(chosen,values().afterRevision);draw()
  const issues=validate()
  status.textContent=chosen.length+' selected · '+issues.length+' layout warnings · '+typeSummary()
- if(!commit){miniatures(preview,300);preview.scrollIntoView({block:'nearest'})}
+ if(!commit){miniatures(preview,300);preview.scrollIntoView({block:'start'})}
  else if(!issues.length||confirm(status.textContent+'. Apply these changes?'))next=doc
  }catch(e){status.textContent=e.message}
  finally{doc=old;draw();audit()}

@@ -19,7 +19,7 @@
  header strong{display:flex;align-items:center;gap:8px;letter-spacing:-.35px}
  #title{width:175px;background:#222833;color:#eef3fc}
  #status{color:#a0afc5;max-width:155px}
- nav .tools,nav button,.remove button{display:flex;align-items:center}
+ nav button,.remove button{display:flex;align-items:center}
 
 
 
@@ -29,11 +29,9 @@
  button:hover,.on,button[aria-pressed=true]{color:#89f0d6;background:#193e3c;border-color:#387a71}
  button:disabled{opacity:.38;cursor:default}
  nav{background:#1e242e;padding:6px 12px;gap:8px;border-color:#353e4d}
- nav .tools{gap:2px;padding-right:8px;border-right:1px solid #414957}
  nav button{gap:6px;background:transparent;padding:6px 8px;font-size:12px}
  nav svg{color:#b3c4d9}
  #zoom{width:54px;justify-content:center;background:#141923}
- nav [data-cmd="Export PDF"]{margin-left:auto;background:#2b3543}
  aside,dialog{background:#1b202a;color:#dce3ee}
  article{background:#10141b;box-shadow:inset 0 0 0 1px #333b48}
  .page,#measure{color-scheme:light;color:#111;background:#fff}
@@ -47,7 +45,7 @@
  .remove button:hover{background:#a62d40;color:white}
  dialog{border:1px solid #404959}dialog::backdrop{background:#060910ab}
  footer{border-top:1px solid #333c49}
- @media(max-width:1150px){#status{display:none}nav{gap:3px}nav button{padding:6px 5px}nav .tools{padding-right:4px}}
+ @media(max-width:1150px){#status{display:none}nav{gap:3px}nav button{padding:6px 5px}}
 }
 
 @media screen{
@@ -63,7 +61,6 @@
  .budget button{margin-top:6px}
  .placeholder{color:#ffcc80;font-weight:600}
  #promptMode{border-bottom:1px solid #3a4556;margin-bottom:12px}
- #promptMode select{width:68%}
  #promptMode p{color:#afc4dc}
 }
 
@@ -181,10 +178,8 @@
  .imageGrip{transform:translate(-50%,-50%);bottom:auto;right:auto;z-index:8;border-radius:2px}
  .el:has(.imageGrip){z-index:7}
  .promptGrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr);gap:24px}
- dialog:has(#promptBody:not([hidden])){width:940px}
  .promptGrid section+section{position:sticky;top:0;align-self:start}
  #promptMode p{color:#aebfd3;line-height:1.5}
- #promptMode select{width:68%}
  #promptBody #prompt{height:16vh;font:12px/1.4 Consolas,monospace;overflow:auto}
  #promptBody #notes{height:23vh;line-height:1.45;margin-bottom:9px}
  .promptGroup{margin-top:13px;border-top:1px solid #435061;padding-top:12px}
@@ -243,7 +238,6 @@
  #workspace svg{display:block}
  .drop{position:relative;border:0}
  .drop summary{padding:6px 9px;border:1px solid #424f60;border-radius:6px;cursor:pointer}
- .drop summary:after{content:'⌄';color:#91dcca}
  .drop>div{position:absolute;top:100%;right:0;z-index:80;background:#222b37;border:1px solid #495465;box-shadow:0 12px 32px #0007;border-radius:8px;padding:6px;width:220px;max-height:65vh;overflow:auto}
  #workspace .drop>div{left:0;right:auto}
  .drop button{display:block;text-align:left;width:100%;border:0}
@@ -278,9 +272,6 @@
 @media print{#formatPanel{display:none!important}}
 
 @media screen{
- dialog:has(#aiTask):has(#promptBody){position:fixed;inset:6vh 2vw auto auto;margin:0;width:min(680px,94vw);max-height:88vh;overflow:auto;z-index:110;border-radius:14px;padding:20px;box-shadow:0 16px 60px #0009}
- .aiHeading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
- .aiHeading h2{margin:0}
  #promptMode label{font-weight:600}
  #promptMode select{width:72%;font-weight:400}
  #targetPath{padding:9px 12px;border-left:3px solid #71d7bf;background:#152f32;color:#9aefdb;overflow-wrap:anywhere}
@@ -295,4 +286,4 @@
  @media(max-width:740px){#promptBody .promptGrid{grid-template-columns:1fr}#promptBody .promptGrid section+section{position:static}}
 }
 
-@media screen{#promptMode input[type=search]{width:100%}#promptMode>button{margin-bottom:9px}#promptBody label{line-height:1.3}#promptBody select{min-width:0}}
+@media screen{#promptMode input[type=search]{width:100%}#promptBody label{line-height:1.3}#promptBody select{min-width:0}}

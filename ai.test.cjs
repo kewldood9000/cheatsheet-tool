@@ -12,7 +12,7 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  const cmd=k=>p.evaluate(k=>actions[k](),k)
  const open=()=>cmd('Generate AI Prompt')
  const task=t=>p.selectOption('#aiTask',t)
- const target=id=>p.selectOption('#aiTarget',id)
+ const target=async id=>{await p.click('#aiSearch');await p.fill('#aiSearch',id);await p.locator('.ai-target-row[data-target="'+id+'"]').click();await p.waitForFunction(id=>document.querySelector('#aiCommitted').dataset.target===id,id)}
  const field=(k,v)=>p.selectOption('[data-key="'+k+'"]',v)
  const prompt=()=>p.inputValue('#prompt')
  const sheet=()=>p.evaluate(()=>JSON.stringify(doc))
@@ -59,7 +59,7 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  await select('part')
  const before=await sheet(),other=await snap('second')
  await open()
- assert.equal(await p.inputValue('#aiTarget'),'part')
+ assert.equal(await p.getAttribute('#aiCommitted','data-target'),'part')
  assert.match(await p.innerText('#targetPath'),/Page 1.*RC response.*Sub-box.*Time constant/)
  await task('edit')
  await p.fill('#notes','only this answer')
@@ -146,7 +146,7 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  assert.equal(exported.targets.length,4)
  assert((await prompt()).includes('Selected-context.json'))
  await p.evaluate(()=>{choose(boxes()[0]);choose(boxes()[1],false,true)})
- assert.equal(await p.inputValue('#aiTarget'),'@multiple')
+ assert.equal(await p.getAttribute('#aiCommitted','data-target'),'@multiple')
  await task('reference');await field('purpose','Style only')
  const multi=await p.evaluate(()=>selection.slice())
  const untouched=await p.evaluate(()=>JSON.stringify(boxes().slice(2)))
@@ -154,9 +154,9 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  assert.equal(untouched,await p.evaluate(()=>JSON.stringify(boxes().slice(2))))
  await open()
  await p.evaluate(()=>choose(boxes()[0].elements[0]))
- assert.equal(await p.inputValue('#aiTarget'),await p.evaluate(()=>selected().id))
+ assert.equal(await p.getAttribute('#aiCommitted','data-target'),await p.evaluate(()=>selected().id))
  await task('edit')
- const old=await response([{operation:'updateElement',elementId:await p.inputValue('#aiTarget'),changes:{latex:'x'}}])
+ const old=await response([{operation:'updateElement',elementId:await p.getAttribute('#aiCommitted','data-target'),changes:{latex:'x'}}])
  await p.evaluate(()=>{doc.title='Another revision';refresh()})
  assert.equal(await p.locator('#prompt').count(),0)
  assert.match(await review(old),/out of date/)
@@ -167,3 +167,4 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  console.log('AI selection, study fixtures, native updates, validation, consolidation and undo passed')
  }finally{await browser.close()}
 })()
+

@@ -3,9 +3,9 @@ const papers={Letter:[8.5,11],Legal:[8.5,14],A4:[210/25.4,297/25.4],A3:[297/25.4
 function setup(reset=false){
  const m=reset?fresh().margins:doc.margins
  const size=Object.keys(papers).find(k=>Math.abs(papers[k][0]-Math.min(doc.width,doc.height))<.01)||'Letter'
- show('Page setup','<div class=split><section>'+field('Paper',reset?'Letter':size,'paper',Object.keys(papers))+field('Orientation',!reset&&doc.width>doc.height?'Landscape':'Portrait','orientation',['Portrait','Landscape'])+field('Target pages',reset?1:targetCount(),'count')+
+ show('Page setup','<div class=split><section><h3>Paper and pages</h3>'+field('Paper',reset?'Letter':size,'paper',Object.keys(papers))+field('Orientation',!reset&&doc.width>doc.height?'Landscape':'Portrait','orientation',['Portrait','Landscape'])+field('Target pages',reset?1:targetCount(),'count')+
  field('Page numbers',!reset&&!!doc.numbers?.enabled,'enabled')+field('Position',reset?'Bottom right':doc.numbers?.corner||defaults.corner,'corner',['Top left','Top right','Bottom left','Bottom right'])+
- '</section><section><strong>Printer margins (inches)</strong>'+field('Set all','','all')+m.map((n,i)=>field(['Top','Right','Bottom','Left'][i],n,'margin'+i)).join('')+'</section></div><p>Extra pages with content remain editable until emptied.</p>'+btn('Apply Changes','Apply page setup','primary')+btn('Reset Defaults','Reset paper'))
+ '</section><section><h3>Margins in inches</h3>'+field('Set all','','all')+m.map((n,i)=>field(['Top','Right','Bottom','Left'][i],n,'margin'+i)).join('')+'</section></div><p>Extra pages with content remain editable until emptied.</p>'+btn('Apply Changes','Apply page setup','primary')+btn('Reset Defaults','Reset paper'))
  $('[data-key=all]',modal).oninput=e=>all('[data-key^=margin]',modal).forEach(n=>n.value=e.target.value)
 }
 actions['Reset paper']=()=>setup(true)
@@ -78,10 +78,13 @@ function settings(config={style:doc.style,layout:layoutOf(),mode:doc.mode},name=
  field('Packing',config.mode,'mode',modes)+field('Density',l.density,'density',['Comfortable','Standard','Compact','Maximum','Custom'])+
  field('Topic gap (px)',s.gap,'gap')+field('Element gap (px)',s.spacing,'spacing')+field('Padding (px)',s.padding,'padding')+
  field('Grid',grid,'grid')+field('Snap',snap,'snap')+field('Map cell (px)',sensitivity,'sensitivity',[2,4,8,16])+
- '</section></div><p id=typeInfo></p><div class=row>'+btn('Apply Layout','Review settings','primary')+buttons('Save Layout Preset|Set as Default|Reset Defaults')+'</div><p id=layoutStatus></p>')
+ '</section></div><p id=typeInfo></p><div class=row>'+btn('Review layout','Review settings','primary')+buttons('Save Layout Preset|Set as Default|Reset Defaults')+'</div><p id=layoutStatus></p>')
  $('#typeInfo').textContent='Body '+s.body+' pt · Formulas '+s.formula+' pt · Minimum '+s.minimum+' pt. Presets include formatting. Change type sizes in Format.'
  bindColumns(modal)
  const get=k=>$('[data-key="'+k+'"]',modal)
+ const preset=get('layoutPreset')
+ preset.setAttribute('aria-describedby','typeInfo')
+ preset.parentElement.after($('#typeInfo'))
  get('layoutPreset').value=name
  get('layoutPreset').onchange=e=>settings(presetList().get(e.target.value),e.target.value)
  get('density').onchange=e=>{
@@ -117,19 +120,43 @@ function setupHints(){
  'Export PDF':'Open the print dialog to print or save a PDF.',
  'Add topic':'Create a topic with independently editable elements.',
  'Add page':'Add another printable page.',Save:'Save a portable project · Ctrl+S',Undo:'Undo the last change · Ctrl+Z',Redo:'Restore an undone change · Ctrl+Shift+Z',
- '+':'Increase canvas zoom','-':'Decrease canvas zoom','Import Content':'Preview a JSON, Markdown or text import.','Generate AI Prompt':'Create instructions for a study conversation.'
+ '+':'Increase canvas zoom','−':'Decrease canvas zoom','Import Content':'Preview a JSON, Markdown or text import.','Generate AI Prompt':'Create instructions for a study conversation.'
  }
+ Object.assign(tips,{
+ 'Fit limits':'Set minimum type size, packing gap and target pages for automatic formatting.',
+ 'Text and formula sizes':'Adjust document text and formula sizes relative to their original values.',
+ Formatting:'Set document fonts, colors and text styles.',
+ 'Layout settings':'Adjust columns, margins between boxes, reading order and packing.',
+ 'Page setup':'Choose paper, orientation, page count and printable margins.',
+ 'Page numbers':'Choose where page numbers appear.',
+ 'Fix all overflow':'Repair overflowing content on every page. Locked items stay fixed.',
+ 'Select document':'Return to document-wide formatting.'
+ })
  const tip=document.createElement('div');tip.id='hint';tip.hidden=true;tip.role='tooltip';document.body.append(tip)
  let timeout
  function hide(){clearTimeout(timeout);tip.hidden=true}
- for(const b of all('nav button,#file button,#workspace button')){
- const t=tips[b.dataset.cmd];if(!t)continue
- b.dataset.hint=t;b.removeAttribute('title');b.setAttribute('aria-description',t)
- b.onfocus=b.onmouseenter=()=>{hide();timeout=setTimeout(()=>{
- if(!b.getClientRects().length)return
- let r=b.getBoundingClientRect();tip.textContent=b.getAttribute('aria-description')||t;tip.hidden=false
- tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,r.left))+'px';tip.style.top=r.bottom+7+'px'
- },380)}
- b.onblur=b.onmouseleave=b.onpointerdown=hide
+ function describe(b){
+   const t=tips[b.dataset.cmd]||(b.hasAttribute('popovertarget')?'Edit styles and layout for the current selection.':'')
+   if(t&&!b.dataset.hint){b.dataset.hint=t;b.setAttribute('aria-description',t)}
+   const description=b.getAttribute('aria-description')||t
+   // A refreshed control can regain a native tooltip. Only one surface should describe it.
+   if(description)b.removeAttribute('title')
+   return description
  }
+ for(const b of all('nav button,header button'))describe(b)
+ function revealHint(e){
+   const b=e.target.closest('nav button,header button,#treeTools button')
+   if(!b||b.contains(e.relatedTarget))return
+   const t=describe(b);if(!t)return
+   hide();timeout=setTimeout(()=>{
+     if(!b.isConnected||!b.getClientRects().length)return
+     const r=b.getBoundingClientRect()
+     tip.textContent=t;tip.hidden=false
+     tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-6,r.left))+'px'
+     tip.style.top=Math.max(6,r.bottom+tip.offsetHeight+10>innerHeight?r.top-tip.offsetHeight-7:r.bottom+7)+'px'
+   },380)
+ }
+ for(const name of ['focusin','pointerover'])document.addEventListener(name,revealHint)
+ for(const name of ['focusout','pointerdown','scroll','keydown','click'])document.addEventListener(name,hide,true)
+ document.addEventListener('pointerout',e=>{if(!e.target.closest('button')?.contains(e.relatedTarget))hide()})
 }

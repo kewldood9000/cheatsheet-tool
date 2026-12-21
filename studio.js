@@ -31,8 +31,9 @@ function navigate(){
  return branch(sectionKey(p,name),btn(name||'Ungrouped','group:'+list[0].id),list.map(b=>branch(b.id,row(b),b.elements.map(e=>row(e)).join(''))).join(''))
  }).join(''))).join('')
  if(searchTerm)tree=objects().filter(o=>searchable(o).toLowerCase().includes(searchTerm.toLowerCase())).map(o=>row(o,(o.title||o.data?.type)+' · '+searchable(o).slice(0,55))).join('')||'No matches'
- else tree=branch('root','<strong>Document</strong>',tree)
+ else tree=branch('root',btn('Document','Select document',selection.length?'':'on'),tree)
  $('#outline').innerHTML=(excess()?'<div class=budget>'+pageSummary()+btn('Remove empty placeholders')+'</div>':'')+tree
+ for(const n of all('#outline button.on'))n.setAttribute('aria-current','true')
  if(thumbs)miniatures($('#thumbs'),170,true)
 }
 function searchable(o){
@@ -54,7 +55,9 @@ function miniatures(host,width,link=false){
  outer.className='mini';outer.style.cssText='width:'+width+'px;height:'+width*doc.height/doc.width+'px'
  outer.append(clone);host.append('Page '+(i+1),outer)
  if(link)outer.onclick=()=>choose(p,true)
- }}
+ }
+ if(host.closest('dialog'))fitDialogPages(host,width)
+}
 function layoutMetrics(warnings){
  const pages=doc.pages.filter(p=>p.boxes.length||p.ink?.length),list=boxes(),items=list.flatMap(b=>b.elements)
  const usable=sum(pages.map(p=>safe(p).w*safe(p).h)),boxed=sum(list.map(b=>b.w*b.h))
@@ -68,7 +71,7 @@ function propose(fn,view,automatic){
  const metrics=layoutMetrics(alerts)
  const before=doc,orig=selection.slice()
  show('Review layout','<div class=row>'+btn('Apply layout','Apply layout','primary')+btn('Cancel','Close')+'<span id=delta></span></div><div class="split compare"><div>Before<div id=before></div></div><div>Proposed<div id=after></div></div></div>')
- const width=Math.min(340,innerWidth*.4)
+ const width=Math.min(340,Math.max(108,Math.floor((innerWidth-100)/2)))
  miniatures($('#before'),width)
  const pagesRoot=$('#pages'),savedNodes=[...pagesRoot.childNodes],paper=$('#paper').textContent
  try{
@@ -179,7 +182,7 @@ function startStudio(){
  let name=prompt('Section name · blank to ungroup',a[0].section||'')
  if(name!==null)change(()=>a.forEach(b=>b.section=name.trim()))},
  Thumbnails:()=>{thumbs=!thumbs;$('#thumbs').hidden=!thumbs;navigate()},
- 'Interface size':()=>{show('Interface size','<label>Controls (%)<input type=range min=80 max=150 step=5 id=uiSize></label><output></output>')
+ 'Interface size':()=>{show('Interface size','<label for=uiSize>Interface scale</label><div class="scaleControl"><input type=range min=80 max=150 step=5 id=uiSize><output for=uiSize></output></div><p class=ui-help>Changes take effect immediately. Page size and printed text stay the same.</p>')
  let s=$('#uiSize');s.value=100*Number(document.body.style.getPropertyValue('--ui')||1)
  s.oninput=()=>{document.body.style.setProperty('--ui',s.value/100);$('output',modal).textContent=s.value+'%';try{localStorage.setItem('ui-size',s.value)}catch{}};s.oninput()}
  })
@@ -202,13 +205,7 @@ function startStudio(){
  e.preventDefault();let b=find(key.slice(6)),a=b.section?members(b):parent(b).boxes.filter(t=>!t.section)
  selection=a.map(t=>t.id);reveal(b);refresh();node(b).scrollIntoView({block:'nearest'})
  }
- for(let [aside,k,dir] of [[$('aside'),'left',1],[$('#editor'),'right',-1]]){
- let grip=document.createElement('div');grip.className='grip';grip.title='Resize panel'
- if(dir===1)aside.after(grip);else aside.before(grip)
- grip.onpointerdown=e=>{let w=aside.offsetWidth;grip.setPointerCapture(e.pointerId)
- grip.onpointermove=t=>$('main').style.setProperty('--'+k,Math.max(188,Math.min(innerWidth*.39,w+dir*(t.clientX-e.clientX)))+'px')
- grip.onlostpointercapture=()=>grip.onpointermove=null}
- }
+ setupPanels()
  let art=$('article');art.addEventListener('scroll',()=>requestAnimationFrame(utilization))
  art.addEventListener('wheel',e=>{
  if(!e.ctrlKey)return;e.preventDefault()

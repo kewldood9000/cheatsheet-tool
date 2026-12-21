@@ -39,9 +39,14 @@ function expandImage(o){
  const panel=$('#imagePanel'),mark=document.createComment('image')
  panel.before(mark)
  show('Edit image','<div id=imageEdit></div>')
- $('#imageEdit').append(panel,$('#pendingBar'))
+ const bar=$('#pendingBar'),row=$('.row',bar)
+ $('#imageEdit').append(panel)
+ $('.ui-dialog-foot',modal).append(bar)
+ $('[data-cmd="Reset selection"]',row).hidden=true
+ row.insertAdjacentHTML('afterbegin',btn('Cancel','Close'))
  modal.addEventListener('close',()=>{mark.replaceWith(panel);refresh()},{once:true})
  updateImagePreview(o)
+ focusSurface(modal)
 }
 function updateImagePreview(o){
  const host=$('#imageEdit')
@@ -50,7 +55,7 @@ function updateImagePreview(o){
  const img=node(o).querySelector('img')?.cloneNode()
  if(img){img.style.width=Math.min(o.w,650)+'px';host.prepend(img)}
 }
-const fieldNames={body:'Body (pt)',heading:'Heading (pt)',formula:'Formula (pt)',minimum:'Minimum (pt)',line:'Line height',paragraph:'Paragraph gap',spacing:'Element gap',gap:'Topic gap',borderStyle:'Border style',edge:'Border color',header:'Header color',ink:'Text color',cell:'Cell padding',names:'Formula names',graphColor:'Graph color',align:'Alignment'}
+const fieldNames={font:'Font',padding:'Padding (px)',border:'Border (px)',background:'Background',scale:'Scale',body:'Body (pt)',heading:'Heading (pt)',formula:'Formula (pt)',minimum:'Minimum (pt)',line:'Line height',paragraph:'Paragraph gap',spacing:'Element gap',gap:'Topic gap',borderStyle:'Border style',edge:'Border color',header:'Header color',ink:'Text color',cell:'Cell padding',names:'Formula names',graphColor:'Graph color',align:'Alignment'}
 function localStyles(o){
  const keys=['font','line','ink','scale','align']
  if(o.data){

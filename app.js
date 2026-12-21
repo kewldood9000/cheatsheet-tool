@@ -4,7 +4,7 @@ const buttons=names=>names.split('|').map(x=>btn(x)).join('')
 const field=(name,v,k=name,options=null)=>'<label>'+esc(name)+(options?'<select data-key="'+k+'">'+options.map(x=>'<option '+(String(x)===String(v)?'selected':'')+'>'+esc(x)+'</option>').join('')+'</select>':'<input data-key="'+k+'" type="'+(typeof v==='boolean'?'checkbox':typeof v==='number'?'number" step="any':'text')+'" value="'+esc(v)+'" '+(v===true?'checked':'')+'>')+'</label>'
 const val=n=>n.type==='checkbox'?n.checked:n.type==='number'?Number(n.value):n.value
 let undo=[],redo=[],clip=[],timer,backup,drag,alerts=[],msg='',fold=new Set()
-function notice(v){msg=v;$('#status').textContent=v}
+function notice(v){msg=v;$('#status').textContent=v;$('#status').title=v;$('#status').classList.toggle('bad',/failed|unavailable|could not/i.test(v))}
 function download(name,v){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([typeof v==='string'?v:JSON.stringify(v,null,2)],{type:'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 }
@@ -30,7 +30,7 @@ function inspect(){
  let html='<h2>'+(d?esc(d.type):b?'Topic box':o?'Page':'Document')+'</h2>'
  if(!o||o.boxes){
  html+=o?field('Page name',o.title,'title'):''
- html+='<p>'+pageSummary()+'<br>'+doc.width+' × '+doc.height+' inches</p>'
+ html+=workspaceSummary(o)
  }else{
  html+='<fieldset style="padding:0;border:0" '+(locked(o)?'disabled':'')+'>'
  if(b===o)html+=field('Topic',o.title,'title')+groupTools(b)+field('Section',b.section,'section')+'<details><summary>＋ Add content</summary><div class=row>'+Object.keys(types).map(t=>btn('+ '+t,'add:'+t)).join('')+'</div></details>'
@@ -40,10 +40,10 @@ function inspect(){
  for(let [k,v] of Object.entries(types[d.type])){
  if(d.type==='table'&&!['title','example'].includes(k)||['points','curves'].includes(k))continue
  let value=d[k]
- if(k==='src'){html+='<input type=file id=asset accept="image/*">';continue}
+ if(k==='src'){html+='<label>Image file<input type=file id=asset accept="image/*"></label>';continue}
  if(['display','grid','stem','ratio','crop'].includes(k))continue
- else if(typeof v==='boolean'||typeof v==='number')html+=field(k,value,'data.'+k)
- else html+='<div>'+k+(Array.isArray(v)?(['rows','points','widths'].includes(k)?' · JSON':' · one per line'):'')+'</div><textarea data-key="data.'+k+'">'+esc(Array.isArray(v)?(['rows','points','widths'].includes(k)?JSON.stringify(value):value.join('\n')):value)+'</textarea>'
+ else if(typeof v==='boolean'||typeof v==='number')html+=field(({xMin:'X minimum',xMax:'X maximum',yMin:'Y minimum',yMax:'Y maximum'})[k]||k,value,'data.'+k)
+ else html+='<div class="editorLabel">'+esc(k==='latex'?'LaTeX source':k.replace(/([a-z])([A-Z])/g,'$1 $2'))+(Array.isArray(v)?(['rows','points','widths'].includes(k)?' · JSON':' · one per line'):'')+'</div><textarea aria-label="'+esc(k)+'" data-key="data.'+k+'">'+esc(Array.isArray(v)?(['rows','points','widths'].includes(k)?JSON.stringify(value):value.join('\n')):value)+'</textarea>'
  }
  }
  html+='</fieldset>'
@@ -51,6 +51,9 @@ function inspect(){
  let removal=o?'<div class="remove">'+toolIcon('Delete','Delete '+(selection.length>1?'selection':o.boxes?'page':b===o?'topic':'element'),true)+'</div>':''
  if(selection.length>1)html='<h2>'+selection.length+' selected</h2>'+(o.elements?btn('Assign section','Group topics'):'')
  $('#editor').innerHTML=html+removal
+ const heading=$('#editor h2')
+ heading.prepend(Object.assign(document.createElement('small'),{textContent:'Inspector'}))
+ if(o&&locked(o))heading.append(Object.assign(document.createElement('span'),{textContent:'Locked'}))
  renderFormatPanel(o)
  if(d&&selection.length===1){writingTools(o);if($('#matrixEditor'))matrixEditor(o)}
  bindInspector(o)
@@ -62,7 +65,7 @@ function audit(){
  all('canvas',$('#pages')).forEach(n=>n.remove())
  $('#issues').innerHTML='<h3>'+alerts.length+' layout issues</h3>'+alerts.map(([id,m])=>btn(m+' · '+(find(id).title||find(id).data?.type||'topic'),'select:'+id)).join('')+(heat?'<h3>Estimated whitespace</h3>Blue outside · amber inside<br>Line bounds, math and graphic footprints. Spacing excluded from recovery estimate.'+doc.pages.map((p,i)=>'<p>P'+(i+1)+' · '+analyze(p)+'</p>'+suggestions(p)).join(''):'')
  refreshPreview?.()
- $('footer').textContent=pageSummary()+'　/　'+boxes().length+' topics　/　'+sum(boxes().map(b=>b.elements.length))+' elements　 ·　 '+alerts.length+' issues　 ·　 '+Math.round(zoom*100)+'%　 ·　 Ctrl-click to multi-select　 ·　 Drag blank workspace to pan'
+ workspaceFooter()
 }
 function refresh(){
  grid=doc.view?.grid??false;snap=doc.view?.snap??true;sensitivity=doc.view?.sensitivity??4
@@ -261,4 +264,3 @@ document.onpointerup=e=>{
  remember(state.old);refresh()
 }
 async function ready(){await Promise.all([document.fonts.ready,...all('#pages img').map(i=>i.decode().catch(()=>{}))])}
-

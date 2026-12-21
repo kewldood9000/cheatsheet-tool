@@ -41,16 +41,8 @@ function selectionContext(){
  })})
 }
 function buildToolbar(){
- const menu=(title,items)=>'<details class=drop><summary>'+title+'</summary><div>'+items+'</div></details>'
- $('#file').innerHTML=menu('Project',btn('New project','New')+btn('Open project / restore backup','Open')+btn('Save project to file','Save')+btn('Save project as…','Save As'))+
- btn('Import','Import Content')+menu('Export',btn('JSON / project backup','Export Content')+btn('Print / PDF','Export PDF'))+ai
- $('#workspace').innerHTML=toolIcon('Undo')+toolIcon('Redo')+menu('Tools',buttons('Add page|Add topic|New topic group|Drawing|Copy|Paste|Duplicate|Find and replace|Whitespace|Validate|Preview|Interface size|Help'))+
- toolIcon('−','Zoom out')+'<button title="Fit width" aria-label="Fit width" data-cmd="Fit width" id="zoom"></button>'+toolIcon('+','Zoom in')
- function close(except){all('.drop').forEach(m=>{if(m!==except)m.open=false})}
- document.addEventListener('click',e=>close(e.target.closest('.drop summary')?.parentElement))
- document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('.drop[open]')){close();e.stopImmediatePropagation()}},true)
  const size=(name,key)=>'<label>'+name+' <input type=number step="0.1" id="quick'+key+'" aria-label="'+name+' size" placeholder="Mixed"></label>'
- $('nav').innerHTML='<div id=scope aria-live=polite></div><div id=parents></div><div class=tools id=sizes>'+size('Text','body')+size('Formula','formula')+'<small id=unit></small></div><div id=formatTools></div><div class=tools>'+['Auto-Pack','Auto-Fill','Auto-Cram'].map(k=>toolIcon(k,k,true)).join('')+btn('Limits','Fit limits')+'</div><div id=marks></div>'
+ mountWorkspace(size)
  for(const key of ['body','formula']){
  const n=$('#quick'+key)
  n.onblur=()=>syncToolbar()
@@ -103,10 +95,9 @@ function applyQuickSize(key,input){
 function syncToolbar(){
  $('#zoom').textContent=Math.round(zoom*100)+'%'
  $('[data-cmd="Whitespace"]').setAttribute('aria-pressed',heat)
- for(let [cmd,stack] of [['Undo',undo],['Redo',redo]])$('#workspace [data-cmd="'+cmd+'"]').disabled=!stack.length
+ for(let [cmd,stack] of [['Undo',undo],['Redo',redo]])$('header [data-cmd="'+cmd+'"]').disabled=!stack.length
  const {kind,label,targets,page}=selectionScope(),global=kind==='document',o=targets[0]
- $('#scope').textContent=label;$('#scope').title=label+' · Click outside the paper for document settings'
- $('#parents').innerHTML=targets.length===1&&page&&page!==o?(o.data?btn('↑ Box','select:'+parent(o).id):'')+btn('↑ Page','select:'+page.id):''
+ updateScope(kind,label,page,o)
  $('#unit').textContent=global?'Δ pt':'pt'
  for(const key of ['body','formula']){
  const n=$('#quick'+key),values=global?[adjustment()[key==='body'?'text':'formula']]:kind==='missing'?[]:sizeTargets(targets,key).filter(t=>!containsLock(t)).map(t=>points(t,key))
@@ -119,21 +110,25 @@ function syncToolbar(){
  for(const cmd of ['Auto-Pack','Auto-Cram','Auto-Fill']){
  const b=$('nav [data-cmd="'+cmd+'"]')
  const reason=global?'':!o||targets.every(locked)?'Select an unlocked object.':''
- b.disabled=!!reason;b.title=reason||b.dataset.hint||cmd
+ b.disabled=!!reason
  if(reason)b.setAttribute('aria-description',reason)
  else if(b.dataset.hint)b.setAttribute('aria-description',b.dataset.hint)
  }
+ scheduleWorkspace()
 }
 function renderFormatPanel(o){
  const root=$('#formatPanel'),multi=selection.length>1
  root.ontoggle=null
  if(root.matches(':popover-open'))root.hidePopover()
  $('#marks').replaceChildren()
- $('#formatTools').innerHTML=o?'<button popovertarget="formatPanel">Style & layout</button>':
- btn('Styles','Formatting')+btn('Type options','Text and formula sizes')+btn('Layout','Layout settings')+buttons('Page setup|Page numbers')+btn('Tighten boxes','Auto-Fit')
+ $('#formatTools').innerHTML=o?'<button popovertarget="formatPanel">Style &amp; layout</button>':
+ workspaceMenu('Format',btn('Styles','Formatting')+btn('Text and formula sizes'))+
+ workspaceMenu('Layout',btn('Columns and spacing','Layout settings')+buttons('Page setup|Page numbers'))
+ $('#autoFit').hidden=!!o
  root.replaceChildren()
  if(!o)return
- let html='<div class=row><strong>'+esc(selectionScope().label)+'</strong><button popovertarget="formatPanel" popovertargetaction="hide">Close</button></div>'
+ root.setAttribute('aria-label','Style and layout')
+ let html='<div class="row panelHeading"><strong>'+esc(selectionScope().label)+'</strong><button popovertarget="formatPanel" popovertargetaction="hide">Close</button></div>'
  if(!multi&&!o.boxes)html+=field('Locked',o.locked,'locked')
  html+='<fieldset '+(!multi&&locked(o)?'disabled':'')+'>'
  if(!multi){
@@ -145,7 +140,7 @@ function renderFormatPanel(o){
  html+=frameControls(o)
  if(o.data.type==='table')html+='<div id=widths></div>'
  if(o.data.type==='formula')html+=field('Display equation',o.data.display,'data.display')
- if(o.data.type==='graph')for(const k of ['ratio','grid','stem'])html+=field(k,o.data[k],'data.'+k)
+ if(o.data.type==='graph')for(const [k,label] of Object.entries({ratio:'Aspect ratio',grid:'Show grid',stem:'Stem plot'}))html+=field(label,o.data[k],'data.'+k)
  }
  if(!o.boxes){
  const dest=o.data?boxes():doc.pages
