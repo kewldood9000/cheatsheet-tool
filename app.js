@@ -126,23 +126,9 @@ function paste(){
  if(o.elements)o.foundation=false;renew(o);insert(o);ids.push(o.id)
  }selection=ids})
 }
-function tightenDocument(){
- propose(()=>{
- check(boxes().length,'Add a topic first.')
- measurements=new Map()
- try{
- const list=boxes().filter(b=>!anchored(b)&&!locked(b))
- batchTighten(list)
- list.forEach(b=>fit(b,'fit'))
- }finally{measurements=null}
- })
-}
 Object.assign(actions,{
  'Remove empty placeholders':()=>change(()=>{doc.pages=doc.pages.filter((p,i)=>i<targetCount()||p.boxes.length||p.ink?.length);if(!excess())delete doc.targetPages}),
  'Add page':()=>change(()=>insert(page())),'Add topic':()=>change(()=>insert(box())),
- 'Fit element':()=>change(()=>{tighten(selected())}),
- 'Fit box':()=>change(()=>fit(currentBox(),'fit')),'Repack box':()=>change(()=>fit(currentBox())),
- 'Auto-Fit':tightenDocument,
  'Whitespace':()=>{heat=!heat;audit();$('#issues').scrollIntoView({block:'nearest'})},
  Validate:()=>{audit();$('#issues').scrollIntoView({block:'nearest'});if(!alerts.length)notice('No layout issues')},
  Undo:()=>historyStep(undo,redo),Redo:()=>historyStep(redo,undo),

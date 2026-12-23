@@ -199,36 +199,16 @@ function fitScoped(t,state,before){
  draw()
  return validate().filter(([id,m])=>m!=='Empty topic'&&(affected.has(id)||!before.has(JSON.stringify([id,m]))))
  }
- function refit(b){
- const p=parent(b),safeArea=safe(p),used=obstacles(p,p.boxes.filter(x=>x!==b))
- const cols=columnWidth(b,p)
- const original=copy(b)
- for(const w of new Set([b.w,cols,safeArea.w/3,safeArea.w/2,safeArea.w])){
- if(w>safeArea.w+.01)continue
- Object.assign(b,copy(original))
- fit(b,'pack',false,w,true)
- const inner=room(b)
- if(b.elements.some(e=>outside(e,inner)||measure(e,style(e)).wide))continue
- if(!outside(b,safeArea)&&!used.some(x=>hit(x,b)))return
- const spot=place(b,safeArea,used,0)
- if(spot){Object.assign(b,spot);return}
- }
- Object.assign(b,original)
- }
+ const session=createLayoutMeasurements()
+ const refit=b=>reflowAffectedTopic(b,session)
  for(const b of changed)if(newBoxes.has(b.id)&&!explicit.has(b.id))refit(b)
  let issues=problemsNow()
  if(issues.length&&t.fit){
  if(t.element){
  const e=find(t.targetIds[0])
- if(e&&!pinned(e)){
- const a=area(e),others=siblings(e).filter(x=>x!==e)
- for(const w of [e.w,a.w-e.x,a.w,a.w/2]){
- if(w<=0)continue
- const r={...e,w},m=measure(r,style(e));r.h=m.h
- if(m.wide)continue
- const spot=!outside(r,a)&&!others.some(x=>hit(x,r))?r:place(r,a,others,0)
- if(spot){Object.assign(e,spot);break}
- }
+ if(e&&!pinned(e)&&!explicit.has(e.id)){
+ const scope=autoScope('element',[e.id]),run=solvePackElements(scope,autoOptions(),session,issues)
+ while(!run.next().done){}
  }
  }else{
  for(const b of changed){

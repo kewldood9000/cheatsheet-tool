@@ -12,7 +12,7 @@ function folio(p){
  return {x,y,w,h,text,right}
 }
 function obstacles(p,items){
- let f=folio(p);return f&&!doc.numbers.reserved?[...items,f]:items
+ return layoutPageObstacles(p,items)
 }
 actions['Page numbers']=()=>{
  let v=doc.numbers||defaults

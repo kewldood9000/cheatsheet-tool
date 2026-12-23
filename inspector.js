@@ -179,7 +179,3 @@ function bindInspector(o){
  }
  }
 }
-actions['Fit page']=()=>propose(()=>currentPage().boxes.forEach(b=>fit(b,'fit')))
-actions['Pack page']=()=>propose(()=>pack(currentPage().boxes,[currentPage()]))
-actions['Fit selected']=()=>propose(()=>selection.map(find).forEach(t=>t.data?tighten(t):fit(t,'fit')))
-actions['Pack selected']=()=>propose(()=>selected().data?fit(currentBox(),'pack',true):pack(selection.map(find),[currentPage()]))

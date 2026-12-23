@@ -23,11 +23,7 @@ function printed(o,s){
  return {...s,body:Math.max(.1,s.body+a.text/scale),heading:Math.max(.1,s.heading+a.text/scale),formula:Math.max(.1,s.formula+a.formula/scale)}
 }
 function smallestType(e){
- const s=printed(e,style(e)),d=e.data
- let n=d.type==='subheading'?s.heading:d.type==='formula'?s.formula:s.body
- if(d.type==='formula'&&(d.name&&s.names||d.description||d.variables||d.conditions))n=Math.min(n,s.body)
- if(d.type!=='formula'&&Object.entries(d).some(([k,x])=>k!=='src'&&String(x).includes('$')))n=Math.min(n,s.formula)
- return d.type==='divider'?Infinity:n*s.scale
+ return Math.min(Infinity,...layoutTypeChannels({o:e,s:style(e),kind:'element'},doc).map(ch=>ch.points))
 }
 function remeasureAll(){
  for(const b of boxes())if(!locked(b)){

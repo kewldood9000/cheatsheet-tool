@@ -184,8 +184,15 @@ function applyOperations(ops,mode){
  }
  checkProject(doc)
  const changed=boxes().filter(b=>touched.has(b.id))
- if(mode==='Fit affected topics')changed.forEach(b=>fit(b))
- if(mode==='Optimize affected pages')for(const p of doc.pages.filter(p=>affected.has(p.id)))pack(p.boxes,[p])
+ if(mode==='Fit affected topics'){
+   const session=createLayoutMeasurements()
+   // Reflow only the edited record; unrelated page content is an obstacle.
+   changed.forEach(b=>reflowAffectedTopic(b,session))
+ }
+ if(mode==='Optimize affected pages')for(const p of doc.pages.filter(p=>affected.has(p.id))){
+   draw();const warnings=validate(),source=copy(doc),scope=autoScope('page',[p.id]),opts={...autoOptions(),target:doc.pages.length},contract=layoutContract(source,scope,'pack',opts)
+   if(scope.mutable.length){const run=searchLayout(scope,'pack',opts,warnings);while(!run.next().done){};draw();validateAutomatic(scope,'pack',opts,contract,warnings)}
+ }
 
  if(mode==='Auto-Cram'){draw();cram()}
  if(mode==='Auto-Fill'){draw();autoFill()}

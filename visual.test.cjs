@@ -98,6 +98,10 @@ fs.mkdirSync(out,{recursive:true})
  await act(k)
  assert(await p.locator('dialog[open]').count(),k)
  await snap((10+i)+'-'+k.replaceAll(' ','-'))
+ if(k==='Auto-Fill'){
+   await act('Preview fill');assert(await p.evaluate(()=>!!proposal),'Expected readable Fill comparison')
+   await snap('17a-fill-review');await set(800,600);await snap('17b-fill-review-narrow');await set(1440,900)
+ }
  await close()
  }
  await act('Import Content')

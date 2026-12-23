@@ -112,9 +112,19 @@ async function applyImport(a,mode,opts={}){
  let old=copy(doc),sel=selection.slice(),p=currentPage(),target=currentBox(),added=[]
  try{
  if(['Append','Fill Empty Space'].includes(mode)){
+ const beforeWarnings=new Set(validate().map(w=>JSON.stringify(w)))
  doc=copy(old)
  const result=await supplementalImport(a,mode,opts)
- checkProject(doc);selection=[];remember(old);rawSource='';modal.close();refresh()
+ checkProject(doc)
+ const existing=layoutIndex(doc)
+ for(const [id,previous] of layoutIndex(old)){
+   const next=existing.get(id);check(next,'Supplemental import removed existing content.')
+   const record=o=>previous.kind==='page'?layoutWithout(o,'boxes'):o
+   check(layoutKey(record(previous.o))===layoutKey(record(next.o))&&previous.page.id===next.page.id,'Supplemental import changed existing content.')
+ }
+ draw();const invalid=validate().filter(w=>!beforeWarnings.has(JSON.stringify(w))&&!['Small heading','Below minimum font','Empty topic'].includes(w[1]))
+ check(!invalid.length,'Cannot safely place incoming content: '+invalid[0]?.[1]+'. Original sheet unchanged.')
+ selection=[];remember(old);rawSource='';modal.close();refresh()
  node(result.first)?.scrollIntoView({block:'nearest'})
  notice('Added '+result.total+' boxes · '+result.extra+' extra pages')
  return
@@ -219,63 +229,55 @@ async function supplementalImport(data,mode,opts){
  }
  areas.set(p,r)
  }
- const waiting=[]
+ const waiting=[],session=createLayoutMeasurements(true)
  const ordered=fill?[...incoming].sort((b,c)=>c.w*c.h-b.w*b.h):incoming
  for(const b of ordered){
- if(!seatSupplement(b,areas,fill))waiting.push(b)
+ if(!seatSupplement(b,areas,fill,session))waiting.push(b)
  }
  if(waiting.length&&fill&&!confirm(waiting.length+' of '+incoming.length+' boxes did not fit. Add overflow pages for those boxes? Cancel keeps your original sheet unchanged.'))throw new Error('Import canceled. Your sheet is unchanged.')
  const extra=new Map()
  for(const b of waiting){
- if(seatSupplement(b,extra,false))continue
+ if(seatSupplement(b,extra,false,session))continue
  const p=page()
  doc.targetPages??=doc.pages.length
  doc.pages.push(p);extra.set(p,safe(p))
- check(seatSupplement(b,extra,false),'“'+b.title+'” is larger than the available page. Resize the incoming box and try again.')
+ check(seatSupplement(b,extra,false,session),'“'+b.title+'” is larger than the available page. Resize the incoming box and try again.')
  }
  return {first:incoming[0],total:incoming.length,extra:extra.size}
  }finally{doc=source}
 }
 
-function seatSupplement(b,areas,fill){
+// Use the same measured shapes, destination column rules and foreground
+// obstacle envelopes as Pack. Only incoming topics participate in placement.
+function seatSupplement(b,areas,fill,session=createLayoutMeasurements(true)){
  for(const [p,r] of areas){
- if(r.h<=0)continue
- const used=obstacles(p,p.boxes.slice())
- for(const ink of p.ink||[]){
- if(!ink.points?.length)continue
- const padding=(ink.weight||1)/2
- used.push(bounds(ink.points.map(([x,y])=>({x:x-padding,y:y-padding,w:padding*2,h:padding*2}))))
- }
- // Measuring against the destination also accounts for page-specific typography.
- p.boxes.push(b)
- let accepted=false
- try{
- const original=copy(b),s=style(p)
- const widths=[b.w]
- const flexible=fill&&!fixedGeometry(b)&&!b.locked&&!b.elements.some(e=>e.locked||fixedGeometry(e))
- if(flexible){
- const edges=[r.x,...used.map(t=>t.x+t.w)]
- const ends=[r.x+r.w,...used.map(t=>t.x)]
- const gaps=new Set()
- for(const x of edges)for(const end of ends){
- const w=Math.floor((end-x)*100)/100
- if(w>=48&&w<=r.w&&Math.abs(w-b.w)>1)gaps.add(w)
- }
- widths.push(...[...gaps].sort((x,y)=>Math.abs(b.w-x)-Math.abs(b.w-y)).slice(0,12))
- }
- for(const w of widths){
- if(w>r.w+.01)continue
- if(w!==original.w){
- Object.assign(b,copy(original),{w})
- try{fit(b)}catch{continue}
- const inner=room(b)
- if(b.elements.some(e=>outside(e,inner)||measure(e,style(e)).wide))continue
- }
- const spot=place(b,r,used,fill?0:s.gap)||(!fill&&place(b,r,used,0))
- if(spot){Object.assign(b,spot);accepted=true;return true}
- }
- Object.assign(b,original)
- }finally{if(!accepted)p.boxes.pop()}
+   if(r.h<=0||p.locked)continue
+   const used=layoutPageObstacles(p,p.boxes.slice()),s=style(p)
+   p.boxes.push(b);let accepted=false
+   try{
+     const scope={topics:[b],mutable:[b],pages:[p],global:false,idsInScope:new Set([b.id,...b.elements.map(e=>e.id)])}
+     const opts={...autoOptions(),target:doc.pages.length,gap:fill?0:s.gap},c=packContext(scope,opts,[]),rule=c.rules.get(b.id)[0]
+     if(!rule)continue
+     rule.area=r;c.areas[0]=r
+     const measured=packMeasureExisting(b,style(b),session);let outcome;do{outcome=measured.next()}while(!outcome.done)
+     const original=outcome.value?[b]:[],flexible=!anchored(b)
+     let shapes=original
+     if(flexible){
+       if(fill&&!rule.strict&&rule.manual===null){
+         const starts=[r.x,...used.map(t=>t.x+t.w)],ends=[r.x+r.w,...used.map(t=>t.x)],gaps=new Set()
+         for(const x of starts)for(const end of ends){const w=Math.floor((end-x)*100)/100;if(w>=48&&w<=r.w&&Math.abs(w-b.w)>1)gaps.add(w)}
+         c.extraWidths=new Map([[b.id,[...gaps].sort((x,y)=>Math.abs(b.w-x)-Math.abs(b.w-y)).slice(0,12)]])
+       }
+       const run=packChoices(c,session,v=>v,()=>false);do{outcome=run.next()}while(!outcome.done)
+       shapes=[...original,...(outcome.value.get(b.id)||[])]
+     }
+     // Keep valid incoming geometry when it works. Reflow only as needed.
+     for(const gap of fill?[opts.gap]:[opts.gap,0]){
+       opts.gap=gap
+       const spot=original.length&&packPlace(c,b,original,0,used,'Horizontal','edge')||packPlace(c,b,shapes,0,used,'Horizontal','balanced')
+       if(spot){Object.assign(b,spot);accepted=true;return true}
+     }
+   }finally{if(!accepted)p.boxes.pop()}
  }
  return false
 }

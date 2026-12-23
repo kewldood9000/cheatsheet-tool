@@ -14,9 +14,9 @@ await p.evaluate(async raw=>{
 },{sample:!process.argv[2],legacy:!!process.argv[3],json:fs.readFileSync(process.argv[2]||'examples/final.cheatsheet.json','utf8')})
 console.log(await p.evaluate(()=>[doc.pages.length,targetCount(),alerts.length]))
 console.time('cram')
-console.log(await p.evaluate(()=>{
+console.log(await p.evaluate(async()=>{
  const originals=boxes().flatMap(b=>b.elements.map(e=>e.id)).sort().join()
- actions['Auto-Cram']()
+ await actions['Auto-Cram']()
  if(!modal.open)throw Error('No proposal')
  let note=$('.cramNote').textContent
  actions['Apply layout']()

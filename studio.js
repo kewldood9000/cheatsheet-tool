@@ -1,5 +1,5 @@
 'use strict'
-let fileHandle=null,thumbs=false,proposal,searchTerm=''
+let fileHandle=null,thumbs=false,proposal,proposalGuard,searchTerm=''
 function saveLocal(){
  notice('Saving…')
  try{localStorage.setItem('sheet-v1',JSON.stringify(doc));notice('Autosaved locally')}
@@ -58,17 +58,24 @@ function miniatures(host,width,link=false){
  }
  if(host.closest('dialog'))fitDialogPages(host,width)
 }
-function layoutMetrics(warnings){
- const pages=doc.pages.filter(p=>p.boxes.length||p.ink?.length),list=boxes(),items=list.flatMap(b=>b.elements)
- const usable=sum(pages.map(p=>safe(p).w*safe(p).h)),boxed=sum(list.map(b=>b.w*b.h))
+function layoutMetrics(warnings,automatic){
+ const space=layoutDocumentSpace(),items=boxes().flatMap(b=>b.elements)
+ const {usable,boxed,free}=space
  const count=re=>warnings.filter(([,w])=>re.test(w)).length
  const sizes=items.map(smallestType).filter(Number.isFinite)
- return {'Pages used':pages.length,'Boxed area':Math.round(100*boxed/(usable||1))+'%','Estimated free area':Math.max(0,Math.round(100*(1-boxed/(usable||1))))+'%',
- 'Overlap':count(/Overlap/),'Clipping risk':count(/overflow|Outside topic/),'Margin issues':count(/margin|outside page/),'Smallest body or math':sizes.length?+Math.min(...sizes).toFixed(2)+' pt':'—','Total issues':warnings.length}
+ const metrics={'Pages used':space.used,'Boxed area':Math.round(100*boxed/(usable||1))+'%','Estimated free area':Math.round(100*free/(usable||1))+'%',
+ 'Overlap':count(/Overlap|Drawing collision|Page number collision/),'Clipping risk':count(/overflow|Outside topic/),'Margin issues':count(/margin|outside page/),'Smallest body or math':sizes.length?+Math.min(...sizes).toFixed(2)+' pt':'-','Total issues':warnings.length}
+ if(automatic?.mode==='fill'){
+   const s=layoutDocumentSpace(fillPages(automatic.scope,automatic.opts),{rendered:true})
+   metrics['Printed content (scope)']=fillPercent(s,'content').toFixed(1)+'%'
+   metrics['Blank in frames (scope)']=(100*Math.max(0,s.boxed-s.content)/(s.usable||1)).toFixed(1)+'%'
+ }
+ return metrics
 }
 function propose(fn,view,automatic){
  proposal=null
- const metrics=layoutMetrics(alerts)
+ proposalGuard=null
+ const metrics=layoutMetrics(alerts,automatic)
  const before=doc,orig=selection.slice()
  show('Review layout','<div class=row>'+btn('Apply layout','Apply layout','primary')+btn('Cancel','Close')+'<span id=delta></span></div><div class="split compare"><div>Before<div id=before></div></div><div>Proposed<div id=after></div></div></div>')
  const width=Math.min(340,Math.max(108,Math.floor((innerWidth-100)/2)))
@@ -78,8 +85,9 @@ function propose(fn,view,automatic){
  doc=copy(before);fn()
  if(view)doc.view=view
  checkProject(doc);draw()
- const warnings=automatic?validateAutomatic(automatic.scope,automatic.mode,automatic.opts):validate(),after=layoutMetrics(warnings)
+ const warnings=automatic?validateAutomatic(automatic.scope,automatic.mode,automatic.opts,automatic.contract,automatic.beforeWarnings):validate(),after=layoutMetrics(warnings,automatic)
  proposal=doc
+ if(automatic)proposalGuard=automatic.guard
  $('#delta').textContent=(warnings.length?warnings.length+' issues · check before applying':'No layout issues')+' · '+pageSummary()
  $('.compare',modal).insertAdjacentHTML('beforebegin','<div class=stats>'+Object.keys(metrics).map(k=>'<div>'+k+'<strong>'+metrics[k]+' → '+after[k]+'</strong></div>').join('')+'</div>')
  miniatures($('#after'),width)
@@ -127,8 +135,8 @@ function utilization(){
  if(fix){fix.disabled=!count;fix.textContent='Fix all overflow'+(count?' ('+count+')':'')}
  let viewport=$('article').getBoundingClientRect(),p=currentPage(),largest=0
  for(let t of doc.pages){let r=node(t).getBoundingClientRect(),h=Math.min(r.bottom,viewport.bottom)-Math.max(r.top,viewport.top);if(h>largest){p=t;largest=h}}
- let a=safe(p),used=sum(p.boxes.map(b=>b.w*b.h))
- $('#usage').textContent='Page '+(1+doc.pages.indexOf(p))+' · '+Math.round(100*used/(a.w*a.h))+'% boxed · '+Math.max(0,Math.round(100-100*used/(a.w*a.h)))+'% free'
+ const {usable,boxed,free}=layoutPageSpace(p)
+ $('#usage').textContent='Page '+(1+doc.pages.indexOf(p))+' · '+Math.round(100*boxed/usable)+'% boxed · '+Math.round(100*free/usable)+'% free'
 }
 function importOptions(){
  return '<div id="destinations"><label>Destination<select id="where">'+doc.pages.map((p,i)=>'<option value="'+p.id+'" '+(p===currentPage()?'selected':'')+'>Page '+(i+1)+'</option>'+p.boxes.map(b=>'<option value="'+b.id+'">'+(i+1)+' / '+esc(b.title)+'</option>').join('')).join('')+'</select></label><label>Section name<input id="incoming" list="known" placeholder="Optional"></label><datalist id="known">'+[...new Set(boxes().map(b=>b.section).filter(Boolean))].map(v=>'<option>'+esc(v)+'</option>').join('')+'</datalist></div>'
@@ -174,7 +182,7 @@ function startStudio(){
  actions['Fix all overflow']=fixAllOverflow
  Object.assign(actions,{
  Open:openProject,Save:()=>manualSave(),'Save As':()=>manualSave(true),
- 'Apply layout':()=>{if(!proposal||!modal.open)return;modal.close();change(()=>doc=proposal)},
+ 'Apply layout':()=>{if(!proposal||!modal.open)return;if(proposalGuard&&!proposalGuard()){proposal=null;proposalGuard=null;modal.close();notice('Layout preview is stale. Run the tool again.');return}modal.close();change(()=>doc=proposal);proposalGuard=null},
  'Find and replace':()=>show('Find and replace','<p>Exact text across unlocked titles and content, including LaTeX.</p><label>Find<input id=term></label><label>Replace with<input id=replacement></label>'+btn('Replace all')),
  'Replace all':replaceTerms,
  'Group topics':()=>{let a=selection.map(find).filter(b=>b.elements&&!locked(b));if(!a.length&&currentBox()&&!locked(currentBox()))a=[currentBox()]
