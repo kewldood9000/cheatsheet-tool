@@ -60,8 +60,10 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
    assert.ok(moduleResponses.has('/cheatsheet-tool/src/domain/geometry/rectangles.mjs'))
    for(const file of ['document/identity','document/content','document/defaults','document/queries','document/validation','document/commands'])assert.ok(moduleResponses.has('/cheatsheet-tool/src/domain/'+file+'.mjs'),file+' is integrated')
    assert.ok(moduleResponses.has('/cheatsheet-tool/src/application/session/document-store.mjs'))
+   for(const file of ['layout/policy','layout/space','layout/contract','layout/context','layout/engine','layout/pack','layout/cram','layout/fill','layout/fit','layout/type-plan','layout/repair','layout/frame-sizing','typography/points'])assert.ok(moduleResponses.has('/cheatsheet-tool/src/domain/'+file+'.mjs'),file+' is integrated')
+   assert.ok(moduleResponses.has('/cheatsheet-tool/src/infrastructure/measurement/browser.mjs'))
    assert.deepEqual(errors,[])
-   for(const file of ['AGENTS.md','package.json','tests/fixtures/legacy-rectangles.cjs','tools/architecture/check.mjs']){
+   for(const file of ['AGENTS.md','package.json','tests/fixtures/legacy-rectangles.cjs','tools/architecture/check.mjs','layout-core.js','auto-pack.js','auto-cram.js','auto-fill.js','auto-fit.js']){
      const r=await fetch(host.origin+'/cheatsheet-tool/'+file)
      assert.equal(r.status,404,'Non-runtime asset must not be served: '+file)
    }

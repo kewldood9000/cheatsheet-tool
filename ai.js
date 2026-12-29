@@ -227,7 +227,7 @@ function assembleAI(){
  const v=values(),o=s.targets[0],full=action==='full',dest=$('#aiDestination')?.value
  check(!aiDialog.invalid&&c.revision===revisionKey()&&c.documentId===documentKey()&&aiDialog.signature===selection.join(),'The selection or sheet changed. Refresh the target.')
  if($('#aiDestination'))check(dest&&find(dest),'Choose a destination to authorize this change.')
- if(!full&&action!=='audit')check(!s.targets.some(locked),'Select an unlocked target before generating.')
+ if(!full&&action!=='audit')check(!s.targets.some(o=>locked(o)),'Select an unlocked target before generating.')
  const label=$('#targetPath').textContent
  const t={documentId:c.documentId,baseRevision:c.revision,requestId:uid(),targetIds:selection.length?[...selection]:[documentKey()],
  kind:s.kind,element:s.kind==='multiple'&&o?.data?'multiple':o?.data?.type,task:action,method:v.method,format:styled||!!v.format,remove:!!v.remove&&(!v.method||v.method==='Edit in place'),

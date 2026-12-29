@@ -1,17 +1,20 @@
-'use strict'
-// Phase 4: grow actual printed channels, never empty frames. Search over
-// physical tenths of a point and measured Pack geometry. Keep all trials off
-// the live page tree; only the best complete proposal is committed to the draft.
-function fillCeiling(r,project,ch,boost){
- const scale=r.kind==='element'?r.s.scale:1
- // A main equation's role allowance is stable even when a preceding Cram
- // materialized its implicit bonus as an explicit formula style.
- const bonus=r.kind==='box'&&r.o.foundation&&ch.key==='heading'?1.5:
-   r.kind==='element'&&r.o.role==='main'&&ch.key==='formula'?1.5*scale:0
- return project.style[ch.key]*scale+bonus+boost
+import {check} from '../document/identity.mjs'
+import {layoutFits} from '../geometry/rectangles.mjs'
+import {layoutIndex,place,problems,sum,tableChoices} from './policy.mjs'
+import {layoutTypeChannels,fillCeiling} from '../typography/points.mjs'
+import {packMedia,packCompare} from './pack.mjs'
+export function fillPages(scope,opts,project){
+ const ids=new Set(scope.pages.map(p=>p.id))
+ return scope.global?project.pages.slice(0,opts.target):project.pages.filter(p=>ids.has(p.id))
 }
+export function fillPercent(space,key){return 100*space[key]/(space.usable||1)}
+
+export function createFillSearch(context,pack,typePlan){
+ const {project,adjustment,area,find,measureBatch,measureCandidate,parent,style}=context
+ const {packChoices,packContext,packDistribute,packFits,packPlace,packScore,packUnits,packValid}=pack
+ const {cramObject,cramPlanMatches,cramSetShift,cramTopic}=typePlan
 function fillModel(scope,opts,warnings){
- const source={...doc,adjustments:doc.adjustments&&{...doc.adjustments}},index=layoutIndex(doc)
+ const source={...project,adjustments:project.adjustments&&{...project.adjustments}},index=layoutIndex(project)
  const eligible=new Set(scope.mutable.flatMap(o=>[o.id,...(o.elements||[]).map(e=>e.id)])),channels=[],byId=new Map(),groups=new Map()
  for(const [id,r] of index){
    if(!eligible.has(id)||r.o.frozenType)continue
@@ -45,33 +48,11 @@ function fillTopic(m,b,loss,shift,spacing){
 }
 function fillCandidate(result){
  const bins=result.bins&&new Map(result.scope.pages.map((p,i)=>[p.id,result.bins[i]]))
- return {...doc,pages:doc.pages.map(p=>{
+ return {...project,pages:project.pages.map(p=>{
    if(bins?.has(p.id))return {...p,boxes:bins.get(p.id)}
    if(result.elements)return {...p,boxes:p.boxes.map(b=>({...b,elements:b.elements.map(e=>result.elements.get(e.id)||e)}))}
    return p
  })}
-}
-function fillPages(scope,opts,project=doc){
- const ids=new Set(scope.pages.map(p=>p.id))
- return scope.global?project.pages.slice(0,opts.target):project.pages.filter(p=>ids.has(p.id))
-}
-function fillPercent(space,key){return 100*space[key]/(space.usable||1)}
-// Render only successful complete candidates in the existing hidden measure
-// host. Text-range and KaTeX/media bounds are the same metric as the live
-// review, so taller frames or added padding cannot fake utilization.
-function fillMeasureCandidate(m,result){
- const saved=doc,host=$('#measure'),width=host.style.width
- try{
-   doc=fillCandidate(result)
-   const totals={usable:0,boxed:0,free:0,content:0}
-   for(const p of fillPages(m.scope,m.opts)){
-     host.innerHTML='<div class="page" style="width:'+doc.width*96+'px;height:'+doc.height*96+'px">'+p.boxes.map(boxMarkup).join('')+'</div>'
-     const space=layoutPageSpace(p),content=layoutUnionArea(layoutRenderedRects(p,host.firstElementChild,1),space.area)
-     for(const k of ['usable','boxed','free'])totals[k]+=space[k]
-     totals.content+=content
-   }
-   return totals
- }finally{doc=saved;host.replaceChildren();host.style.width=width}
 }
 function fillGroupsPreserved(m,bins){
  const groupPages=list=>{
@@ -154,7 +135,7 @@ function* optimizeFill(scope,opts,warnings,session){
  check(!global||Number.isInteger(opts.target)&&opts.target>=1&&opts.target<=pages.length,'Choose an allocation within the existing document.')
  check(!global||!pages.slice(opts.target).some(p=>p.boxes.length||p.ink?.length),'Content is outside the allocation. Run Auto-Cram first.')
  check(opts.text||opts.formula,'Choose text or formulas to expand.')
- const initial=layoutDocumentSpace(fillPages(scope,opts),{rendered:true}),goal=scope.container?opts.goal:Infinity
+ const initial=measureCandidate(project,fillPages(scope,opts,project)),goal=scope.container?opts.goal:Infinity
  const coverage=s=>fillPercent(s,'content'),start=coverage(initial),percent=n=>n.toFixed(1)+'%'
  const goalHit=r=>r&&coverage(r.space)>=goal-.005
  if(start>=goal&&!invalid.length)return 'The printed-content utilization target is already reached ('+percent(start)+').'
@@ -180,7 +161,8 @@ function* optimizeFill(scope,opts,warnings,session){
    if(result){
      Object.assign(result,{scope,plan,shift,spacing,spacingGain:0})
      if(result.bins)for(const b of result.bins.flat())if(m.eligible.has(b.id))result.spacingGain+=Math.max(0,(b.style.spacing??sourceIds.get(b.id).s.spacing)-sourceIds.get(b.id).s.spacing)
-     result.space=fillMeasureCandidate(m,result)
+     const candidate=fillCandidate(result)
+     result.space=measureCandidate(candidate,fillPages(m.scope,m.opts,candidate))
      if((gain(plan)||result.spacingGain)&&(!best||packCompare(rank(result),rank(best))<0))best=result
    }
    memo.set(key,result||null);yield;return result
@@ -243,4 +225,7 @@ function* optimizeFill(scope,opts,warnings,session){
  return 'Text '+summary('text')+'; math '+summary('formula')+'. '+(best.spacingGain?'Restored element spacing. ':'')+
    'Printed coverage '+percent(start)+' to '+percent(coverage(best.space))+'; '+percent(fillPercent(best.space,'free'))+' outside frames remains free. '+
    (goalHit(best)?'Utilization target reached. ':best.plan.every((v,i)=>v>=cap[i])?'Selected growth limits reached. ':'Further growth may be constrained by geometry or the bounded search. ')+modifiers
+}
+
+ return optimizeFill
 }

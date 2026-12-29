@@ -19,7 +19,7 @@ const [types,base,layoutDefaults,validId,page,fresh,box,element,boxes,objects,fi
  return [types,base,layoutDefaults,validId,
   ()=>api.page(uid),()=>api.fresh(uid),()=>api.box(uid),type=>api.element(uid,type),
   ()=>api.boxes(doc),()=>api.objects(doc),id=>api.find(doc,id),o=>api.parent(doc,o),
-  o=>api.style(doc,o),o=>api.locked(doc,o),p=>api.safe(doc,p),()=>api.targetCount(doc),()=>api.excess(doc),
+  (o,project=doc)=>api.style(project,o),(o,project=doc)=>api.locked(project,o),p=>api.safe(doc,p),()=>api.targetCount(doc),()=>api.excess(doc),
   b=>api.groupFor(doc,b),o=>api.layoutOf(doc,o),o=>api.siblings(doc,o),
   ()=>{
    const {kind,targets,page}=api.resolveSelection(doc,selection),o=targets[0],multi=targets.length>1

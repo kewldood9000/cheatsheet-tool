@@ -15,15 +15,18 @@ export function layoutOf(project,o){
  return {...layoutDefaults,...project.layout,...(o?.elements?parent(project,o)?.layout:{}),...(o?.elements?groupFor(project,o)?.layout:{}),...o?.layout}
 }
 // Build once per operation. Index records remain private to the caller's draft.
-export function documentIndex(project){
- const index=new Map()
+export function visitDocument(project,visit){
  for(const p of project.pages){
-  index.set(p.id,{object:p,parent:null,kind:'page'})
+  visit(p,null,p,'page')
   for(const b of p.boxes){
-   index.set(b.id,{object:b,parent:p,kind:'topic'})
-   for(const e of b.elements)index.set(e.id,{object:e,parent:b,kind:'element'})
+   visit(b,p,p,'topic')
+   for(const e of b.elements)visit(e,b,p,'element')
   }
  }
+}
+export function documentIndex(project){
+ const index=new Map()
+ visitDocument(project,(object,parent,page,kind)=>index.set(object.id,{object,parent,kind}))
  return index
 }
 

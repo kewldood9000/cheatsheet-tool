@@ -1,12 +1,9 @@
-'use strict'
-// Phase 2: bounded, geometry-only search. Every trial is a complete layout,
-// never a mutation of doc; the caller commits only its best verified result.
-const packMedia=e=>['image','diagram','graph'].includes(e.data.type)
-const packCompare=(a,b)=>{for(let i=0;i<a.length;i++){const d=a[i]-b[i];if(Math.abs(d)>.001)return d}return 0}
+import {layoutFits,layoutHit,layoutLargestFree,layoutOutside} from '../geometry/rectangles.mjs'
+import {anchored,automaticColumns,layoutKey,problems,sum,tableChoices} from './policy.mjs'
+export const packMedia=e=>['image','diagram','graph'].includes(e.data.type)
+export const packCompare=(a,b)=>{for(let i=0;i<a.length;i++){const d=a[i]-b[i];if(Math.abs(d)>.001)return d}return 0}
 
-// Measure columns and full-width fallbacks. Explicit table widths and media
-// dimensions are authored content: do not resize the graphic to squeeze it in.
-function packShapeJob(b,w,cols,s,requests){
+export function packShapeJob(b,w,cols,s,requests){
  const gap=s.spacing,inner=w-2*(s.border+s.padding),col=(inner-gap*(cols-1))/cols
  if(col<12)return
  const title={o:b,s,w:w-2*s.border,head:true};requests.push(title)
@@ -37,9 +34,10 @@ function packShapeJob(b,w,cols,s,requests){
  }
 }
 
-// An authored arrangement can be retained only if it still measures safely
-// under the destination's effective style. This matters when importing into
-// a page with larger type or a different header/padding configuration.
+
+// All topic Pack search passes share the same explicit candidate context.
+export function createPackSearch(context){
+ const {project,autoOptions,autoScope,groupFor,layoutOf,layoutPageObstacles,locked,measureBatch,parent,safe,style}=context
 function* packMeasureExisting(b,s,session){
  const title={o:b,s,w:b.w-2*s.border,head:true},requests=b.elements.map(e=>({o:e,w:e.w,s:{...s,...e.style}}))
  yield* measureBatch([title,...requests],session)
@@ -49,7 +47,7 @@ function* packMeasureExisting(b,s,session){
 
 function packContext(scope,opts,warnings){
  const movable=new Set(scope.mutable),byId=new Map(scope.topics.map(b=>[b.id,b])),originalPage=new Map(),rules=new Map()
- const areas=scope.pages.map(safe),indices=scope.pages.map(p=>doc.pages.indexOf(p))
+ const areas=scope.pages.map(safe),indices=scope.pages.map(p=>project.pages.indexOf(p))
  const fixed=scope.pages.map((p,i)=>p.boxes.filter(b=>!movable.has(b)))
  const reserved=scope.pages.map(p=>layoutPageObstacles(p))
  const issues=new Set(problems(scope,warnings).map(([id])=>id))
@@ -57,15 +55,15 @@ function packContext(scope,opts,warnings){
  const configs=new Map(scope.pages.flatMap(p=>p.boxes.map(b=>[b.id,layoutOf(b)])))
  const pageKeys=new Map(scope.pages.map(p=>[p,layoutKey([style(p),p.layout])]))
  for(const b of scope.mutable){
-   const old=originalPage.get(b.id),cfg=configs.get(b.id),n=cfg.columns||automaticColumns[doc.mode]||2
+   const old=originalPage.get(b.id),cfg=configs.get(b.id),n=cfg.columns||automaticColumns[project.mode]||2
    rules.set(b.id,scope.pages.map((p,i)=>{
      if(p.locked||p!==old&&(!(scope.global||opts.group)||pageKeys.get(p)!==pageKeys.get(old)))return null
      const area=areas[i],width=(area.w-(n-1)*cfg.columnGap)/n
-     return {area,cfg,n,width,manual:doc.mode==='Manual'?b.w:null,strict:doc.mode!=='Manual'&&cfg.behavior==='Strict',step:width+cfg.columnGap}
+     return {area,cfg,n,width,manual:project.mode==='Manual'?b.w:null,strict:project.mode!=='Manual'&&cfg.behavior==='Strict',step:width+cfg.columnGap}
    }))
  }
  const initial=scope.pages.map(p=>p.boxes.slice()),readingOrder=initial.flatMap(list=>list.slice().sort((a,b)=>a.y-b.y||a.x-b.x)).map(b=>b.id)
- return {scope,opts,movable,byId,originalPage,areas,indices,fixed,reserved,issues,configs,rules,initial,readingOrder,freeCache:new Map(),
+ return {project,scope,opts,movable,byId,originalPage,areas,indices,fixed,reserved,issues,configs,rules,initial,readingOrder,freeCache:new Map(),
    invalid:b=>issues.has(b.id)||b.elements.some(e=>issues.has(e.id)),
    gap:(b,t)=>({x:Math.max(opts.gap,configs.get(b.id)?.columnGap||0,configs.get(t.id)?.columnGap||0),y:opts.gap})}
 }
@@ -177,7 +175,7 @@ function packScore(c,bins,units){
      const orig=c.byId.get(b.id)
      if(orig&&c.movable.has(orig)){
        const preferred=packPreferred(orig);if(preferred&&preferred!==c.indices[i]+1)pref++
-       travel+=Math.abs(b.x-orig.x)+Math.abs(b.y-orig.y)+Math.abs(c.indices[i]-doc.pages.indexOf(c.originalPage.get(b.id)))*region.h
+       travel+=Math.abs(b.x-orig.x)+Math.abs(b.y-orig.y)+Math.abs(c.indices[i]-project.pages.indexOf(c.originalPage.get(b.id)))*region.h
      }
    }
  }
@@ -301,9 +299,9 @@ function* optimizePack(scope,opts,warnings,session){
 // Reflow a changed topic on its own page for revision/import callers. A
 // valid existing arrangement is retained; otherwise prefer its own anchor
 // and width, then a collision-free measured placement on that page.
-function reflowAffectedTopic(b,session=createLayoutMeasurements(),warnings=[]){
+function reflowAffectedTopic(b,session,warnings=[]){
  if(!b||locked(b)||anchored(b))return false
- const p=parent(b),scope=autoScope('topic',[b.id]),opts={...autoOptions(),target:doc.pages.length},c=packContext(scope,opts,warnings),used=layoutPageObstacles(p,p.boxes.filter(t=>t!==b)),s=style(b)
+ const p=parent(b),scope=autoScope('topic',[b.id]),opts={...autoOptions(),target:project.pages.length},c=packContext(scope,opts,warnings),used=layoutPageObstacles(p,p.boxes.filter(t=>t!==b)),s=style(b)
  const original=packMeasureExisting(b,s,session);let result;do{result=original.next()}while(!result.done)
  if(result.value&&packFits(c,b,0,used))return true
  const run=packChoices(c,session,v=>v,()=>false);do{result=run.next()}while(!result.done)
@@ -311,4 +309,7 @@ function reflowAffectedTopic(b,session=createLayoutMeasurements(),warnings=[]){
  const placed=shapes.map(r=>({...r,x:b.x,y:b.y})).find(r=>packFits(c,r,0,used))||packPlace(c,b,shapes,0,used,'Horizontal','balanced')
  if(!placed)return false
  Object.assign(b,placed);return true
+}
+
+return Object.freeze({packContext,packChoices,packMeasureExisting,packPlace,packFits,packUnits,packScore,packValid,packInPlace,packDistribute,optimizePack,reflowAffectedTopic})
 }

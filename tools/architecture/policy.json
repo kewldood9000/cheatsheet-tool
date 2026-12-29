@@ -30,12 +30,19 @@
         "layoutClip",
         "layoutUnionArea",
         "layoutLargestFree"
+      ],
+      "infrastructure": [
+        "layoutClip",
+        "layoutUnionArea"
       ]
     },
     "src/domain/document/identity.mjs": {
       "bootstrap": [
         "identifierPattern",
         "isValidId"
+      ],
+      "domain": [
+        "check"
       ]
     },
     "src/domain/document/content.mjs": {
@@ -71,6 +78,18 @@
         "layoutOf",
         "siblings",
         "resolveSelection"
+      ],
+      "domain": [
+        "visitDocument",
+        "targetCount",
+        "groupFor",
+        "safe",
+        "parent",
+        "style",
+        "locked",
+        "layoutOf",
+        "siblings",
+        "find"
       ]
     },
     "src/domain/document/validation.mjs": {
@@ -90,6 +109,105 @@
     "src/application/session/document-store.mjs": {
       "bootstrap": [
         "createDocumentStore"
+      ]
+    },
+    "src/domain/layout/policy.mjs": {
+      "bootstrap": [
+        "layoutIndex",
+        "layoutPermissions",
+        "layoutKey",
+        "layoutWithout",
+        "place",
+        "groupLabel",
+        "fixedGeometry",
+        "pinned",
+        "anchored",
+        "automaticColumns",
+        "fillDefaults",
+        "autoOptions",
+        "autoScope",
+        "tableChoices",
+        "problems"
+      ],
+      "infrastructure": [
+        "layoutKey",
+        "layoutWithout",
+        "groupLabel"
+      ]
+    },
+    "src/domain/layout/space.mjs": {
+      "bootstrap": [
+        "layoutDrawingObstacles",
+        "layoutPageObstacles",
+        "folio"
+      ],
+      "infrastructure": [
+        "layoutPageSpace",
+        "layoutDocumentSpace"
+      ]
+    },
+    "src/domain/layout/contract.mjs": {
+      "bootstrap": [
+        "layoutContract"
+      ]
+    },
+    "src/domain/layout/context.mjs": {
+      "bootstrap": [
+        "layoutRoom"
+      ]
+    },
+    "src/domain/layout/pack.mjs": {
+      "bootstrap": [
+        "packMedia",
+        "packShapeJob"
+      ]
+    },
+    "src/domain/layout/fill.mjs": {
+      "bootstrap": [
+        "fillPages",
+        "fillPercent"
+      ]
+    },
+    "src/domain/layout/engine.mjs": {
+      "bootstrap": [
+        "createLayoutEngine"
+      ]
+    },
+    "src/domain/typography/points.mjs": {
+      "bootstrap": [
+        "layoutPrintedPoints",
+        "layoutTypeChannels",
+        "printed",
+        "adjustment",
+        "printedStyle"
+      ],
+      "domain": [
+        "adjustment",
+        "layoutPrintedPoints",
+        "layoutTypeChannels",
+        "fillCeiling"
+      ],
+      "infrastructure": [
+        "printedStyle"
+      ]
+    },
+    "src/infrastructure/measurement/browser.mjs": {
+      "bootstrap": [
+        "createBrowserMeasurements",
+        "createLayoutMeasurements",
+        "layoutMeasurementKey",
+        "layoutRenderedRects"
+      ]
+    },
+    "src/domain/layout/repair.mjs": {
+      "bootstrap": [
+        "overflowIds",
+        "repairScaleFloor"
+      ]
+    },
+    "src/domain/layout/frame-sizing.mjs": {
+      "bootstrap": [
+        "bounds"
       ]
     }
   },

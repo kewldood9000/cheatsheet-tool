@@ -1,16 +1,5 @@
 'use strict'
 const defaults={enabled:true,corner:'Bottom right',format:'1/4',size:6,font:'Regular',color:'#222222',offset:3,start:1,skip:false,alternate:false,omit:true,reserved:false}
-function folio(p){
- let v=doc.numbers,i=doc.pages.indexOf(p)
- if(!v?.enabled||v.skip&&!i||v.omit&&i>=targetCount())return null
- let n=i+v.start-Number(v.skip),total=(v.omit?targetCount():doc.pages.length)+v.start-1-Number(v.skip)
- let text=({'1':String(n),'1/4':n+'/'+total,'Page 1':'Page '+n,'Page 1 of 4':'Page '+n+' of '+total})[v.format]
- let a=safe(p),right=v.corner.includes('right')!==!!(v.alternate&&i%2),bottom=v.corner.includes('Bottom')
- let w=Math.ceil(text.length*v.size*.9)+3,h=Math.ceil(v.size*1.65),gap=v.offset
- let x=right?a.x+a.w-w-gap:a.x+gap,y=bottom?a.y+a.h-h-gap:a.y+gap
- if(v.reserved)y=bottom?a.y+a.h+gap:a.y-h-gap
- return {x,y,w,h,text,right}
-}
 function obstacles(p,items){
  return layoutPageObstacles(p,items)
 }

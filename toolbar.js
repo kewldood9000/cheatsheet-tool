@@ -101,7 +101,7 @@ function syncToolbar(){
  }
  for(const cmd of ['Auto-Pack','Auto-Cram','Auto-Fill']){
  const b=$('nav [data-cmd="'+cmd+'"]')
- const reason=global?'':!o||targets.every(locked)?'Select an unlocked object.':''
+ const reason=global?'':!o||targets.every(o=>locked(o))?'Select an unlocked object.':''
  b.disabled=!!reason
  if(reason)b.setAttribute('aria-description',reason)
  else if(b.dataset.hint)b.setAttribute('aria-description',b.dataset.hint)

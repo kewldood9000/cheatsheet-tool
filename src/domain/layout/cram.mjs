@@ -1,11 +1,17 @@
-'use strict'
-// Phase 3: search at original typography first, then minimize actual printed
-// point loss. Plans are expressed in tenths of a physical point per channel.
-const cramKeys=['body','formula','heading']
+import {check} from '../document/identity.mjs'
+import {layoutHit as hit,layoutFits} from '../geometry/rectangles.mjs'
+import {layoutIndex,anchored,problems,sum,tableChoices} from './policy.mjs'
+import {layoutTypeChannels} from '../typography/points.mjs'
+import {packMedia,packCompare} from './pack.mjs'
 const cramLoss=plan=>[sum(plan),Math.max(0,...plan),plan.filter(Boolean).length]
 
+
+export function createCramSearch(context,pack,typePlan){
+ const {project,adjustment,area,find,measureBatch,parent,siblings,style}=context
+ const {packChoices,packContext,packDistribute,packFits,packInPlace,packScore,packUnits,packValid}=pack
+ const {cramObject,cramSetShift,cramTopic,cramPlanMatches}=typePlan
 function cramModel(scope,opts,warnings){
- const source={...doc,adjustments:doc.adjustments&&{...doc.adjustments}},index=layoutIndex(doc)
+ const source={...project,adjustments:project.adjustments&&{...project.adjustments}},index=layoutIndex(project)
  const eligible=new Set(scope.mutable.flatMap(o=>[o.id,...(o.elements||[]).map(e=>e.id)]))
  const channels=[],byId=new Map(),groups=new Map()
  for(const [id,r] of index){
@@ -46,44 +52,6 @@ function cramShift(m,plan){
  }
  return shift
 }
-function cramSetShift(m,shift){
- if(!shift.text&&!shift.formula){if(m.source.adjustments)doc.adjustments={...m.source.adjustments};else delete doc.adjustments;return}
- const a=adjustment(m.source),subtract=k=>shift[k]?+((a[k]-shift[k]).toFixed(9)):a[k]
- doc.adjustments={text:subtract('text'),formula:subtract('formula')}
-}
-
-// Encode a plan against the new document offsets without applying an offset
-// twice or changing a main equation's actual size when its bonus is materialized.
-function cramObject(m,o,plan,shift,inherited,compact){
- const r=m.index.get(o.id),original=layoutPrintedPoints(r,m.source),active=layoutTypeChannels(r,m.source)
- const channels=new Map((m.byId.get(o.id)||[]).map(ch=>[ch.key,ch]))
- const styles={...o.style},out={...o,style:styles}
- if(compact){
-   if(r.kind==='box'){styles.padding=Math.min(r.s.padding,1);styles.spacing=m.opts.gap}
-   else if(!packMedia(o)){styles.cell=Math.min(r.s.cell,1);styles.line=Math.min(r.s.line,1.08);styles.paragraph=0}
- }
- const scale=r.kind==='element'?r.s.scale:1,offset=o.frozenType||adjustment()
- for(const [i,key] of cramKeys.entries()){
-   const category=key==='formula'?'formula':'text',ch=channels.get(key),used=active.some(a=>a.key===key)
-   const loss=ch?plan[ch.i]/10:used||o.frozenType?0:shift[category]
-   const goal=Math.max(.1*scale+(r.kind==='box'&&o.foundation&&key==='heading'?1.5:0),original[i]-loss)
-   const current=layoutPrintedPoints({...r,o:out,s:{...inherited,...styles}},doc)[i]
-   if(Math.abs(current-goal)<.0005)continue
-   // An explicit formula override disables the implicit +1.5pt main bonus.
-   // A foundation bonus remains active regardless of its stored heading style.
-   const bonus=r.kind==='box'&&o.foundation&&key==='heading'?1.5:0
-   styles[key]=Math.max(.0001,(goal-bonus-offset[category])/scale)
- }
- return out
-}
-function cramTopic(m,b,plan,shift,compact){
- const p=m.index.get(b.id).page,base={...doc.style,...p.style}
- const next=cramObject(m,b,plan,shift,base,compact)
- const inherited={...base,...next.style}
- next.elements=b.elements.map(e=>cramObject(m,e,plan,shift,inherited,compact))
- return next
-}
-
 function* cramElements(m,plan,shift,compact,session){
  const requests=[],jobs=[]
  for(const e of m.scope.mutable){
@@ -141,25 +109,6 @@ function* cramArrangement(m,choices,thorough,reduced){
  return best
 }
 
-// A measured candidate must represent the requested physical losses exactly,
-// including inherited styles, local compensations and the global modifier.
-function cramPlanMatches(m,result,plan){
- const bins=result.bins&&new Map(m.scope.pages.map((p,i)=>[p.id,result.bins[i]]))
- const candidate={...doc,pages:doc.pages.map(p=>{
-   if(bins?.has(p.id))return {...p,boxes:bins.get(p.id)}
-   if(result.elements)return {...p,boxes:p.boxes.map(b=>({...b,elements:b.elements.map(e=>result.elements.get(e.id)||e)}))}
-   return p
- })},index=layoutIndex(candidate)
- for(const [id,before] of m.index){
-   if(before.kind==='page')continue
-   const after=index.get(id);if(!after)return false
-   const planned=new Map((m.byId.get(id)||[]).map(ch=>[ch.key,plan[ch.i]/10]))
-   const actual=new Map(layoutTypeChannels(after,candidate).map(ch=>[ch.key,ch.points]))
-   for(const ch of layoutTypeChannels(before,m.source))if(Math.abs(actual.get(ch.key)-(ch.points-(planned.get(ch.key)||0)))>.001||!actual.has(ch.key))return false
- }
- return true
-}
-
 function* optimizeCram(scope,opts,warnings,session){
  const {global,pages,mutable,topics,items}=scope,target=global?opts.target:pages.length
  const overflow=global?pages.slice(target):[],invalid=problems(scope,warnings)
@@ -167,7 +116,7 @@ function* optimizeCram(scope,opts,warnings,session){
  check(!global||Number.isInteger(target)&&target>=1&&target<=pages.length,'Choose a whole page count within the existing document.')
  // The saved draft and its original records stay intact during trials. Only
  // the temporary typography offsets and page-number allocation are varied.
- if(global)doc.targetPages=target
+ if(global)project.targetPages=target
  const m=cramModel(scope,opts,warnings),zero=m.zero
  const fixed=global?pages.flatMap(p=>p.boxes.filter(b=>!mutable.includes(b))):topics.filter(b=>!mutable.includes(b))
  const fixedIds=new Set(fixed.flatMap(b=>[b.id,...b.elements.map(e=>e.id)]))
@@ -180,7 +129,7 @@ function* optimizeCram(scope,opts,warnings,session){
    cramSetShift(m,result?.shift||{text:0,formula:0})
    if(result?.bins)result.bins.forEach((list,i)=>pages[i].boxes=list)
    if(result?.elements)for(const [id,value] of result.elements)Object.assign(find(id),value)
-   if(global){doc.pages.length=target;delete doc.targetPages}
+   if(global){project.pages.length=target;delete project.targetPages}
  }
  if(already){commit();return 'Already fits the requested bounds. No compression needed.'}
  check(mutable.length,'No movable content here. Check locks and manual layout. No changes applied.')
@@ -278,4 +227,7 @@ function* optimizeCram(scope,opts,warnings,session){
  cramSetShift(m,{text:0,formula:0})
  const reason=!max?'No eligible text or formulas can decrease at these limits.':'Available space is insufficient at the enabled type minimums.'
  throw Error('No safe fit found within '+(global?target+' pages':'this selection')+' at the '+opts.minimum+' pt minimum. '+reason+' Check wide equations, locked/media objects and column restrictions. No changes applied.')
+}
+
+ return optimizeCram
 }

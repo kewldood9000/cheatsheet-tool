@@ -1,32 +1,32 @@
-'use strict'
-// Auto-Fit trims the current arrangement, unlike the redistribution in Pack.
-// It never enlarges a frame, changes typography, moves a topic anchor or
-// crosses a page boundary. Unsafe individual trims are simply left alone.
+import {layoutFits} from '../geometry/rectangles.mjs'
+import {packMedia} from './pack.mjs'
+
+export function createFitSearch(context,pack){
+ const {area,beginTrim,layoutPageObstacles,measureBatch,parent,room,siblings,style}=context
+ const {packContext,packFits}=pack
 function* layoutTrimBatch(elements){
- const values=new Map(),host=$('#measure')
+ const values=new Map()
  for(let start=0;start<elements.length;start+=60){
-   const rows=elements.slice(start,start+60).map(o=>({o,s:style(o),w:o.w,lo:1,hi:Math.ceil(o.w)})),previous=host.style.width
+   const rows=elements.slice(start,start+60).map(o=>({o,s:style(o),w:o.w,lo:1,hi:Math.ceil(o.w)}))
+   const batch=beginTrim(rows)
    try{
-     host.innerHTML=rows.map(r=>'<div style="width:'+r.w+'px">'+content(r.o,r.s)+'</div>').join('')
      rows.forEach((r,i)=>{
-       r.node=host.children[i].firstElementChild;r.initial=readLayoutMeasurement(r.node,r)
+       r.initial=batch.initial[i]
        if(r.initial.wide||r.initial.h>r.o.h+1.5||packMedia(r.o)||['table','divider'].includes(r.o.data.type))r.lo=r.hi
      })
      for(let pass=0;pass<16;pass++){
        const active=rows.filter(r=>r.lo<r.hi);if(!active.length)break
-       for(const r of active){r.mid=Math.floor((r.lo+r.hi)/2);r.node.style.width=r.mid/r.s.scale+'px'}
-       for(const r of active){const measured=readLayoutMeasurement(r.node,{...r,w:r.mid});if(!measured.wide&&measured.h<=r.initial.h)r.hi=r.mid;else r.lo=r.mid+1}
+       for(const r of active)r.mid=Math.floor((r.lo+r.hi)/2)
+       const measured=batch.probe(active.map(r=>({...r,w:r.mid})))
+       active.forEach((r,i)=>{if(!measured[i].wide&&measured[i].h<=r.initial.h)r.hi=r.mid;else r.lo=r.mid+1})
      }
-     for(const r of rows){
-       if(r.initial.wide||r.initial.h>r.o.h+1.5)continue
-       const w=Math.min(r.o.w,r.hi+2);r.node.style.width=w/r.s.scale+'px'
-     }
-     for(const r of rows){
-       if(r.initial.wide||r.initial.h>r.o.h+1.5)continue
-       const w=Math.min(r.o.w,r.hi+2),test=readLayoutMeasurement(r.node,{...r,w})
-       if(!test.wide&&test.h<=r.o.h+1.5)values.set(r.o.id,{...r.o,w,h:packMedia(r.o)?r.o.h:Math.min(r.o.h,test.h)})
-     }
-   }finally{host.replaceChildren();host.style.width=previous}
+     const final=rows.filter(r=>!r.initial.wide&&r.initial.h<=r.o.h+1.5).map(r=>({...r,w:Math.min(r.o.w,r.hi+2)}))
+     const measurements=batch.probe(final)
+     final.forEach((r,i)=>{
+       const test=measurements[i]
+       if(!test.wide&&test.h<=r.o.h+1.5)values.set(r.o.id,{...r.o,w:r.w,h:packMedia(r.o)?r.o.h:Math.min(r.o.h,test.h)})
+     })
+   }finally{batch.close()}
    yield
  }
  return values
@@ -73,4 +73,7 @@ function* optimizeFit(scope,opts,warnings,session){
    }
  }
  return changes.length?'Tightened '+changes.length+' selected frame'+(changes.length===1?'':'s')+' without changing type sizes or topic anchors.':'No smaller safe frame found. Existing positions and type sizes preserved.'
+}
+
+ return optimizeFit
 }

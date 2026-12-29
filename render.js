@@ -47,9 +47,8 @@ function graph(d,s,w){
 }
 const math=(v,displayMode=false)=>{try{return katex.renderToString(v,{displayMode,trust:false,maxSize:15,maxExpand:500,strict:'ignore'})}catch{return '<span class=bad>'+esc(v||'Invalid equation')+'</span>'}}
 function markdownRich(v){return String(v??'').split(/(\$[^$\n]+\$)/).map((x,i)=>i%2?math(x.slice(1,-1)):esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/^- /gm,'• ')).join('')}
-function content(e,s){
- s=printed(e,s)
- if(e.role==='main'&&e.style.formula===undefined)s.formula+=1.5
+function content(e,s,project=doc){
+ s=printedStyle(e,s,project)
  let d=e.data,w=e.w/s.scale
  let title=d.name&&(s.names||d.type!=='formula')?'<b>'+rich(d.name).replace(/:?\s*$/,':')+'</b> ':'',body=rich(d.text)
  try{switch(d.type){
@@ -69,18 +68,18 @@ function content(e,s){
 }
 const pos=o=>'left:'+o.x+'px;top:'+o.y+'px;width:'+o.w+'px;height:'+o.h+'px;'
 const node=o=>$('[data-id="'+o.id+'"]', $('#pages'))
-function head(b,s){s=printed(b,s);if(b.foundation)s.heading+=1.5;return '<div class=head style="background:'+s.header+';color:'+s.ink+';font-size:'+s.heading+'pt;font-family:'+s.font+'">'+esc((b.sectionTitle&&b.section?b.section+' · ':'')+groupLabel(b))+'</div>'}
-const handle=o=>selection.includes(o.id)&&!locked(o)&&!o.sizeLock?isImage(o)?imageHandles():'<span class=handle></span>':''
-function boxMarkup(b){
- let s=style(b)
- return '<div data-id="'+b.id+'" class=box style="'+pos(b)+'background:'+s.background+';border:'+s.border+'px '+s.borderStyle+' '+s.edge+'">'+head(b,s)+'<div class=inner style="position:relative;margin:'+s.padding+'px">'+b.elements.map(e=>'<div class=el data-id="'+e.id+'" style="'+pos(e)+'align-content:'+(e.vertical==='bottom'?'end':e.vertical==='middle'?'center':'start')+'">'+content(e,style(e))+handle(e)+'</div>').join('')+'</div>'+handle(b)+'</div>'
+function head(b,s,project=doc){s=printedStyle(b,s,project);return '<div class=head style="background:'+s.header+';color:'+s.ink+';font-size:'+s.heading+'pt;font-family:'+s.font+'">'+esc((b.sectionTitle&&b.section?b.section+' · ':'')+groupLabel(b,project))+'</div>'}
+const handle=(o,project=doc)=>selection.includes(o.id)&&!locked(o,project)&&!o.sizeLock?isImage(o)?imageHandles():'<span class=handle></span>':''
+function boxMarkup(b,project=doc){
+ let s=style(b,project)
+ return '<div data-id="'+b.id+'" class=box style="'+pos(b)+'background:'+s.background+';border:'+s.border+'px '+s.borderStyle+' '+s.edge+'">'+head(b,s,project)+'<div class=inner style="position:relative;margin:'+s.padding+'px">'+b.elements.map(e=>'<div class=el data-id="'+e.id+'" style="'+pos(e)+'align-content:'+(e.vertical==='bottom'?'end':e.vertical==='middle'?'center':'start')+'">'+content(e,style(e,project),project)+handle(e,project)+'</div>').join('')+'</div>'+handle(b,project)+'</div>'
 }
 function draw(){
  $('#paper').textContent='@page{size:'+doc.width+'in '+doc.height+'in;margin:0}'
  $('#pages').className=grid?'grid':''
  $('#pages').innerHTML=doc.pages.map((p,i)=>{
  let a=safe(p),W=doc.width*96,H=doc.height*96
- return '<div class="label '+(i>=targetCount()?'placeholder':'')+'" style="width:'+W*zoom+'px">'+(i+1)+' / '+doc.pages.length+'　'+esc(pageLabel(p))+'　·　'+doc.width+' × '+doc.height+' in</div><div class=sheet style="width:'+W*zoom+'px;height:'+H*zoom+'px"><div class=page data-id="'+p.id+'" style="width:'+W+'px;height:'+H+'px;transform:scale('+zoom+')"><div class=safe style="'+pos(a)+'"></div>'+p.boxes.map(boxMarkup).join('')+'</div></div>'
+ return '<div class="label '+(i>=targetCount()?'placeholder':'')+'" style="width:'+W*zoom+'px">'+(i+1)+' / '+doc.pages.length+'　'+esc(pageLabel(p))+'　·　'+doc.width+' × '+doc.height+' in</div><div class=sheet style="width:'+W*zoom+'px;height:'+H*zoom+'px"><div class=page data-id="'+p.id+'" style="width:'+W+'px;height:'+H+'px;transform:scale('+zoom+')"><div class=safe style="'+pos(a)+'"></div>'+p.boxes.map(b=>boxMarkup(b)).join('')+'</div></div>'
  }).join('')
  decoratePages();drawGroups()
  for(let id of selection)find(id)&&node(find(id))?.classList.add('sel')

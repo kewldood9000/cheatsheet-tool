@@ -12,7 +12,8 @@
     "check:phase1": "node tools/architecture/check.mjs --completed-phase=1",
     "test:hosted": "node tests/browser/hosted-smoke.cjs",
     "test:application": "node --test tests/application/*.test.mjs",
-    "check:phase2": "node tools/architecture/check.mjs --completed-phase=2"
+    "check:phase2": "node tools/architecture/check.mjs --completed-phase=2",
+    "check:phase3": "node tools/architecture/check.mjs --completed-phase=3"
   },
   "devDependencies": {
     "@babel/parser": "7.29.15",

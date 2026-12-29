@@ -1,5 +1,4 @@
 'use strict'
-const fixedGeometry=o=>o?.positionLock||o?.sizeLock||o?.manual
 const groupDefaults={visible:true,weight:3,color:'#223e56',outline:false,offset:0,inset:0}
 const engineeringExample={schemaVersion:'2.0',document:{title:'Operational amplifiers',subject:'Circuits',requestedPages:1,importMode:'new',width:8.5,height:11,margins:[.1,.1,.1,.1],layout:{columnGap:0}},
  groups:[{id:'amplifiers',title:'Op-Amps',reference:'A',order:1,preferredPage:1,divider:{visible:true,weight:4,color:'#24566b',outline:true},boxes:[
@@ -178,10 +177,6 @@ async function importGroups(a,mode){
  checkProject(doc)
 }
 
-function groupLabel(b){
- const g=groupFor(b)
- return [b.label||g?.reference,b.title].filter(Boolean).join(' · ')
-}
 function drawGroups(){
  for(const p of doc.pages)for(const g of doc.groups||[]){
  const members=p.boxes.filter(b=>b.groupId===g.id)

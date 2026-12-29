@@ -9,10 +9,6 @@
       "removeByPhase": 5
     },
     {
-      "path": "layout-core.js",
-      "removeByPhase": 3
-    },
-    {
       "path": "layout.js",
       "removeByPhase": 5
     },
@@ -89,22 +85,6 @@
       "removeByPhase": 5
     },
     {
-      "path": "auto-pack.js",
-      "removeByPhase": 3
-    },
-    {
-      "path": "auto-fit.js",
-      "removeByPhase": 3
-    },
-    {
-      "path": "auto-cram.js",
-      "removeByPhase": 3
-    },
-    {
-      "path": "auto-fill.js",
-      "removeByPhase": 3
-    },
-    {
       "path": "scoped.js",
       "removeByPhase": 5
     },
@@ -120,23 +100,6 @@
   "pendingIntegrations": [],
   "bridges": [
     {
-      "id": "geometry-initialization",
-      "module": "src/bootstrap.mjs",
-      "legacySource": "layout-core.js",
-      "event": "cheatsheet:geometry-ready",
-      "callers": [
-        "layout-core.js",
-        "layout.js",
-        "automatic.js",
-        "auto-pack.js",
-        "auto-cram.js",
-        "auto-fill.js",
-        "auto-fit.js"
-      ],
-      "removeByPhase": 3,
-      "reason": "One-shot injection of immutable geometry operations into pre-existing legacy bindings; no writable globals or rule duplication."
-    },
-    {
       "id": "document-policy-initialization",
       "module": "src/bootstrap.mjs",
       "legacySource": "model.js",
@@ -146,17 +109,12 @@
         "app.js",
         "ai-explorer.js",
         "ai.js",
-        "auto-cram.js",
-        "auto-fill.js",
-        "auto-fit.js",
-        "auto-pack.js",
         "automatic.js",
         "controls.js",
         "dialogs.js",
         "groups.js",
         "inspector.js",
         "interactions.js",
-        "layout-core.js",
         "layout.js",
         "paper.js",
         "render.js",
@@ -171,6 +129,34 @@
       ],
       "removeByPhase": 4,
       "reason": "One-shot native document factory, content, validation and explicit read-policy delegates; legacy document port and callers expire in Phase 4."
+    },
+    {
+      "id": "layout-presentation-adapter",
+      "module": "src/bootstrap.mjs",
+      "legacySource": "layout.js",
+      "event": "cheatsheet:layout-ready",
+      "callers": [
+        "ai.js",
+        "app.js",
+        "automatic.js",
+        "dialogs.js",
+        "groups.js",
+        "inspector.js",
+        "interactions.js",
+        "layout.js",
+        "paper.js",
+        "render.js",
+        "revisions.js",
+        "scoped.js",
+        "settings.js",
+        "studio.js",
+        "toolbar.js",
+        "typography.js",
+        "workspace.js",
+        "writing.js"
+      ],
+      "removeByPhase": 5,
+      "reason": "Temporary legacy UI delegation to native layout and typography policies and search, plus explicit candidate measurement adapter. No solver or rule copy; remove remaining classic presentation adapters in Phase 5."
     }
   ]
 }

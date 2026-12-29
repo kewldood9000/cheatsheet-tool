@@ -1,7 +1,6 @@
 'use strict'
 const tenth=n=>Math.round(n*10)/10
 const signed=n=>(n>=0?'+':'')+n.toFixed(1)
-const adjustment=(d=doc)=>d.adjustments||{text:0,formula:0}
 function typeSummary(d=doc){
  const a=adjustment(d)
  return 'Text '+signed(a.text)+' pt · Math '+signed(a.formula)+' pt'
@@ -18,10 +17,6 @@ function setAdjust(a,includeLocked=false){
  doc.adjustments={...a}
 }
 // The stored project style is always the baseline. Apply point offsets once at render time.
-function printed(o,s){
- const a=o.frozenType||adjustment(),scale=o.data?s.scale:1
- return {...s,body:Math.max(.1,s.body+a.text/scale),heading:Math.max(.1,s.heading+a.text/scale),formula:Math.max(.1,s.formula+a.formula/scale)}
-}
 function smallestType(e){
  return Math.min(Infinity,...layoutTypeChannels({o:e,s:style(e),kind:'element'},doc).map(ch=>ch.points))
 }

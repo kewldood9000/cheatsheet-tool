@@ -1,82 +1,53 @@
 'use strict';
+// One-shot adapter for pre-existing classic layout, render and test callers.
+// Domain search and measurement are native modules; this adapter owns no draft.
+let createLayoutMeasurements
+const [layoutHit,layoutOutside,layoutFits,layoutClip,layoutUnionArea,layoutLargestFree,
+ layoutIndex,layoutPermissions,layoutPrintedPoints,layoutTypeChannels,layoutKey,layoutWithout,
+ layoutContract,layoutDrawingObstacles,layoutPageObstacles,layoutPageSpace,layoutDocumentSpace,layoutRenderedRects,
+ layoutMeasurementKey,layoutMeasureBatch,layoutMeasureOne,room,place,printed,adjustment,folio,groupLabel,
+ fixedGeometry,pinned,anchored,automaticColumns,fillDefaults,autoOptions,autoScope,tableChoices,problems,
+ packMedia,packShapeJob,packContext,packChoices,packMeasureExisting,packPlace,reflowAffectedTopic,
+ fillPages,fillPercent,solvePackElements,searchLayout,overflowIds,repairTopic,printedStyle,clamp,fit,shrinkBox,columnWidth,sectionPlace,bounds,repairScaleFloor]=(()=>{
+ let api,measurement
+ const automaticColumns={},fillDefaults={}
+ document.addEventListener('cheatsheet:layout-ready',event=>{
+  api=event.detail
+  Object.freeze(Object.assign(automaticColumns,api.automaticColumns))
+  Object.freeze(Object.assign(fillDefaults,api.fillDefaults))
+  createLayoutMeasurements=api.createLayoutMeasurements
+  measurement=api.createBrowserMeasurements({host:$('#measure'),head:(...args)=>head(...args),content:(...args)=>content(...args),boxMarkup:(...args)=>boxMarkup(...args),rootForPage:p=>node(p),scaleForPage:()=>zoom})
+ },{once:true})
+ const call=name=>(...args)=>api[name](...args),engine=project=>api.createLayoutEngine(project,measurement)
+ return [
+  ...['layoutHit','layoutOutside','layoutFits','layoutClip','layoutUnionArea','layoutLargestFree','layoutIndex','layoutPermissions','layoutPrintedPoints','layoutTypeChannels','layoutKey','layoutWithout'].map(call),
+  (source,scope,mode,opts)=>api.layoutContract(source,scope,mode,opts,(...args)=>measurement.measureOne(...args)),
+  p=>api.layoutDrawingObstacles(p,measurement.measureLabel),
+  (p,items)=>api.layoutPageObstacles(doc,p,items,measurement.measureLabel),
+  (p,opts)=>measurement.pageSpace(doc,p,opts),(pages=doc.pages,opts={})=>measurement.documentSpace(doc,pages,opts),
+  (p,root=node(p),scale=zoom)=>api.layoutRenderedRects(p,root,scale),
+  (r,session)=>api.layoutMeasurementKey(doc,r,session),
+  (requests,session,batchSize)=>measurement.measureBatch(doc,requests,session,batchSize),
+  (o,s,head=false,w=o.w)=>measurement.measureOne(doc,o,s,head,w),
+  b=>api.layoutRoom(doc,b,measurement),call('place'),(o,s,project=doc)=>api.printed(project,o,s), (project=doc)=>api.adjustment(project),
+  p=>api.folio(doc,p),(b,project=doc)=>api.groupLabel(project,b),
+  call('fixedGeometry'),call('pinned'),call('anchored'),automaticColumns,fillDefaults,
+  (project=doc)=>api.autoOptions(project),(kind=selectionScope().kind,ids=selection,project=doc)=>api.autoScope(project,kind,ids),call('tableChoices'),call('problems'),
+  call('packMedia'),call('packShapeJob'),(scope,opts,warnings)=>engine(doc).packContext(scope,opts,warnings),
+  (c,...args)=>engine(c.project).packChoices(c,...args),(b,s,session)=>engine(doc).packMeasureExisting(b,s,session),
+  (c,...args)=>engine(c.project).packPlace(c,...args),(b,session=createLayoutMeasurements(),warnings=[])=>engine(doc).reflowAffectedTopic(b,session,warnings),
+  (scope,opts,project=doc)=>api.fillPages(scope,opts,project),call('fillPercent'),
+  (scope,opts,session,warnings)=>engine(doc).solvePackElements(scope,opts,session,warnings),
+  (scope,mode,opts,warnings,project=doc)=>engine(project).searchLayout(scope,mode,opts,warnings,createLayoutMeasurements(true)),
+  call('overflowIds'),(b,ids,session,project=doc)=>engine(project).repairTopic(b,ids,session),(o,s,project=doc)=>api.printedStyle(project,o,s),
+  o=>engine(doc).clamp(o),(b,how,subset,maxW,exact)=>engine(doc).fit(b,how,subset?selection:null,maxW,exact),
+  b=>engine(doc).shrinkBox(b),(b,p)=>engine(doc).columnWidth(b,p),(...args)=>engine(doc).sectionPlace(...args),call('bounds'),(e,s)=>api.repairScaleFloor(doc,e,s)
+ ]
+})()
 const hit=layoutHit,outside=layoutOutside
-function room(b){
- let s=style(b),n=$('#measure'),w=b.w-2*s.border
- n.style.width=w+'px';n.innerHTML=head(b,s)
- let extra=Math.ceil(n.firstChild.getBoundingClientRect().height)+2*(s.padding+s.border)
- return {x:0,y:0,w:w-2*s.padding,h:b.h-extra,extra}
-}
 const area=o=>o.data?room(parent(o)):safe(parent(o))
-function clamp(o){
- let a=area(o)
- for(let [x,w] of [['x','w'],['y','h']]){
- o[w]=Math.max(1,Math.min(o[w],a[w]))
- o[x]=Math.max(a[x],Math.min(o[x],a[x]+a[w]-o[w]))
- }}
-// One review can measure the same object many times at identical widths.
-let measurements=null
-function measure(e,s){
- if(!measurements)return measureContent(e,s)
- const key=layoutMeasurementKey({o:e,w:e.w,s})
- if(!measurements.has(key))measurements.set(key,measureContent(e,s))
- return measurements.get(key)
-}
-function measureContent(e,s){
- const r=layoutMeasureOne(e,s)
- // Legacy manual sizing can retain malformed content for the editor to fix.
- // Shared automatic searches use the stricter r.wide, including invalid data.
- return {h:r.h,wide:r.widthOverflow}
-}
-function place(o,a,used,g,vertical=false){
- let xs=[a.x,...used.map(u=>u.x+u.w+g)],ys=[a.y,...used.map(u=>u.y+u.h+g)]
- for(let arr of [xs,ys])arr.sort((x,y)=>x-y)
- for(let i of vertical?xs:ys)for(let j of vertical?ys:xs){
- let r={...o,x:vertical?i:j,y:vertical?j:i}
- if(layoutFits(r,a,used,g))return r
- }}
-function fit(b,how='pack',subset=false,maxW,exactWidth=false){
- if(locked(b)||fixedGeometry(b))return
- if(how==='fit')return shrinkBox(b)
- let s=style(b),a=safe(parent(b)),g=s.spacing
- let fixed=e=>fixedGeometry(e)||e.locked||subset&&!selection.includes(e.id)
- let candidates=[],cfg=layoutOf(b)
- for(let w of new Set(exactWidth?[maxW]:maxW?cfg.behavior==='Strict'||!cfg.span?[maxW]:[maxW,Math.min(a.w,2*maxW+cfg.columnGap),a.w]:[b.w])){
- if(!b.groupId&&candidates.some(c=>c.score<5000))break
- let r=room({...b,w})
- for(let cols of how==='pack'&&cfg.inside?[cfg.inside]:how==='pack'&&r.w>225?[1,2]:[1]){
- if(r.w<=g*(cols-1)+2)continue
- let used=b.elements.filter(fixed),list=[],penalty=0
- for(let e of b.elements){
- if(fixed(e)){list.push(e);continue}
- let width=(r.w-g*(cols-1))/cols,st={...s,...e.style}
- let m=measure({...e,w:width},st)
- if(cols>1&&(m.wide||!b.groupId&&['graph','table','procedure','example','image','diagram'].includes(e.data.type))){width=r.w;m=measure({...e,w:width},st)}
- if((e.fitted||isImage(e))&&e.w<width){
- const tight=measure(e,st)
- if(!tight.wide&&(isImage(e)||tight.h<=m.h)){width=e.w;m=tight}
- }
- let next={...e,w:width,h:m.h}
- if(e.data.type==='table'&&!e.data.widths.length&&e.data.rows[0]?.length===2){
- for(const widths of [[30,70],[45,55],[65,35]]){
- const data={...e.data,widths},test=measure({...next,data},st)
- if(!test.wide&&(m.wide||test.h<m.h)){next.data=data;next.h=test.h;m=test}
- }
- }
- if(m.wide)penalty+=5000
- let loc=place(next,{...r,h:1e6},used,g)
- if(!loc){penalty+=1e5;loc=next}
- used.push(loc);list.push(loc)
- }
- let h=r.extra+Math.max(4,...list.map(e=>e.y+e.h));if(h>a.h)penalty+=5000
- if(list.some(e=>e.x+e.w>r.w+.1))penalty+=1e5
- candidates.push({w,h,list,score:penalty+(b.groupId?h*w/Math.max(1,b.w):h)+cols*2})
- }}
- let best=candidates.sort((a,b)=>a.score-b.score)[0]
- if(!best)throw Error('Columns are too narrow. Reduce padding or the column count.')
- b.elements=best.list;b.w=best.w
- if(!subset&&how!=='reflow')b.h=Math.min(best.h,a.h)
- clamp(b)
-}
+// Manual editor measurement accepts malformed content for correction.
+function measure(e,s){const r=layoutMeasureOne(e,s);return {h:r.h,wide:r.widthOverflow}}
 function arrange(pages,targets,spill=false){
  let pool=pages.flatMap(p=>p.boxes.filter(b=>targets.includes(b)&&!locked(b)&&!fixedGeometry(b)))
  const cfg=layoutOf(pages.length===1?pages[0]:null)
@@ -116,12 +87,6 @@ function arrange(pages,targets,spill=false){
    }else dest.boxes.push(placed)
   }
  }else if(best.miss.length)notice(best.miss.length+' topics could not fit. Add pages or adjust widths and pack again.')
-}
-function columnWidth(b,p){
- const cfg=layoutOf(b),n=cfg.columns||automaticColumns[doc.mode]||2
- const w=(safe(p).w-(n-1)*cfg.columnGap)/n
- check(w>2*(style(b).padding+style(b).border)+4,'Columns are too narrow. Reduce the column count or gaps.')
- return w
 }
 function pack(targets,pages,auto=true,spill=false,rebuild=false){
  for(let b of targets){
@@ -206,90 +171,6 @@ function analyze(p){
 
 // Search all text frame widths in parallel. A read pass follows each
 // write pass, avoiding one browser layout for every individual width trial.
-function batchTighten(list){
- const host=$('#measure')
- const rows=list.filter(b=>!anchored(b)&&!locked(b)).flatMap(b=>b.elements).map(e=>({e,s:style(e),lo:1,hi:Math.ceil(e.w)}))
- host.innerHTML=rows.map(({e,s})=>content(e,s)).join('')
- rows.forEach((r,i)=>{
- r.node=host.children[i]
- r.h=Math.ceil(r.node.getBoundingClientRect().height)+1
- if(['graph','image','diagram','table','divider'].includes(r.e.data.type)||r.node.scrollWidth*r.s.scale>r.e.w+1)r.lo=r.hi
- })
- for(let pass=0;pass<16;pass++){
- const active=rows.filter(r=>r.lo<r.hi)
- if(!active.length)break
- for(const r of active){
- r.mid=Math.floor((r.lo+r.hi)/2)
- r.node.style.width=r.mid/r.s.scale+'px'
- }
- for(const r of active){
- if(Math.ceil(r.node.getBoundingClientRect().height)+1<=r.h&&r.node.scrollWidth*r.s.scale<=r.mid+.2)r.hi=r.mid
- else r.lo=r.mid+1
- }
- }
- for(const {e,s,hi,h} of rows)measurements.set(JSON.stringify(['tight',e.id,e.w,s,doc.adjustments]),{w:Math.min(e.w,hi+2),h})
- host.replaceChildren()
-}
-// Keep the rendered line count while trimming each text frame. Use one DOM
-// subtree per element so the width search doesn't re-typeset equations.
-function tighten(e){
- if(locked(e)||fixedGeometry(e))return
- e.fitted=true
- const s=style(e),host=$('#measure')
- const key=measurements&&JSON.stringify(['tight',e.id,e.w,s,doc.adjustments])
- if(measurements?.has(key)){Object.assign(e,measurements.get(key));return}
- host.style.width=e.w+'px'
- host.innerHTML=content(e,s)
- const c=host.firstChild, height=()=>Math.ceil(c.getBoundingClientRect().height)+1
- const baseline=height()
- if(!['graph','image','diagram','table','divider'].includes(e.data.type)&&c.scrollWidth*s.scale<=e.w+1){
-  let lo=1,hi=Math.ceil(e.w)
-  while(lo<hi){
-   const mid=Math.floor((lo+hi)/2)
-   c.style.width=mid/s.scale+'px'
-   if(height()<=baseline&&c.scrollWidth*s.scale<=mid+.2)hi=mid
-   else lo=mid+1
-  }
-  e.w=Math.min(e.w,hi+2)
-  c.style.width=e.w/s.scale+'px'
- }
- e.h=height()
- measurements?.set(key,{w:e.w,h:e.h})
-}
-function shrinkBox(b){
- b.fitted=true
- const s=style(b),gap=s.spacing,list=b.elements
- const old=list.map(e=>({...e}))
- list.forEach(tighten)
- // Slide towards the top left. Leave locked siblings and the relative
- // left-to-right and top-to-bottom sequence of adjacent content intact.
- for(const [k,size,cross,span] of [['x','w','y','h'],['y','h','x','w']]){
-  const sorted=list.slice().sort((a,b)=>a[k]-b[k])
-  for(const e of sorted){
-   if(e.locked||fixedGeometry(e))continue
-   const start=old[list.indexOf(e)]
-   let edge=0
-   for(const other of list){
-    if(e===other||other[k]>=start[k])continue
-    if(other[cross]+other[span]<=e[cross]||e[cross]+e[span]<=other[cross])continue
-    edge=Math.max(edge,other[k]+other[size]+gap)
-   }
-   e[k]=Math.max(0,Math.min(start[k],edge))
-  }
- }
- const host=$('#measure')
- host.innerHTML=head(b,s)
- const title=host.firstChild
- title.style.width='max-content'
- const minWidth=Math.ceil(title.getBoundingClientRect().width)+2*s.border+2
- const right=Math.max(12,...list.map(e=>e.x+e.w))
- const target=Math.max(Math.min(b.w,minWidth),right+2*(s.padding+s.border))
- if(layoutOf(b).behavior!=='Strict')b.w=Math.min(safe(parent(b)).w,target)
- const inner=room(b)
- b.h=inner.extra+Math.max(4,...list.map(e=>e.y+e.h))
- clamp(b)
-}
-
 // Only split newly created topics, never existing manual layouts.
 function splitLongTopics(targets){
  for(let i=0;i<targets.length;i++){
@@ -306,154 +187,16 @@ function splitLongTopics(targets){
  }
 }
 
-// Keep the rectangle enclosing a named group clear of unrelated topics.
-function bounds(list){
- const x=Math.min(...list.map(b=>b.x)),y=Math.min(...list.map(b=>b.y))
- return {x,y,w:Math.max(...list.map(b=>b.x+b.w))-x,h:Math.max(...list.map(b=>b.y+b.h))-y}
-}
-function sectionPlace(b,p,items,g,vertical){
- const same=[],other=[],groups=new Map()
- for(let item of items){
- if(b.section&&item.section===b.section)same.push(item)
- else if(!item.section)other.push(item)
- else {if(!groups.has(item.section))groups.set(item.section,[]);groups.get(item.section).push(item)}
- }
- for(let list of groups.values())other.push(bounds(list))
- const cfg=layoutOf(b)
- if((!b.groupId||cfg.behavior==='Strict')&&(cfg.columns||cfg.behavior==='Strict'||cfg.columnGap!==g||cfg.order!=='Auto')){
- const a=safe(p),used=obstacles(p,[...same,...other]),step=columnWidth(b,p)+cfg.columnGap
- const xs=Array.from({length:cfg.columns||automaticColumns[doc.mode]||2},(_,i)=>a.x+i*step)
- if(cfg.behavior==='Flexible'&&!cfg.columns)xs.push(...used.map(t=>t.x+t.w+cfg.columnGap))
- const ys=[a.y,...used.map(t=>t.y+t.h+g)].sort((a,b)=>a-b)
- vertical=cfg.order==='Auto'?vertical:cfg.order==='Vertical'
- for(let i of vertical?xs:ys)for(let j of vertical?ys:xs){
- const r={...b,x:vertical?i:j,y:vertical?j:i}
- const collision=t=>r.x<t.x+t.w+cfg.columnGap-.01&&t.x<r.x+r.w+cfg.columnGap-.01&&r.y<t.y+t.h+g-.01&&t.y<r.y+r.h+g-.01
- if(outside(r,a)||used.some(collision))continue
- if(same.length&&other.some(t=>hit(t,bounds([...same,r]))))continue
- return r
- }
- return
- }
- if(!same.length)return place(b,safe(p),obstacles(p,other),g,vertical)
- let used=obstacles(p,[...same,...other]),a=safe(p),best,score=Infinity
- for(let x of new Set([a.x,...used.flatMap(t=>[t.x,t.x+t.w+g])]))
- for(let y of new Set([a.y,...used.flatMap(t=>[t.y,t.y+t.h+g])])){
- const r={...b,x,y}
- if(outside(r,a)||used.some(t=>hit(t,r,g)))continue
- const box=bounds([...same,r])
- if(other.some(t=>hit(t,box,g)))continue
- let cost=box.w*box.h+(vertical?x:y)
- if(cost<score){best=r;score=cost}
- }
- return best
-}
-
-// Count an element once even when both its formula and its frame overflow.
-function overflowIds(warnings){
- return new Set(warnings.filter(([,m])=>/^(Content overflow|Formula overflow|Outside topic)/.test(m)).map(([id])=>id))
-}
-function repairScaleFloor(e,s){
- if(e.frozenType||packMedia(e))return s.scale
- const allowed=scale=>layoutTypeChannels({o:e,s:{...s,scale},kind:'element'},doc).every(ch=>ch.points>=doc.style.minimum-.00001)
- if(!allowed(s.scale))return s.scale
- let lo=0.001,hi=s.scale
- if(allowed(lo))return lo
- for(let i=0;i<25;i++){const mid=(lo+hi)/2;if(allowed(mid))hi=mid;else lo=mid}
- return hi
-}
-function repairTopic(b,ids,session=createLayoutMeasurements()){
- const p=parent(b),a=safe(p),start=copy(b),inner=room(b)
- const others=obstacles(p,p.boxes.filter(t=>t!==b))
- const free=(t,items)=>!items.some(u=>hit(t,u))
- const canGrow=(h,w=b.w)=>!fixedGeometry(b)&&!locked(b)&&!outside({...b,h,w},a)&&free({...b,h,w},others)&&
-   (doc.mode!=='Manual'&&layoutOf(b).behavior!=='Strict'||Math.abs(w-start.w)<.001)&&
-   (w===start.w||!b.elements.some(pinned)||layoutMeasureOne(b,style(b),true,w-2*style(b).border).h===inner.extra-2*(style(b).padding+style(b).border))
- const measured=(e,s)=>{const r={o:e,w:e.w,s};for(const _ of layoutMeasureBatch([r],session)){}return r}
- const changed=[]
- for(const e of b.elements){
- if(!ids.has(e.id)||locked(e)||fixedGeometry(e))continue
- const s=style(e),siblings=b.elements.filter(t=>t!==e)
- const floor=repairScaleFloor(e,s),media=packMedia(e)
- const widths=media?[e.w]:[Math.min(e.w,inner.w),inner.w-e.x,inner.w]
- for(const t of siblings)if(!media&&t.x>e.x)widths.push(t.x-e.x)
- const options=[...new Set(widths.filter(w=>w>0&&w<=inner.w))].sort((x,y)=>Math.abs(x-e.w)-Math.abs(y-e.w))
- function attempt(scale){
- const st={...s,scale}
- for(const w of options){
- const m=measured({...e,w},st)
- if(m.wide)continue
- const h=Math.max(m.h,media?e.h:Math.min(e.h,inner.h))
- const next={...e,w,h}
- if(!outside(next,inner)&&free(next,siblings))return next
- const loc=place({...next,h:media?h:m.h},inner,siblings,0)
- if(loc)return loc
- const needed=e.y+(media?h:m.h)+inner.extra
- if(e.x+w<=inner.w&&needed>b.h&&canGrow(needed)&&free({...next,h:media?h:m.h},siblings))return {...next,h:media?h:m.h}
- }
- }
- let scale=s.scale,candidate=attempt(scale)
- if(!candidate&&!media&&layoutOf(b).behavior!=='Strict'&&doc.mode!=='Manual'&&canGrow(b.h)){
- let lo=0,hi=Math.floor(a.x+a.w-b.x)
- while(lo<hi){
- const mid=Math.ceil((lo+hi)/2)
- if(canGrow(b.h,b.w+mid))lo=mid;else hi=mid-1
- }
- const max=inner.w+lo-e.x
- if(max>e.w&&!measured({...e,w:max},s).wide){
- let left=Math.ceil(e.w),right=Math.floor(max)
- while(left<right){
- const mid=Math.floor((left+right)/2)
- if(measured({...e,w:mid},s).wide)left=mid+1;else right=mid
- }
- const w=Math.min(max,right+2),m=measured({...e,w},s)
- const growth=Math.max(0,e.x+w-inner.w)
- if(!m.wide&&free({...e,w,h:m.h},siblings)&&canGrow(Math.max(b.h,inner.extra+e.y+m.h),b.w+growth)){
- b.w+=growth;inner.w+=growth;candidate={...e,w,h:m.h}
- }
- }
- }
- if(!candidate&&floor<s.scale&&!media){
- let lo=floor,hi=s.scale
- candidate=attempt(lo)
- if(candidate){
- for(let j=0;j<7;j++){
- const mid=(lo+hi)/2,trial=attempt(mid)
- if(trial){candidate=trial;lo=mid}else hi=mid
- }
- scale=lo
- }
- }
- if(candidate){
- Object.assign(e,candidate)
- if(scale!==s.scale)e.style.scale=scale
- const needed=e.y+e.h+inner.extra
- if(needed>b.h){b.h=needed;inner.h=b.h-inner.extra}
- changed.push(e.id)
- }
- }
- // Try reflowing a crowded box if local repairs still leave content outside.
- if(!fixedGeometry(b)&&!b.elements.some(e=>e.locked||fixedGeometry(e))&&
- (ids.has(b.id)||b.elements.some(e=>ids.has(e.id)&&!changed.includes(e.id)))){
- // Use the same measured shape builder as Pack, but never redistribute
- // topics or change an authored media width/table percentage to repair one.
- const s=style(b),cfg=layoutOf(b),requests=[],jobs=[]
- for(const cols of cfg.inside?[cfg.inside]:b.w>=270?[1,2]:[1]){const job=packShapeJob(b,b.w,cols,s,requests);if(job)jobs.push(job)}
- for(const _ of layoutMeasureBatch(requests,session)){}
- const best=jobs.map(f=>f()).filter(r=>r&&canGrow(r.h,r.w)).sort((a,b)=>a.h-b.h)[0]
- if(best)Object.assign(b,best,{x:start.x,y:start.y})
- }
-}
 async function fixAllOverflow(){
  const button=$('#fixOverflow'),result=$('#fixResult')
  button.disabled=true;result.textContent='Checking all pages…'
  await ready()
- const before=validate(),ids=overflowIds(before),old=copy(doc),contract=layoutContract(old,autoScope('document',[]),'repair',autoOptions()),session=createLayoutMeasurements()
+ const before=validate(),ids=overflowIds(before),old=copy(doc),draft=copy(old),contract=layoutContract(old,autoScope('document',[],draft),'repair',autoOptions(draft)),session=createLayoutMeasurements()
  const known=new Set(before.map(w=>JSON.stringify(w)))
  try{
- const candidates=boxes().filter(b=>!locked(b)&&(ids.has(b.id)||b.elements.some(e=>ids.has(e.id))))
- for(const b of candidates)repairTopic(b,ids,session)
- checkProject(doc);draw()
+ const candidates=draft.pages.flatMap(p=>p.boxes).filter(b=>!locked(b,draft)&&(ids.has(b.id)||b.elements.some(e=>ids.has(e.id))))
+ for(const b of candidates)repairTopic(b,ids,session,draft)
+ doc=draft;checkProject(doc);draw()
  let after=validate()
  // Reject any box whose proposed fix introduces another layout warning.
  const revert=new Set()
