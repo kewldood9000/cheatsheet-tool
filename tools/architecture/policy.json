@@ -1,0 +1,41 @@
+{
+  "publicApi": {
+    "src/domain/geometry/rectangles.mjs": {
+      "domain": [
+        "layoutHit",
+        "layoutOutside",
+        "layoutFits",
+        "layoutClip",
+        "layoutUnionArea",
+        "layoutLargestFree"
+      ],
+      "application": [
+        "layoutHit",
+        "layoutOutside",
+        "layoutFits",
+        "layoutClip",
+        "layoutUnionArea",
+        "layoutLargestFree"
+      ],
+      "presentation": [
+        "layoutHit",
+        "layoutOutside",
+        "layoutFits",
+        "layoutClip"
+      ],
+      "bootstrap": [
+        "layoutHit",
+        "layoutOutside",
+        "layoutFits",
+        "layoutClip",
+        "layoutUnionArea",
+        "layoutLargestFree"
+      ]
+    }
+  },
+  "externalImports": {},
+  "vendorScripts": [
+    "math/katex.js"
+  ],
+  "moduleEntry": "src/bootstrap.mjs"
+}

@@ -1,12 +1,13 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 const fs=require('fs'),path=require('path'),assert=require('assert')
 let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPath,'../../../node/node_modules/playwright'))}
 ;(async()=>{
 let browser=await pw.chromium.launch({channel:'chrome',headless:true})
 try{
-let p=await browser.newPage({viewport:{width:1500,height:980},offline:true})
+let p=await browser.newPage({viewport:{width:1500,height:980},})
 p.on('pageerror',e=>console.log(e.message));p.on('console',m=>{if(m.type()==='error')console.log(m.text().slice(0,110))})
 p.on('dialog',async d=>{console.log(d.message());await d.accept()})
-await p.goto(require('url').pathToFileURL(path.resolve('index.html')).href)
+await loadApp(p)
 await p.evaluate(()=>{if(!makePrompt({}).includes('1.0')||!hit({x:0,y:0,w:2,h:2},{x:1,y:1,w:2,h:2}))throw Error('geometry or prompt')
 for(let input of ['{}','{"schemaVersion":"1.0","topics":[{"title":"a","elements":[{"type":"other"}]}]}']){let failed=false;try{parse(input)}catch{failed=true}if(!failed)throw Error('accepted invalid')}
 parse('# Test\n[FORMULA]\nName: Test\nEquation: x')})

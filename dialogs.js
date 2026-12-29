@@ -171,7 +171,8 @@ actions['Apply import']=async()=>{
 }
 for(let [i,name] of ['Circuit laws','Signals','Final exam'].entries())actions[name]=()=>importDialog(JSON.stringify(samples[i],null,2),true)
 try{let a=localStorage.getItem('sheet-v1');if(a)doc=checkProject(JSON.parse(a));else setPreset(doc,defaultPreset())}catch{notice('Recovery unavailable')}
-startStudio();refresh();ready().then(audit)
+// Native modules initialize before DOMContentLoaded. Start the legacy UI once.
+document.addEventListener('DOMContentLoaded',()=>{startStudio();refresh();ready().then(audit)},{once:true})
 
 // Supplemental imports are measured in isolation. Only the new boxes are candidates.
 async function supplementalImport(data,mode,opts){

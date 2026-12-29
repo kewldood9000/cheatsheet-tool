@@ -1,3 +1,4 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 // Run with no argument for the public fixtures, or pass a local dense JSON file.
 // PDFs and document contents stay in memory. Only aggregate counts are printed.
 const path=require('path'),assert=require('node:assert/strict'),url=require('url'),fs=require('fs')
@@ -7,11 +8,11 @@ function resolve(name){try{return require.resolve(name)}catch{return require.res
  const pdfjs=await import(url.pathToFileURL(resolve('pdfjs-dist/legacy/build/pdf.mjs')).href)
  const browser=await require(resolve('playwright')).chromium.launch({channel:'chrome'})
  try{
- const p=await browser.newPage({offline:true,viewport:{width:1440,height:900}})
+ const p=await browser.newPage({viewport:{width:1440,height:900}})
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('dialog',async d=>{errors.push(d.message());await d.dismiss()})
- await p.goto(url.pathToFileURL(path.resolve('index.html')).href)
+ await loadApp(p)
  const load=async file=>p.evaluate(async raw=>{
  await applyImport(parse(raw),'New document')
  choose()

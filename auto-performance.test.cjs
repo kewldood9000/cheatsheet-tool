@@ -1,3 +1,4 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 // Search-only benchmark on the bundled engineering content: 8, 32 and 96
 // topics. Compare Phase 4 and Phase 5 with AUTO_BASE_APP, optionally repeat
 // via AUTO_BENCH_REPEATS. Timings are observations, not flaky pass thresholds.
@@ -6,10 +7,10 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
 ;(async()=>{
  const browser=await pw.chromium.launch({channel:'chrome'}),raw=JSON.parse(fs.readFileSync('examples/final.project.json','utf8')),repeats=Math.max(1,Math.min(5,Number(process.env.AUTO_BENCH_REPEATS)||1))
  async function benchmark(root){
-   const p=await browser.newPage({offline:true,viewport:{width:1440,height:900}}),errors=[]
+   const p=await browser.newPage({viewport:{width:1440,height:900}}),errors=[]
    p.on('pageerror',e=>errors.push(e.message));p.on('dialog',async d=>{errors.push(d.message());await d.dismiss()})
    try{
-     await p.goto(url.pathToFileURL(path.resolve(root,'index.html')).href)
+     await loadApp(p,root)
      return await p.evaluate(async({raw,repeats})=>{
        const ok=(v,m)=>{if(!v)throw Error(m)}
        const content=()=>layoutKey(boxes().map(b=>[b.id,b.title,b.elements.map(e=>[e.id,layoutWithout(e.data,'widths')])]).sort((a,b)=>a[0].localeCompare(b[0])))

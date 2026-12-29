@@ -1,0 +1,71 @@
+name: DDD non-deploying validation
+
+# This workflow is deliberately isolated from main and Pages deployment.
+# First authorized run creates a lockfile artifact if one is not yet present.
+on:
+  push:
+    branches:
+      - 'ddd-validation/**'
+
+permissions:
+  contents: read
+
+jobs:
+  architecture:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - name: Check whether lockfile is present
+        id: lock_check
+        shell: pwsh
+        run: |
+          $present = (Test-Path -LiteralPath package-lock.json).ToString().ToLowerInvariant()
+          "present=$present" >> $env:GITHUB_OUTPUT
+      - name: Generate missing lockfile for review (not phase acceptance)
+        if: steps.lock_check.outputs.present == 'false'
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Upload generated lockfile
+        if: steps.lock_check.outputs.present == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ddd-development-package-lock
+          path: package-lock.json
+      - name: Report lockfile digest and transferable chunks
+        if: steps.lock_check.outputs.present == 'false'
+        shell: pwsh
+        run: |
+          $bytes = [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath package-lock.json))
+          $encoded = [Convert]::ToBase64String($bytes)
+          "DDD_LOCK_SHA256=$((Get-FileHash -LiteralPath package-lock.json -Algorithm SHA256).Hash.ToLowerInvariant())"
+          for ($i=0; $i -lt $encoded.Length; $i+=2048) {
+            "DDD_LOCK_PART=$($i/2048):$($encoded.Substring($i,[Math]::Min(2048,$encoded.Length-$i)))"
+          }
+      - name: Require committed lockfile
+        shell: pwsh
+        run: |
+          git ls-files --error-unmatch package-lock.json
+          if ($LASTEXITCODE -ne 0) {
+            throw "Lockfile is not committed. Retrieve and review the artifact, then validate the exact locked revision."
+          }
+      - name: Install pinned development dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Architecture and domain checks
+        run: |
+          npm run test:architecture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run test:domain
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run check:phase1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Install Chrome for hosted smoke test
+        run: npx playwright install chrome
+      - name: Hosted entry smoke test
+        run: npm run test:hosted
+      - name: Hosted entry smoke test (Edge)
+        run: node tests/browser/hosted-smoke.cjs --edge

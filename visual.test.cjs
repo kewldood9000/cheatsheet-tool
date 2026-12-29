@@ -1,3 +1,4 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 // Run from the app root. Never use a personal project for public screenshots.
 const fs=require('node:fs'),path=require('node:path'),url=require('node:url')
 const crypto=require('node:crypto'),assert=require('node:assert/strict')
@@ -13,15 +14,15 @@ fs.mkdirSync(out,{recursive:true})
 ;(async()=>{
  const browser=await pw.chromium.launch({channel:'chrome',args:['--disable-gpu','--disable-lcd-text']})
  try{
- const decoder=compare&&await browser.newPage({offline:true})
- const p=await browser.newPage({offline:true,viewport:{width:1440,height:900},deviceScaleFactor:1,locale:'en-US'})
+ const decoder=compare&&await browser.newPage({})
+ const p=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1,locale:'en-US'})
  const errors=[],screens=[],mismatches=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('dialog',async d=>{errors.push(d.message());await d.dismiss()})
  p.setDefaultTimeout(5000)
  // Stabilize generated IDs visible in schema previews in this isolated browser.
  await p.addInitScript(()=>{let i=0;Object.defineProperty(crypto,'randomUUID',{value:()=> '10000000-0000-4000-8000-'+String(++i).padStart(12,'0')})})
- await p.goto(url.pathToFileURL(path.resolve('index.html')).href)
+ await loadApp(p)
  const set=(width,height)=>p.setViewportSize({width,height})
  const close=async()=>{await p.evaluate(()=>{for(const d of all('dialog[open]'))d.close();for(const d of all(':popover-open'))d.hidePopover()});await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r()))))}
  const act=name=>p.evaluate(k=>actions[k](),name)

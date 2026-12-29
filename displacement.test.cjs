@@ -1,11 +1,12 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 const path=require('path'),assert=require('assert')
 let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPath,'../../../node/node_modules/playwright'))}
 ;(async()=>{
 const browser=await pw.chromium.launch({channel:'chrome'})
 try{
-const p=await browser.newPage({offline:true,viewport:{width:1550,height:930}}),errors=[]
+const p=await browser.newPage({viewport:{width:1550,height:930}}),errors=[]
 p.on('pageerror',e=>errors.push(e.message))
-await p.goto(require('url').pathToFileURL(path.resolve('index.html')).href)
+await loadApp(p)
 await p.evaluate(()=>{
  doc=fresh();zoom=.85
  for(let x of [30,135,240]){

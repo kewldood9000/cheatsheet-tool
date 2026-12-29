@@ -1,3 +1,4 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 // Phase 1: deterministic geometry properties and actual offline Chrome
 // integration. This suite never writes project fixtures or application files.
 const assert=require('node:assert/strict'),path=require('node:path'),url=require('node:url')
@@ -5,10 +6,10 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
 ;(async()=>{
  const browser=await pw.chromium.launch({channel:'chrome'})
  try{
- const p=await browser.newPage({offline:true,viewport:{width:1440,height:900}}),errors=[]
+ const p=await browser.newPage({viewport:{width:1440,height:900}}),errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.on('dialog',async d=>{errors.push(d.message());await d.dismiss()})
- await p.goto(url.pathToFileURL(path.resolve('index.html')).href)
+ await loadApp(p)
  console.log(await p.evaluate(async()=>{
  const ok=(condition,message)=>{if(!condition)throw Error(message)}
  const eq=(a,b,msg)=>ok(layoutKey(a)===layoutKey(b),msg+' '+JSON.stringify([a,b]))

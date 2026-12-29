@@ -1,0 +1,19 @@
+{
+  "name": "cheatsheet-builder-development",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Development-only validation for the native-module static app",
+  "engines": {"node": "24.22.3"},
+  "scripts": {
+    "test:architecture": "node --test tests/architecture/check.test.mjs",
+    "test:domain": "node --test tests/domain/geometry.test.mjs",
+    "check:phase1": "node tools/architecture/check.mjs --completed-phase=1",
+    "test:hosted": "node tests/browser/hosted-smoke.cjs"
+  },
+  "devDependencies": {
+    "@babel/parser": "7.29.15",
+    "@babel/traverse": "7.29.15",
+    "pdfjs-dist": "5.6.205",
+    "playwright": "1.62.1"
+  }
+}

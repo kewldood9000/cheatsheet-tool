@@ -1,14 +1,15 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict')
 let pw
 try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPath,'../../../node/node_modules/playwright'))}
 ;(async()=>{
  const browser=await pw.chromium.launch({channel:'chrome'})
  try{
- const p=await browser.newPage({offline:true,viewport:{width:1440,height:900}}),errors=[]
+ const p=await browser.newPage({viewport:{width:1440,height:900}}),errors=[]
  p.setDefaultTimeout(4000)
  p.on('pageerror',e=>errors.push(e.message))
  p.on('dialog',async d=>{errors.push(d.message());await d.dismiss()})
- await p.goto(require('url').pathToFileURL(path.resolve('index.html')).href)
+ await loadApp(p)
  await p.evaluate(async raw=>{await applyImport(parse(raw),'New document');choose();await ready()},fs.readFileSync('examples/op-amps.groups.json','utf8'))
  const screens=['New','Page setup','Page numbers','Formatting','Layout settings','Text and formula sizes','Fit limits','Auto-Fill','Find and replace','Drawing','Interface size','Import Content','Export Content','Help','New topic group','Auto-Pack','Preview','Generate AI Prompt','Box settings','Edit group']
  let count=0

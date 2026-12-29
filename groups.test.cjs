@@ -1,12 +1,13 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 const fs=require('fs'),path=require('path'),assert=require('assert')
 let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPath,'../../../node/node_modules/playwright'))}
 ;(async()=>{
  const browser=await pw.chromium.launch({channel:'chrome'})
  try{
- const p=await browser.newPage({offline:true,viewport:{width:1400,height:950}}),errors=[]
+ const p=await browser.newPage({viewport:{width:1400,height:950}}),errors=[]
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
  p.on('dialog',async d=>{errors.push(d.message());await d.dismiss()})
- await p.goto(require('url').pathToFileURL(path.resolve('index.html')).href)
+ await loadApp(p)
  const [sample,schema]=await p.evaluate(()=>{
  const prompt=makePrompt({'Study source':directMode})
  return [JSON.parse(prompt.split('Example valid file:\n')[1].split('\n')[0]),schema2()]

@@ -1,3 +1,4 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 const path=require('path'),assert=require('assert'),url=require('url')
 const modules=path.resolve(process.execPath,'../../../node/node_modules')
 function resolve(name){try{return require.resolve(name)}catch{return require.resolve(path.join(modules,name))}}
@@ -5,8 +6,8 @@ function resolve(name){try{return require.resolve(name)}catch{return require.res
  const pdfjs=await import(url.pathToFileURL(resolve('pdfjs-dist/legacy/build/pdf.mjs')).href)
  const browser=await require(resolve('playwright')).chromium.launch({channel:'chrome'})
  try{
- const p=await browser.newPage({offline:true})
- await p.goto(url.pathToFileURL(path.resolve('index.html')).href)
+ const p=await browser.newPage({})
+ await loadApp(p)
  for(const [w,h,z,spill] of [[8.5,11,1,false],[8.5,11,1.3,true],[8.5,11,.55,false],[11,8.5,.77,true],[210/25.4,297/25.4,1.4,true]]){
  const preview=await p.evaluate(async({w,h,z,spill})=>{
  doc=fresh();doc.width=w;doc.height=h;zoom=z;doc.pages.push(page())

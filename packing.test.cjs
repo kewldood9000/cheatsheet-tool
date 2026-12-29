@@ -1,10 +1,11 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 const path=require('path'),assert=require('assert')
 let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPath,'../../../node/node_modules/playwright'))}
 ;(async()=>{
  const browser=await pw.chromium.launch({channel:'chrome'})
  try{
- const p=await browser.newPage({offline:true})
- await p.goto(require('url').pathToFileURL(path.resolve('index.html')).href)
+ const p=await browser.newPage({})
+ await loadApp(p)
  await p.evaluate(async()=>{
  const sample=copy(engineeringExample)
  sample.document.requestedPages=2

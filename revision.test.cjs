@@ -1,14 +1,15 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 const fs=require('fs'),path=require('path'),assert=require('assert')
 let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPath,'../../../node/node_modules/playwright'))}
 ;(async()=>{
  const browser=await pw.chromium.launch({channel:'chrome'})
  try{
- const p=await browser.newPage({offline:true,viewport:{width:1366,height:768}}),errors=[]
+ const p=await browser.newPage({viewport:{width:1366,height:768}}),errors=[]
  p.setDefaultTimeout(4000)
  p.on('pageerror',e=>{console.log(e.message);errors.push(e.message)})
  p.on('dialog',async d=>{console.log(d.message());await d.accept()})
  const cmd=k=>p.evaluate(k=>actions[k](),k)
- await p.goto(require('url').pathToFileURL(path.resolve('index.html')).href)
+ await loadApp(p)
  await p.evaluate(async()=>{
  const t={title:'DFT',id:'dft',elements:[{type:'formula',id:'eq',latex:'X[k]',description:'Test $k$'},{type:'procedure',id:'steps',steps:['Find $N$']}]}
  await applyImport(parse(JSON.stringify({schemaVersion:'1.0',topics:[t]})),'New document')

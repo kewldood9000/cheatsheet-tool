@@ -1,3 +1,4 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 // Phase 2 regression: compare the same synthetic dense fixture with the
 // Phase 1 app when PACK_BASE_APP is provided. No project files are written.
 const assert=require('node:assert/strict'),path=require('node:path'),url=require('node:url'),fs=require('node:fs')
@@ -5,9 +6,9 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
 ;(async()=>{
  const browser=await pw.chromium.launch({channel:'chrome'})
  async function open(root){
-   const p=await browser.newPage({offline:true,viewport:{width:1440,height:900}}),errors=[]
+   const p=await browser.newPage({viewport:{width:1440,height:900}}),errors=[]
    p.on('pageerror',e=>errors.push(e.message));p.on('dialog',async d=>{errors.push(d.message());await d.dismiss()})
-   await p.goto(url.pathToFileURL(path.resolve(root,'index.html')).href)
+   await loadApp(p,root)
    return {p,errors}
  }
  async function dense(root,baseline){

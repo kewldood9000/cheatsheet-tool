@@ -1,0 +1,140 @@
+{
+  "legacyRuntimeScripts": [
+    {
+      "path": "model.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "render.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "layout-core.js",
+      "removeByPhase": 3
+    },
+    {
+      "path": "layout.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "app.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "samples.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "preview.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "workspace.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "toolbar.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "studio.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "writing.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "controls.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "paper.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "settings.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "inspector.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "interactions.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "typography.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "revisions.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "groups.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "surfaces.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "dialogs.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "automatic.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "auto-pack.js",
+      "removeByPhase": 3
+    },
+    {
+      "path": "auto-fit.js",
+      "removeByPhase": 3
+    },
+    {
+      "path": "auto-cram.js",
+      "removeByPhase": 3
+    },
+    {
+      "path": "auto-fill.js",
+      "removeByPhase": 3
+    },
+    {
+      "path": "scoped.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "ai-explorer.js",
+      "removeByPhase": 5
+    },
+    {
+      "path": "ai.js",
+      "removeByPhase": 5
+    }
+  ],
+  "pendingIntegrations": [],
+  "bridges": [
+    {
+      "id": "geometry-initialization",
+      "module": "src/bootstrap.mjs",
+      "legacySource": "layout-core.js",
+      "event": "cheatsheet:geometry-ready",
+      "callers": [
+        "layout-core.js",
+        "layout.js",
+        "automatic.js",
+        "auto-pack.js",
+        "auto-cram.js",
+        "auto-fill.js",
+        "auto-fit.js"
+      ],
+      "removeByPhase": 3,
+      "reason": "One-shot injection of immutable geometry operations into pre-existing legacy bindings; no writable globals or rule duplication."
+    }
+  ]
+}

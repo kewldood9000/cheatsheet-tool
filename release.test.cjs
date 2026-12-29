@@ -1,3 +1,4 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 // Compare bundled legacy, grouped and native project fixtures against the
 // previously accepted build. Both app directories are read-only inputs.
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),url=require('node:url')
@@ -14,13 +15,13 @@ function resolve(name){try{return require.resolve(name)}catch{return require.res
  for(const name of fixtures){
    const raw=fs.readFileSync(path.join('examples',name),'utf8')
    async function inspect(root){
-     const p=await browser.newPage({offline:true,viewport:{width:1440,height:900},deviceScaleFactor:1})
+     const p=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1})
      const errors=[]
      p.on('pageerror',e=>errors.push(e.message))
      p.on('dialog',async d=>{errors.push(d.message());await d.dismiss()})
      try{
        await p.addInitScript(()=>{let i=0;Object.defineProperty(crypto,'randomUUID',{value:()=> '10000000-0000-4000-8000-'+String(++i).padStart(12,'0')})})
-       await p.goto(url.pathToFileURL(path.resolve(root,'index.html')).href)
+       await loadApp(p,root)
        const content=await p.evaluate(async({raw,native})=>{
          if(native){doc=checkProject(JSON.parse(raw));selection=[];refresh()}
          else await applyImport(parse(raw),'New document')

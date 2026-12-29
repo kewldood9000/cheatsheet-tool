@@ -1,13 +1,14 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 const fs=require('fs'),path=require('path'),assert=require('assert')
 let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPath,'../../../node/node_modules/playwright'))}
 ;(async()=>{
  const browser=await pw.chromium.launch({channel:'chrome'})
  try{
- const p=await browser.newPage({offline:true,viewport:{width:1366,height:768}}),errors=[]
+ const p=await browser.newPage({viewport:{width:1366,height:768}}),errors=[]
  p.setDefaultTimeout(2500)
  p.on('pageerror',e=>errors.push(e.message))
  p.on('dialog',async d=>{errors.push(d.message());await d.dismiss()})
- await p.goto(require('url').pathToFileURL(path.resolve('index.html')).href)
+ await loadApp(p)
  const chooseType=t=>p.evaluate(t=>choose(boxes()[0].elements.find(e=>e.data.type===t)),t)
  const click=name=>p.getByRole('button',{name,exact:true}).click()
  const fill=(name,v)=>p.getByLabel(name,{exact:true}).fill(v)

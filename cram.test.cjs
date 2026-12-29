@@ -1,11 +1,12 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 const fs=require('fs'),path=require('path'),assert=require('assert')
 let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPath,'../../../node/node_modules/playwright'))}
 ;(async()=>{
 const b=await pw.chromium.launch({channel:'chrome'})
 try{
-const p=await b.newPage({offline:true,viewport:{width:1500,height:900}})
+const p=await b.newPage({viewport:{width:1500,height:900}})
 p.on('pageerror',console.error);p.on('dialog',async d=>{console.log(d.message());await d.dismiss()})
-await p.goto(require('url').pathToFileURL(path.resolve('index.html')).href)
+await loadApp(p)
 await p.evaluate(async raw=>{
  if(raw.legacy)doc.margins=Array(4).fill(.35)
  const data=parse(raw.json)

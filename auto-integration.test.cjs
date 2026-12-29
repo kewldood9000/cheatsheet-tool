@@ -1,11 +1,12 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 // Phase 5: integration regressions for the secondary automatic tools.
 const assert=require('node:assert/strict'),path=require('node:path'),url=require('node:url')
 let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPath,'../../../node/node_modules/playwright'))}
 ;(async()=>{
- const browser=await pw.chromium.launch({channel:'chrome'}),p=await browser.newPage({offline:true,viewport:{width:1440,height:900}}),errors=[]
+ const browser=await pw.chromium.launch({channel:'chrome'}),p=await browser.newPage({viewport:{width:1440,height:900}}),errors=[]
  p.on('pageerror',e=>errors.push(e.message));p.on('dialog',async d=>{errors.push(d.message());await d.dismiss()})
  try{
-   await p.goto(url.pathToFileURL(path.resolve('index.html')).href)
+   await loadApp(p)
    console.log(await p.evaluate(async()=>{
      const ok=(v,m)=>{if(!v)throw Error(m+' '+($('#working')?.textContent||'')+' '+JSON.stringify(alerts.slice(0,3)))}
      const same=(a,b)=>layoutKey(a)===layoutKey(b)

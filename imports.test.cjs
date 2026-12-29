@@ -1,15 +1,16 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 const assert=require('assert'),path=require('path')
 let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPath,'../../../node/node_modules/playwright'))}
 ;(async()=>{
 const browser=await pw.chromium.launch({channel:'chrome'})
 try{
- const p=await browser.newPage({offline:true})
+ const p=await browser.newPage({})
  p.setDefaultTimeout(5000)
  const dialogs=[],errors=[]
  let accept=true
  p.on('pageerror',e=>errors.push(e.message))
  p.on('dialog',async d=>{dialogs.push(d.message());await(accept?d.accept():d.dismiss())})
- await p.goto(require('url').pathToFileURL(path.resolve('index.html')).href)
+ await loadApp(p)
  const init=()=>p.evaluate(()=>{
  doc=fresh()
  let b=box();Object.assign(b,{id:'sameBox',x:10,y:10,w:560,h:1036,locked:true})

@@ -1,14 +1,15 @@
+const {loadApp}=require('./tests/browser/static-app.cjs')
 const fs=require('fs'),path=require('path'),assert=require('assert')
 let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPath,'../../../node/node_modules/playwright'))}
 ;(async()=>{
  const browser=await pw.chromium.launch({channel:'chrome'})
  try{
- let p=await browser.newPage({offline:true}),errors=[]
+ let p=await browser.newPage({}),errors=[]
  const out=process.env.OUTDIR||process.env.TEMP
  p.setDefaultTimeout(3500)
  p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)})
  p.on('dialog',async d=>{errors.push(d.message());await d.dismiss()})
- await p.goto(require('url').pathToFileURL(path.resolve('index.html')).href)
+ await loadApp(p)
  await p.evaluate(async()=>{await applyImport(parse(JSON.stringify(samples[1])),'New document',{section:'Signals'});choose(boxes()[0].elements[2])})
  for(let [width,height] of [[1366,768],[1920,1080],[2560,1440]]){
  await p.setViewportSize({width,height})
