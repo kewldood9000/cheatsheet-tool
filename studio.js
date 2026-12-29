@@ -194,7 +194,7 @@ function startStudio(){
  let s=$('#uiSize');s.value=100*Number(document.body.style.getPropertyValue('--ui')||1)
  s.oninput=()=>{document.body.style.setProperty('--ui',s.value/100);$('output',modal).textContent=s.value+'%';try{localStorage.setItem('ui-size',s.value)}catch{}};s.oninput()}
  })
- for(let [name,to] of [['To front',1],['To back',0]])actions[name]=()=>change(()=>{let o=selected(),a=siblings(o);if(locked(o))return;a.splice(a.indexOf(o),1);if(to)a.push(o);else a.unshift(o)})
+ for(let [name,direction] of [['To front','front'],['To back','back']])actions[name]=()=>change({type:'reorder',id:selection[0],direction})
  try{document.body.style.setProperty('--ui',Number(localStorage.getItem('ui-size')||100)/100)}catch{}
  $('#treeTools').innerHTML='<input type=search placeholder="Search document" aria-label="Search document"><div class=row>'+['Collapse all','Collapse level','Expand level','Expand all','Focus selection','Thumbnails'].map((k,i)=>'<button title="'+k+'" aria-label="'+k+'">'+['⇈','⌃','⌄','⇊','◎','▥'][i]+'</button>').join('')+'</div><div id=usage></div><div id=thumbs hidden></div>'
  let q=$('#treeTools input')

@@ -31,6 +31,66 @@
         "layoutUnionArea",
         "layoutLargestFree"
       ]
+    },
+    "src/domain/document/identity.mjs": {
+      "bootstrap": [
+        "identifierPattern",
+        "isValidId"
+      ]
+    },
+    "src/domain/document/content.mjs": {
+      "bootstrap": [
+        "contentTypes",
+        "importSchema",
+        "validateData",
+        "imported"
+      ]
+    },
+    "src/domain/document/defaults.mjs": {
+      "bootstrap": [
+        "baseStyle",
+        "page",
+        "fresh",
+        "box",
+        "element"
+      ]
+    },
+    "src/domain/document/queries.mjs": {
+      "bootstrap": [
+        "boxes",
+        "objects",
+        "find",
+        "parent",
+        "style",
+        "locked",
+        "safe",
+        "targetCount",
+        "excess",
+        "groupFor",
+        "layoutDefaults",
+        "layoutOf",
+        "siblings",
+        "resolveSelection"
+      ]
+    },
+    "src/domain/document/validation.mjs": {
+      "bootstrap": [
+        "checkLayout",
+        "normalizeProjectDraft"
+      ],
+      "application": [
+        "normalizeProjectDraft"
+      ]
+    },
+    "src/domain/document/commands.mjs": {
+      "application": [
+        "applyStructuralCommand"
+      ]
+    },
+    "src/application/session/document-store.mjs": {
+      "bootstrap": [
+        "createDocumentStore"
+      ]
     }
   },
   "externalImports": {},

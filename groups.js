@@ -1,5 +1,4 @@
 'use strict'
-const groupFor=b=>b?.groupId?doc.groups?.find(g=>g.id===b.groupId):null
 const fixedGeometry=o=>o?.positionLock||o?.sizeLock||o?.manual
 const groupDefaults={visible:true,weight:3,color:'#223e56',outline:false,offset:0,inset:0}
 const engineeringExample={schemaVersion:'2.0',document:{title:'Operational amplifiers',subject:'Circuits',requestedPages:1,importMode:'new',width:8.5,height:11,margins:[.1,.1,.1,.1],layout:{columnGap:0}},
@@ -221,14 +220,15 @@ function editGroup(create){
  actions['Apply group']=()=>{
  const {title,reference,order,inside,...divider}=values()
  if(!title.trim()||divider.weight<=0||divider.inset<0||!/^#[0-9a-f]{6}$/i.test(divider.color))return alert('Enter a title, a hex color and valid line dimensions.')
- change(()=>{
- const item=g||{id:uid()}
- Object.assign(item,{title,reference,order,layout:{...item.layout,inside:+inside},divider})
- if(create){
- ;(doc.groups??=[]).push(item)
- if(!selectedBoxes.length)insert({...box(),title,groupId:item.id,foundation:true})
- else selectedBoxes.forEach((t,i)=>{t.groupId=item.id;t.foundation=i===0})
+ if(!create||selectedBoxes.length){
+  change({type:'set-group',id:g?.id||uid(),create,ids:selectedBoxes.map(t=>t.id),title,reference,order,inside:+inside,divider})
+  modal.close();return
  }
+ change(()=>{
+ const item={id:uid()}
+ Object.assign(item,{title,reference,order,layout:{...item.layout,inside:+inside},divider})
+ ;(doc.groups??=[]).push(item)
+ insert({...box(),title,groupId:item.id,foundation:true})
  })
  modal.close()
  }
@@ -244,10 +244,7 @@ actions['Box settings']=()=>{
  show('Box settings',field('Visible label',b.label||'','label')+'<label>Topic group<select data-key=groupId><option value="">Ungrouped</option>'+groups.map(g=>'<option value="'+esc(g.id)+'" '+(b.groupId===g.id?'selected':'')+'>'+esc(g.title)+'</option>').join('')+'</select></label>'+field('Foundation',!!b.foundation,'foundation')+btn('Apply box','Apply box','primary'))
  actions['Apply box']=()=>{
  const v=values()
- change(()=>{
- if(v.foundation&&v.groupId)boxes().filter(t=>t.groupId===v.groupId).forEach(t=>t.foundation=false)
- Object.assign(b,v)
- });modal.close()
+ change({type:'set-box-group',id:b.id,values:v});modal.close()
  }
 }
 function groupTree(p,branch,row){

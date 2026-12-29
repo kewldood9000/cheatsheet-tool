@@ -11,11 +11,26 @@ function download(name,v){
 function remember(old){
  undo.push(old);if(undo.length>55)undo.shift();redo=[];saveLocal()
 }
-function change(fn){
- let old=copy(doc)
- try{fn();checkProject(doc);remember(old)}catch(e){doc=old;alert(e.message)}
- refresh()
-}
+// Transitional facade: native commands never receive live document references.
+// Legacy measured/live mutations are retained in the Phase 1 inventory.
+const change=(()=>{
+ let store
+ document.addEventListener('cheatsheet:document-ready',event=>{
+  store=event.detail.createDocumentStore({readCurrent:()=>doc,replaceCurrent:next=>{doc=next}})
+ },{once:true})
+ return operation=>{
+  const old=copy(doc)
+  try{
+   if(typeof operation==='function'){operation();checkProject(doc)}
+   else {
+    const result=store.execute(operation)
+    if(result.selection)selection=[...result.selection]
+   }
+   remember(old)
+  }catch(e){if(typeof operation==='function')doc=old;alert(e.message)}
+  refresh()
+ }
+})()
 function historyStep(a,b){if(a.length){if(a.at(-1).pages[0]?.id!==doc.pages[0]?.id)fileHandle=null;b.push(doc);doc=a.pop();saveLocal();refresh()}}
 function choose(o,go=false,multi=false){
  if(!o)selection=[]
@@ -107,7 +122,6 @@ for(let root of [$('#editor'),$('#title'),$('#formatPanel')]){
  }else finish(n.dataset.key)
  }
 }
-const siblings=o=>o.boxes?doc.pages:o.elements?parent(o).boxes:parent(o).elements
 function insert(o){
  let p=currentPage(),b=currentBox(),list=o.boxes?doc.pages:o.elements?p.boxes:b?.elements
  check(list&&!locked(o.data?b:p),'Select an unlocked topic first')
@@ -127,13 +141,13 @@ function paste(){
  }selection=ids})
 }
 Object.assign(actions,{
- 'Remove empty placeholders':()=>change(()=>{doc.pages=doc.pages.filter((p,i)=>i<targetCount()||p.boxes.length||p.ink?.length);if(!excess())delete doc.targetPages}),
- 'Add page':()=>change(()=>insert(page())),'Add topic':()=>change(()=>insert(box())),
+ 'Remove empty placeholders':()=>change({type:'remove-empty-placeholders'}),
+ 'Add page':()=>change({type:'insert-page',page:page(),activePageId:currentPage().id}),'Add topic':()=>change(()=>insert(box())),
  'Whitespace':()=>{heat=!heat;audit();$('#issues').scrollIntoView({block:'nearest'})},
  Validate:()=>{audit();$('#issues').scrollIntoView({block:'nearest'});if(!alerts.length)notice('No layout issues')},
  Undo:()=>historyStep(undo,redo),Redo:()=>historyStep(redo,undo),
  Copy:()=>clip=copy(selection.map(find)),Paste:paste,Duplicate:()=>{actions.Copy();paste()},
- Delete:()=>change(()=>{for(let o of selection.map(find)){if(locked(o)||o.boxes&&doc.pages.length===1)continue;let a=siblings(o);a.splice(a.indexOf(o),1);if(o.boxes&&doc.targetPages>=doc.pages.length)delete doc.targetPages}selection=[]}),
+ Delete:()=>change({type:'remove',ids:[...selection]}),
  'Reset overrides':()=>change(()=>selected().style={}),
  '−':()=>scale(-.1),'+':()=>scale(.1),'Fit width':()=>scale(($('article').clientWidth-64)/(96*doc.width)-zoom),
  Preview:()=>openPaperPreview(),
@@ -142,7 +156,7 @@ Object.assign(actions,{
  Open:()=>$('#open').click()
 })
 function scale(delta){zoom=Math.max(.2,Math.min(3,zoom+delta));refresh()}
-for(let [k,step] of [['Earlier',-1],['Later',1]])actions[k]=()=>change(()=>{let o=selected(),a=siblings(o),i=a.indexOf(o);if(a[i+step]&&!locked(o)){a.splice(i,1);a.splice(i+step,0,o)}})
+for(let [k,direction] of [['Earlier','earlier'],['Later','later']])actions[k]=()=>change({type:'reorder',id:selection[0],direction})
 for(let cmd of ['Left','Top','Space X','Space Y'])actions[cmd]=()=>change(()=>{
  let axis=['Left','Space X'].includes(cmd)?'x':'y',size=axis==='x'?'w':'h',items=selection.map(find).sort((a,b)=>a[axis]-b[axis]),first=items[0],last=items.at(-1),x=first[axis],gap=(last[axis]+last[size]-x-sum(items.map(o=>o[size])))/(items.length-1)
  items.forEach(o=>{if(!locked(o))o[axis]=x;if(cmd.startsWith('Space'))x+=gap+o[size]})

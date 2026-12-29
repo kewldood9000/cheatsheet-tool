@@ -3,12 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "description": "Development-only validation for the native-module static app",
-  "engines": {"node": "24.22.3"},
+  "engines": {
+    "node": "24.22.3"
+  },
   "scripts": {
     "test:architecture": "node --test tests/architecture/check.test.mjs",
-    "test:domain": "node --test tests/domain/geometry.test.mjs",
+    "test:domain": "node --test tests/domain/*.test.mjs",
     "check:phase1": "node tools/architecture/check.mjs --completed-phase=1",
-    "test:hosted": "node tests/browser/hosted-smoke.cjs"
+    "test:hosted": "node tests/browser/hosted-smoke.cjs",
+    "test:application": "node --test tests/application/*.test.mjs",
+    "check:phase2": "node tools/architecture/check.mjs --completed-phase=2"
   },
   "devDependencies": {
     "@babel/parser": "7.29.15",

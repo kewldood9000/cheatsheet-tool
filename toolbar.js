@@ -22,14 +22,6 @@ function toolIcon(cmd,label=cmd,show=false){
 }
 // Read the live selection each time. Empty selection alone means document scope.
 // Prompt builders may retain a snapshot without acquiring mutable project references.
-function selectionScope(){
- const targets=selection.map(find)
- const o=targets[0],multi=targets.length>1
- const kind=!targets.length?'document':targets.some(t=>!t)?'missing':multi?'multiple':o.boxes?'page':o.elements?o.groupId&&!o.foundation?'sub-box':'topic':'element'
- const page=o&&(o.boxes?o:o.elements?parent(o):parent(parent(o)))
- const label=kind==='document'?'Document':kind==='missing'?'Unavailable':multi?targets.length+' selected':kind==='page'?'Page '+(doc.pages.indexOf(o)+1):(o.data?.type||kind)+' · '+(o.title||o.data?.name||parent(o).title)
- return {kind,label,targets,page}
-}
 function selectionContext(){
  const {kind,label,targets}=selectionScope()
  check(kind!=='missing','Select a current target.')

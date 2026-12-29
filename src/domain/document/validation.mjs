@@ -1,0 +1,57 @@
+import {check,isValidId} from './identity.mjs'
+import {validateData,imported} from './content.mjs'
+import {baseStyle} from './defaults.mjs'
+
+export function checkLayout(v){
+ if(!v)return
+ if(v.columns!==undefined)check(Number.isInteger(v.columns)&&v.columns>=0&&v.columns<=32,'Invalid page columns')
+ if(v.inside!==undefined)check([0,1,2,3].includes(v.inside),'Invalid internal columns')
+ if(v.columnGap!==undefined)check(Number.isFinite(v.columnGap)&&v.columnGap>=0,'Invalid column gap')
+}
+export function validateProject(a){
+ const base=baseStyle()
+ if(a.adjustments)check(['text','formula'].every(k=>Number.isFinite(a.adjustments[k])),'Invalid type adjustment')
+ if(a.documentId!==undefined)check(isValidId(a.documentId),'Invalid document ID')
+ checkLayout(a.layout)
+ const groupIds=new Set()
+ for(const g of a.groups||[]){
+ check(typeof g.title==='string'&&isValidId(g.id)&&!groupIds.has(g.id),'Invalid group '+g.id)
+ groupIds.add(g.id);checkLayout(g.layout)
+ if(g.divider)check(/^#[0-9a-f]{6}$/i.test(g.divider.color||'#223e56')&&['offset','weight','inset'].every(k=>g.divider[k]===undefined||Number.isFinite(g.divider[k])),'Invalid divider')
+ check(a.pages.flatMap(p=>p.boxes).filter(b=>b.groupId===g.id&&b.foundation).length<=1,'Multiple foundations for '+g.title)
+ }
+ if(a.view)check([2,4,8,16].includes(a.view.sensitivity)&&typeof a.view.grid==='boolean'&&typeof a.view.snap==='boolean','Invalid grid preferences')
+ if(a.targetPages!==undefined)check(Number.isInteger(a.targetPages)&&a.targetPages>=1&&a.targetPages<=a.pages.length,'Invalid page target')
+ check(a.version===1&&a.pages?.length&&[a.width,a.height].every(n=>Number.isFinite(n)&&n>=2&&n<=50),'Invalid project version or size')
+ for(let m of [a.margins,a.even||a.margins])check(m.length===4&&m.every(n=>Number.isFinite(n)&&n>=0)&&m[0]+m[2]<a.height-.5&&m[1]+m[3]<a.width-.5,'Margins leave insufficient space')
+ if(a.numbers)check(['Top left','Top right','Bottom left','Bottom right'].includes(a.numbers.corner)&&['1','1/4','Page 1','Page 1 of 4'].includes(a.numbers.format)&&Number.isInteger(a.numbers.start)&&Number.isFinite(a.numbers.size)&&Number.isFinite(a.numbers.offset),'Invalid page numbering')
+ for(let [key,v] of Object.entries(a.style))check(Object.hasOwn(base,key)&&typeof v===typeof base[key]&&(typeof v!=='string'||/^[#\w ,.-]+$/.test(v)),'Invalid document style')
+ let ids=new Set(groupIds)
+ for(let p of a.pages)for(let drawing of p.ink||[]){
+ check(isValidId(drawing.id)&&/^#[\da-f]{6}$/i.test(drawing.color)&&Number.isFinite(drawing.weight)&&drawing.points?.length&&drawing.points.every(pair=>Array.isArray(pair)&&pair.length===2&&pair.every(Number.isFinite)),'Invalid drawing')
+ }
+ for(let p of a.pages)for(let o of [p,...p.boxes.flatMap(b=>[b,...b.elements])]){
+ checkLayout(o.layout)
+ if(o.groupId)check(groupIds.has(o.groupId),'Unknown group '+o.groupId)
+ check(typeof o.id==='string'&&isValidId(o.id)&&!ids.has(o.id),'Invalid project ID');ids.add(o.id)
+ if(o!==p)check([o.x,o.y,o.w,o.h].every(Number.isFinite)&&o.w>0&&o.h>0,'Invalid geometry')
+ check(Array.isArray(o.boxes)+Array.isArray(o.elements)+!!o.data===1,'Invalid project hierarchy')
+ if(o.section!==undefined)check(typeof o.section==='string','Invalid section')
+ if(o.data)validateData(o.data)
+ else check(typeof o.title==='string','Missing title')
+ for(let [k,v] of Object.entries(o.style))check(Object.hasOwn(base,k)&&typeof v===typeof base[k]&&(typeof v!=='string'||/^[#\w ,.-]+$/.test(v)),'Invalid style '+k)
+ }
+ return a
+}
+
+// Normalization applies only to an explicitly caller-owned, fully validated draft.
+// Preserve optional fields and property insertion order for native/revision parity.
+export function normalizeProjectDraft(a){
+ validateProject(a)
+ for(const p of a.pages)for(const o of [p,...p.boxes.flatMap(b=>[b,...b.elements])]){
+  if(o!==p)o.overlap??=true
+  if(o.data)for(const [k,v] of Object.entries(imported(o.data)))if(!(k in o.data))o.data[k]=v
+ }
+ return a
+}
+export function prepareProject(a){return normalizeProjectDraft(structuredClone(a))}

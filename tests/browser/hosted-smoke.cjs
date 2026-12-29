@@ -58,6 +58,8 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
    assert.equal(await page.locator('#pages .box').count(),expected.pages.flatMap(p=>p.boxes).length)
    assert.ok(moduleResponses.has('/cheatsheet-tool/src/bootstrap.mjs'))
    assert.ok(moduleResponses.has('/cheatsheet-tool/src/domain/geometry/rectangles.mjs'))
+   for(const file of ['document/identity','document/content','document/defaults','document/queries','document/validation','document/commands'])assert.ok(moduleResponses.has('/cheatsheet-tool/src/domain/'+file+'.mjs'),file+' is integrated')
+   assert.ok(moduleResponses.has('/cheatsheet-tool/src/application/session/document-store.mjs'))
    assert.deepEqual(errors,[])
    for(const file of ['AGENTS.md','package.json','tests/fixtures/legacy-rectangles.cjs','tools/architecture/check.mjs']){
      const r=await fetch(host.origin+'/cheatsheet-tool/'+file)

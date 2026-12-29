@@ -61,7 +61,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run test:domain
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          npm run check:phase1
+          npm run test:application
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run check:phase2
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install Chrome for hosted smoke test
         run: npx playwright install chrome
