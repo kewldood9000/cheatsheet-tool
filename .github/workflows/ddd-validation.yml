@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   architecture:
-    runs-on: windows-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -56,6 +56,7 @@ jobs:
       - name: Install pinned development dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Architecture and domain checks
+        shell: pwsh
         run: |
           npm run test:architecture
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
