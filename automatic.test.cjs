@@ -35,7 +35,7 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  const id='inv'
  const other=()=>JSON.stringify(boxes().filter(b=>b.id!==id))
  const original=other()
- find(id).h+=40;choose(find(id))
+ editFixture(d=>fixtureQueries(d).find(id).h+=40);choose(find(id))
  const h=selected().h
  await apply('pack')
  assert(selected().h<h&&original===other(),'Sub-box boundary')
@@ -54,21 +54,22 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  await actions['Auto-Cram']()
  assert(!proposal&&JSON.stringify(doc)===filled,'Already-fitting Cram')
  modal.close()
- doc=fresh()
+ installFixture(fresh())
  const data=copy(samples[2])
  await applyImport(parse(JSON.stringify(data)),'New document')
  // Use three occupied pages. The third is partially occupied.
- const list=boxes()
- doc.pages.length=3
- delete doc.targetPages
- for(const [i,pg] of doc.pages.entries()){
- const a=safe(pg)
+ editFixture(d=>{
+ const list=fixtureQueries(d).boxes()
+ d.pages.length=3
+ delete d.targetPages
+ for(const [i,pg] of d.pages.entries()){
+ const a=fixtureQueries(d).safe(pg)
  pg.boxes=list.slice(i*12,i*12+12)
  pg.boxes.forEach((b,j)=>{
  b.style.padding=1
  Object.assign(b,{x:a.x+j%2*a.w/2,y:a.y+Math.floor(j/2)*a.h/6,w:a.w/2,h:a.h/6})
  })
- }
+ }})
  choose()
  assert(!alerts.length,'Initial three-page layout '+JSON.stringify(alerts.slice(0,3)))
  const first=copy(doc)
@@ -83,23 +84,23 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  await actions['Auto-Fill']();actions['Preview fill']()
  assert(!proposal&&JSON.stringify(doc)===current,'Runaway Fill')
  modal.close()
- doc.pages[1].boxes[0].positionLock=true
+ editFixture(d=>d.pages[1].boxes[0].positionLock=true)
  refresh()
  const lockedDoc=JSON.stringify(doc)
  actions['Fit limits']();$('[data-key=target]',modal).value=1;actions['Preview cram']()
  assert(!proposal&&JSON.stringify(doc)===lockedDoc&&/Locked/.test($('#working').textContent),'Cram lock failure')
  modal.close()
- doc=fresh();refresh()
+ installFixture(fresh());refresh()
  await applyImport(parse(JSON.stringify(samples[0])),'New document');choose()
  await apply('pack')
  const group=boxes()[0]
  choose(group);actions['Add topic']()
  const added=selected().id
- change(()=>insert(element('formula')))
+ change(project=>insert(element('formula'),project))
  choose()
  await apply('fill',{boost:1})
  assert(find(added).elements.length===1,'Added equation lost')
- doc=fresh();refresh()
+ installFixture(fresh());refresh()
  await applyImport(parse(JSON.stringify(samples[0])),'New document');choose()
  await apply('fill',{boost:2,text:true,formula:false})
  assert(adjustment().text===2&&adjustment().formula===0,'Text-only Fill')

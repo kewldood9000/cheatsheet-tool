@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { fileURLToPath } from 'node:url'
 import { loadParser } from '../../tools/architecture/parser.mjs'
-import { checkArchitecture, checkMigration, checkProject, checkRuntimeAssets, reachableModules } from '../../tools/architecture/check.mjs'
+import { checkArchitecture, checkMigration, checkProject, checkRuntimeAssets, reachableModules, checkClassicDocumentOwnership } from '../../tools/architecture/check.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
@@ -196,4 +196,35 @@ test('actual project passes current architecture/migration checks without hiding
  const final=checkProject(root,{localParser,requireComplete:true})
  if(current.legacyScripts||current.pendingIntegrations||current.bridges)assert.ok(final.issues.some(i=>i.code==='MIGRATION_INCOMPLETE'))
  if(localParser)assert.ok(final.issues.some(i=>i.code==='PROVISIONAL_PARSER'))
+})
+test('classic presentation cannot reintroduce a global document or directly mutate a published view',()=>{
+ for(const source of ['let doc={}','doc.title="new"','window.doc={}','const s=currentProject();s.pages.push({})','currentProject().title="new"','Object.assign(currentProject(),{title:"new"})'])assert.ok(checkClassicDocumentOwnership('classic.js',source,adapter).length,source)
+ assert.deepEqual(checkClassicDocumentOwnership('classic.js','function edit(draft){draft.title="new"}; const title=currentProject().title',adapter),[])
+})
+
+// The retiring model adapter must not depend back on classic UI features.
+test('document bridge receiver stays outside the classic presentation cycle',()=>{
+ const root=fileURLToPath(new URL('../../',import.meta.url))
+ const files=JSON.parse(fs.readFileSync(path.join(root,'tools/architecture/migration.json'),'utf8')).legacyRuntimeScripts.map(x=>x.path)
+ if(!files.includes('model.js'))return
+ const asts=new Map(files.map(file=>[file,adapter.parse(fs.readFileSync(path.join(root,file),'utf8'),file)]))
+ const owners=new Map()
+ for(const [file,ast] of asts)adapter.traverse(ast,{Program(p){for(const name of Object.keys(p.scope.bindings))owners.set(name,file)}})
+ const dependencies=new Set()
+ adapter.traverse(asts.get('model.js'),{ReferencedIdentifier(p){
+  const owner=owners.get(p.node.name)
+  if(owner&&owner!=='model.js'&&!p.scope.getBinding(p.node.name))dependencies.add(owner)
+ }})
+ assert.deepEqual([...dependencies],[])
+})
+
+test('Phase 4 retires both classic initialization bridges and the first-party script chain',()=>{
+ const root=fileURLToPath(new URL('../../',import.meta.url))
+ const state=checkProject(root,{localParser,completedPhase:4})
+ assert.equal(state.legacyScripts,0)
+ assert.equal(state.bridges,0)
+ assert.equal(state.pendingIntegrations,0)
+ assert.deepEqual(state.issues.map(i=>i.code),localParser?['PROVISIONAL_PARSER']:[])
+ const files=['src/bootstrap.mjs',...fs.readdirSync(path.join(root,'src/presentation/workspace')).filter(n=>n.endsWith('.mjs')).map(n=>'src/presentation/workspace/'+n)]
+ for(const file of files)assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'),/cheatsheet:(?:document|layout)-ready/)
 })

@@ -33,13 +33,13 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  await field('paper').selectOption('Legal');await command('Apply page setup')
  assert.equal(await p.evaluate(()=>doc.height),14);await command('Undo')
  await p.evaluate(async()=>{
- doc=fresh();let b=box();Object.assign(b,{w:540,h:400,x:42,y:42})
- doc.pages[0].boxes.push(b)
+ const d=fresh();let b=box();Object.assign(b,{w:540,h:400,x:42,y:42})
+ d.pages[0].boxes.push(b)
  let o=element('image');b.elements.push(o)
  const canvas=document.createElement('canvas');canvas.width=200;canvas.height=100
  canvas.getContext('2d').fillRect(0,0,200,100)
  Object.assign(o.data,{src:canvas.toDataURL(),ratio:2,caption:'Caption'})
- Object.assign(o,{x:50,y:50,w:180});o.h=measure(o,style(o)).h;choose(o);await ready()
+ Object.assign(o,{x:50,y:50,w:180});o.h=measure(o,style(o,d),d).h;installFixture(d);choose(o);await ready()
  })
  assert.equal(await p.locator('.imageGrip').count(),8)
  async function drag(dir,dx,dy){
@@ -55,7 +55,7 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  await command('Apply selection');assert.equal(await p.evaluate(()=>selected().w),240)
  await command('Undo');assert.notEqual(await p.evaluate(()=>selected().w),240)
  await p.evaluate(()=>expandImage(selected()));await p.keyboard.press('Escape')
- await p.evaluate(()=>{doc=fresh();selection=[];refresh()})
+ await p.evaluate(()=>{installFixture(fresh());selection=[];refresh()})
  const data=process.argv[2]||'examples/final.cheatsheet.json'
  await p.evaluate(async raw=>applyImport(parse(raw),'New document'),fs.readFileSync(data,'utf8'))
  assert.equal(await p.locator('#pages s').count(),0)

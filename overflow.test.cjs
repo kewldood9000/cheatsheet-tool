@@ -8,8 +8,8 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  p.on('pageerror',e=>errors.push(e.message))
  await loadApp(p)
  const before=await p.evaluate(async()=>{
- doc=fresh();doc.pages.push(page())
- for(const pg of doc.pages){
+ const d=fresh();d.pages.push(page())
+ for(const pg of d.pages){
  const b=box(),t=element('text'),f=element('formula')
  Object.assign(b,{x:32,y:32,w:140,h:170})
  Object.assign(t,{w:100,h:1})
@@ -17,8 +17,8 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  f.data.latex='a+b+c+d+e+f+g+h+i+j+k+l+m+n+o+p+q+r+s+t'
  b.elements.push(t,f);pg.boxes.push(b)
  }
- doc.pages[1].boxes[0].elements[0].locked=true
- refresh();await ready();audit();return JSON.stringify(doc)
+ d.pages[1].boxes[0].elements[0].locked=true
+ installFixture(d);refresh();await ready();audit();return JSON.stringify(doc)
  })
  const button=p.locator('#treeTools #fixOverflow')
  assert(await button.isEnabled())

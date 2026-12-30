@@ -23,30 +23,22 @@
         "layoutFits",
         "layoutClip"
       ],
-      "bootstrap": [
-        "layoutHit",
-        "layoutOutside",
-        "layoutFits",
-        "layoutClip",
-        "layoutUnionArea",
-        "layoutLargestFree"
-      ],
       "infrastructure": [
         "layoutClip",
         "layoutUnionArea"
       ]
     },
     "src/domain/document/identity.mjs": {
-      "bootstrap": [
-        "identifierPattern",
-        "isValidId"
-      ],
       "domain": [
         "check"
+      ],
+      "presentation": [
+        "identifierPattern",
+        "isValidId"
       ]
     },
     "src/domain/document/content.mjs": {
-      "bootstrap": [
+      "presentation": [
         "contentTypes",
         "importSchema",
         "validateData",
@@ -54,16 +46,31 @@
       ]
     },
     "src/domain/document/defaults.mjs": {
-      "bootstrap": [
+      "presentation": [
         "baseStyle",
         "page",
         "fresh",
         "box",
         "element"
+      ],
+      "application": [
+        "fresh"
       ]
     },
     "src/domain/document/queries.mjs": {
-      "bootstrap": [
+      "domain": [
+        "visitDocument",
+        "targetCount",
+        "groupFor",
+        "safe",
+        "parent",
+        "style",
+        "locked",
+        "layoutOf",
+        "siblings",
+        "find"
+      ],
+      "presentation": [
         "boxes",
         "objects",
         "find",
@@ -78,26 +85,14 @@
         "layoutOf",
         "siblings",
         "resolveSelection"
-      ],
-      "domain": [
-        "visitDocument",
-        "targetCount",
-        "groupFor",
-        "safe",
-        "parent",
-        "style",
-        "locked",
-        "layoutOf",
-        "siblings",
-        "find"
       ]
     },
     "src/domain/document/validation.mjs": {
-      "bootstrap": [
-        "checkLayout",
+      "application": [
         "normalizeProjectDraft"
       ],
-      "application": [
+      "presentation": [
+        "checkLayout",
         "normalizeProjectDraft"
       ]
     },
@@ -106,13 +101,13 @@
         "applyStructuralCommand"
       ]
     },
-    "src/application/session/document-store.mjs": {
-      "bootstrap": [
-        "createDocumentStore"
-      ]
-    },
     "src/domain/layout/policy.mjs": {
-      "bootstrap": [
+      "infrastructure": [
+        "layoutKey",
+        "layoutWithout",
+        "groupLabel"
+      ],
+      "application": [
         "layoutIndex",
         "layoutPermissions",
         "layoutKey",
@@ -128,59 +123,47 @@
         "autoScope",
         "tableChoices",
         "problems"
-      ],
-      "infrastructure": [
-        "layoutKey",
-        "layoutWithout",
-        "groupLabel"
       ]
     },
     "src/domain/layout/space.mjs": {
-      "bootstrap": [
-        "layoutDrawingObstacles",
-        "layoutPageObstacles",
-        "folio"
-      ],
       "infrastructure": [
         "layoutPageSpace",
         "layoutDocumentSpace"
+      ],
+      "application": [
+        "layoutDrawingObstacles",
+        "layoutPageObstacles",
+        "folio"
       ]
     },
     "src/domain/layout/contract.mjs": {
-      "bootstrap": [
+      "application": [
         "layoutContract"
       ]
     },
     "src/domain/layout/context.mjs": {
-      "bootstrap": [
+      "application": [
         "layoutRoom"
       ]
     },
     "src/domain/layout/pack.mjs": {
-      "bootstrap": [
+      "application": [
         "packMedia",
         "packShapeJob"
       ]
     },
     "src/domain/layout/fill.mjs": {
-      "bootstrap": [
+      "application": [
         "fillPages",
         "fillPercent"
       ]
     },
     "src/domain/layout/engine.mjs": {
-      "bootstrap": [
+      "application": [
         "createLayoutEngine"
       ]
     },
     "src/domain/typography/points.mjs": {
-      "bootstrap": [
-        "layoutPrintedPoints",
-        "layoutTypeChannels",
-        "printed",
-        "adjustment",
-        "printedStyle"
-      ],
       "domain": [
         "adjustment",
         "layoutPrintedPoints",
@@ -188,6 +171,13 @@
         "fillCeiling"
       ],
       "infrastructure": [
+        "printedStyle"
+      ],
+      "application": [
+        "layoutPrintedPoints",
+        "layoutTypeChannels",
+        "printed",
+        "adjustment",
         "printedStyle"
       ]
     },
@@ -200,14 +190,69 @@
       ]
     },
     "src/domain/layout/repair.mjs": {
-      "bootstrap": [
+      "application": [
         "overflowIds",
         "repairScaleFloor"
       ]
     },
     "src/domain/layout/frame-sizing.mjs": {
-      "bootstrap": [
+      "application": [
         "bounds"
+      ]
+    },
+    "src/domain/document/presets.mjs": {
+      "application": [
+        "applyPreset"
+      ],
+      "presentation": [
+        "applyPreset"
+      ]
+    },
+    "src/application/session/open-session.mjs": {
+      "bootstrap": [
+        "openDocumentSession"
+      ]
+    },
+    "src/infrastructure/storage/browser-project.mjs": {
+      "bootstrap": [
+        "createBrowserProjectStorage",
+        "browserDocumentId"
+      ]
+    },
+    "src/presentation/document/document-view.mjs": {
+      "bootstrap": [
+        "createDocumentView"
+      ]
+    },
+    "src/domain/document/content-codec.mjs": {
+      "presentation": [
+        "parseContent"
+      ]
+    },
+    "src/domain/document/grouped-codec.mjs": {
+      "presentation": [
+        "schema2",
+        "validateV2"
+      ]
+    },
+    "src/presentation/workspace/compose.mjs": {
+      "bootstrap": [
+        "createWorkspace"
+      ]
+    },
+    "src/application/layout/workspace-operations.mjs": {
+      "bootstrap": [
+        "createLayoutOperations"
+      ]
+    },
+    "src/infrastructure/browser/workspace-ports.mjs": {
+      "bootstrap": [
+        "createBrowserWorkspacePorts"
+      ]
+    },
+    "src/application/layout/result-memory.mjs": {
+      "bootstrap": [
+        "createLayoutResultMemory"
       ]
     }
   },

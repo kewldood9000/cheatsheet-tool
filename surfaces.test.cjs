@@ -72,11 +72,11 @@ try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPath,'../
  await p.keyboard.press('Escape')
  await p.waitForFunction(()=>!modal.open)
  await p.evaluate(()=>{
-   doc=fresh();selection=[]
-   const b=box();b.x=b.y=16;b.w=610;b.title='Extended editor checks';doc.pages[0].boxes.push(b)
+   const d=fresh();selection=[]
+   const b=box();b.x=b.y=16;b.w=610;b.title='Extended editor checks';d.pages[0].boxes.push(b)
    b.elements=Object.keys(types).map(k=>element(k))
    for(const e of b.elements)if(isImage(e))e.data.src='data:image/svg+xml;base64,'+btoa('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="80"/>')
-   fit(b);refresh()
+   fit(b,undefined,false,undefined,undefined,d);installFixture(d);refresh()
  })
  for(const [width,scale] of [[1440,1],[375,1],[320,1.5],[1440,1.5]]){
    await p.setViewportSize({width,height:720})

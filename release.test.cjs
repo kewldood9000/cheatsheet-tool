@@ -23,7 +23,7 @@ function resolve(name){try{return require.resolve(name)}catch{return require.res
        await p.addInitScript(()=>{let i=0;Object.defineProperty(crypto,'randomUUID',{value:()=> '10000000-0000-4000-8000-'+String(++i).padStart(12,'0')})})
        await loadApp(p,root)
        const content=await p.evaluate(async({raw,native})=>{
-         if(native){doc=checkProject(JSON.parse(raw));selection=[];refresh()}
+ if(native){installFixture(checkProject(JSON.parse(raw)));selection=[];refresh()}
          else await applyImport(parse(raw),'New document')
          choose();await ready()
          return {size:[doc.width,doc.height],pages:doc.pages.length,topics:boxes().length,elements:boxes().flatMap(b=>b.elements).length,

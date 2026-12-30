@@ -8,11 +8,11 @@ const p=await browser.newPage({viewport:{width:1550,height:930}}),errors=[]
 p.on('pageerror',e=>errors.push(e.message))
 await loadApp(p)
 await p.evaluate(()=>{
- doc=fresh();zoom=.85
+ const d=fresh();zoom=.85
  for(let x of [30,135,240]){
- const b=box();Object.assign(b,{x,y:60,w:100,h:125,overlap:false});doc.pages[0].boxes.push(b)
+ const b=box();Object.assign(b,{x,y:60,w:100,h:125,overlap:false});d.pages[0].boxes.push(b)
  }
- choose(boxes()[0])
+ installFixture(d);choose(boxes()[0])
 })
 const coords=()=>p.evaluate(()=>boxes().map(b=>[b.x,b.y,b.w,b.h]))
 const move=async(sel,x,y)=>{
@@ -33,11 +33,11 @@ for(const handle of [false,true]){
  await p.evaluate(()=>actions.Undo())
  assert.deepEqual(await coords(),original)
 }
-await p.evaluate(()=>boxes()[1].positionLock=true)
+await p.evaluate(()=>editFixture(d=>fixtureQueries(d).boxes()[1].positionLock=true))
 await move('.head',40,0);await p.mouse.up()
 assert(Math.abs((await coords())[0][0]-35)<.2)
 assert.deepEqual((await coords())[1],original[1])
-await p.evaluate(()=>{actions.Undo();boxes()[1].positionLock=false;choose(boxes()[0])})
+await p.evaluate(()=>{actions.Undo();editFixture(d=>fixtureQueries(d).boxes()[1].positionLock=false);choose(boxes()[0])})
 await move('.head',40,0);await p.keyboard.press('Escape');await p.mouse.up()
 assert.deepEqual(await coords(),original)
 await p.click('nav [popovertarget]')

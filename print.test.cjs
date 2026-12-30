@@ -10,16 +10,16 @@ function resolve(name){try{return require.resolve(name)}catch{return require.res
  await loadApp(p)
  for(const [w,h,z,spill] of [[8.5,11,1,false],[8.5,11,1.3,true],[8.5,11,.55,false],[11,8.5,.77,true],[210/25.4,297/25.4,1.4,true]]){
  const preview=await p.evaluate(async({w,h,z,spill})=>{
- doc=fresh();doc.width=w;doc.height=h;zoom=z;doc.pages.push(page())
+ const d=fresh();d.width=w;d.height=h;zoom=z;d.pages.push(page())
  for(let i=0;i<2;i++){
  const b=box();Object.assign(b,{x:12,y:12,w:w*96-24,h:h*96-24})
- doc.pages[i].boxes.push(b)
+ d.pages[i].boxes.push(b)
  for(const right of [false,true]){
  const e=element('text');e.data.text=(right?'Right':'Left')+i
  Object.assign(e,{x:right?w*96-96:0,y:right?h*96-100:0,w:55,h:20});b.elements.push(e)
  }
  }
- refresh();await ready()
+ installFixture(d);refresh();await ready()
  if(spill){
  const extra=document.createElement('div')
  extra.style.cssText='position:absolute;top:0;left:0;width:1056px;height:1px'

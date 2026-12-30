@@ -47,7 +47,7 @@ function resolve(name){try{return require.resolve(name)}catch{return require.res
  const meta=await p.evaluate(async()=>{
  await ready()
  const original=JSON.stringify(doc)
- doc=checkProject(JSON.parse(original));refresh()
+ installFixture(checkProject(JSON.parse(original)));refresh()
  if(contentSnapshot()!==unchanged||validate().length)throw Error('Native project restore mismatch')
  return {w:72*doc.width,h:72*doc.height,pages:doc.pages.map(pg=>pg.boxes.map(b=>$('.head',node(b)).innerText))}
  })

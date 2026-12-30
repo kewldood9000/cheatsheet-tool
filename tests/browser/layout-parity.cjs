@@ -13,7 +13,7 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
    await loadApp(p,root)
    const result=await p.evaluate(async({raw,isCandidate})=>{
     const source=copy(raw);source.pages=source.pages.slice(0,2);delete source.targetPages
-    const reset=async()=>{doc=checkProject(copy(source));selection=[];refresh();await ready()}
+    const reset=async()=>{installFixture(checkProject(copy(source)));selection=[];refresh();await ready()}
     await reset()
     const measurements=[],session=createLayoutMeasurements(true)
     for(const b of boxes()){
@@ -29,9 +29,10 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
     const outputs={}
     for(const mode of ['pack','cram','fill','fit']){
      await reset()
-     const warnings=validate(),scope=autoScope('document',[]),opts={...autoOptions(),target:mode==='cram'?1:doc.pages.length}
+     const draft=ownedFixtureRuntime?copy(doc):doc,warnings=validate(),scope=autoScope('document',[],draft),opts={...autoOptions(draft),target:mode==='cram'?1:doc.pages.length}
      const contract=layoutContract(copy(doc),scope,mode,opts)
-     const gen=searchLayout(scope,mode,opts,warnings);let r;do{r=gen.next()}while(!r.done)
+     const gen=searchLayout(scope,mode,opts,warnings,draft);let r;do{r=gen.next()}while(!r.done)
+     if(ownedFixtureRuntime){draw(draft);validateAutomatic(scope,mode,opts,contract,warnings,draft);installFixture(draft)}
      draw();validateAutomatic(scope,mode,opts,contract,warnings)
      outputs[mode]={document:copy(doc),warnings:validate(),points:[...layoutIndex(doc)].map(([id,r])=>[id,layoutPrintedPoints(r,doc)])}
     }
@@ -47,11 +48,9 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
      const adapter=createBrowserMeasurements({host:$('#measure'),head,content,boxMarkup,rootForPage:p=>node(p),scaleForPage:()=>zoom})
      const target=draft.pages[0].boxes[0].elements[0],st={...draft.style,...draft.pages[0].style,...draft.pages[0].boxes[0].style,...target.style}
      const result=adapter.measureOne(draft,target,st)
-     // Direct measurement should use the supplied candidate even while a different
-     // active project remains mounted. Compare with the classic same-project seam.
-     doc=draft
-     const same=layoutMeasureOne(target,st)
-     doc=committed
+     // Explicit same-project measurement and independently constructed browser
+     // adapter must match without replacing the mounted committed project.
+     const same=layoutMeasureOne(target,st,false,target.w,draft)
      if(result.h!==same.h||result.wide!==same.wide||JSON.stringify(doc)!==before)throw Error('Candidate measurement context mismatch')
     }
     return {rows,outputs}

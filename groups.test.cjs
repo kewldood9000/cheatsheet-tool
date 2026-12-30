@@ -33,18 +33,17 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  actions.Undo()
  const bad=copy(patch);bad.groups[0].boxes[0].id='noninv'
  await applyImport(bad,'Update by ID').then(()=>{throw Error('accepted wrong parent')},()=>{})
- find('overview').positionLock=true;find('overview').sizeLock=true
+ editFixture(d=>{const b=fixtureQueries(d).find('overview');b.positionLock=true;b.sizeLock=true})
  const original=JSON.stringify(find('overview'))
- pack(boxes(),doc.pages)
+ editFixture(d=>pack(fixtureQueries(d).boxes(),d.pages,true,false,false,d))
  if(JSON.stringify(find('overview'))!==original)throw Error('lock changed')
  draw()
  autoFill({...fillDefaults,goal:30})
  if(JSON.stringify(find('overview'))!==original)throw Error('Auto-Fill moved locked foundation')
- doc.pages.push(page());doc.targetPages=1
- const last=doc.pages[0].boxes.pop();doc.pages[1].boxes.push(last);draw()
+ editFixture(d=>{d.pages.push(page());d.targetPages=1;const last=d.pages[0].boxes.pop();d.pages[1].boxes.push(last)});draw()
  cram();draw()
  if(doc.pages.length!==1||JSON.stringify(find('overview'))!==original||boxes().some(b=>b.groupId!=='amplifiers'))throw Error('Auto-Cram changed hierarchy or lock')
- find('gain').data.latex='x+y+'.repeat(30)+'z';refresh()
+ editFixture(d=>fixtureQueries(d).find('gain').data.latex='x+y+'.repeat(30)+'z');refresh()
  if(!alerts.some(([id,m])=>id==='gain'&&m.includes('Formula overflow')))throw Error('no formula warning')
  if(getComputedStyle($('.katex',node(find('gain')))).whiteSpace!=='nowrap')throw Error('wrap')
  })

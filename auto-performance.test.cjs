@@ -29,11 +29,13 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
            const initial=fixture(n),target=Math.max(1,initial.pages.length/4),timings={}
            let quality
            for(let repeat=0;repeat<repeats;repeat++){
-             const reset=async()=>{doc=copy(initial);selection=[];draw();await ready();ok(!validate().length,'Invalid benchmark source')}
+             const reset=async()=>{installFixture(copy(initial));selection=[];draw();await ready();ok(!validate().length,'Invalid benchmark source')}
              const run=async(mode,goal)=>{
-               const before=copy(doc),authorized=autoScope('document',[]),warnings=validate(),opts={...autoOptions(),target:goal,boost:2},contract=layoutContract(before,authorized,mode,opts),key=content()
-               const start=performance.now(),gen=searchLayout(authorized,mode,opts,warnings);let r;do{r=gen.next()}while(!r.done)
-               const elapsed=performance.now()-start;draw();validateAutomatic(authorized,mode,opts,contract,warnings)
+               const before=copy(doc),draft=ownedFixtureRuntime?copy(doc):doc,authorized=autoScope('document',[],draft),warnings=validate(),opts={...autoOptions(draft),target:goal,boost:2},contract=layoutContract(before,authorized,mode,opts),key=content()
+               const start=performance.now(),gen=searchLayout(authorized,mode,opts,warnings,draft);let r;do{r=gen.next()}while(!r.done)
+               const elapsed=performance.now()-start
+               if(ownedFixtureRuntime){ok(JSON.stringify(doc)===JSON.stringify(before),'Search changed committed source');draw(draft);validateAutomatic(authorized,mode,opts,contract,warnings,draft);installFixture(draft)}
+               draw();validateAutomatic(authorized,mode,opts,contract,warnings)
                ok(content()===key&&!validate().length,'Benchmark lost content or render validity: '+mode)
                const measures={requests:session.requests,measured:session.measured,hits:session.hits,typesets:session.rendered??session.measured,markupHits:session.markupHits??0}
                ;(timings[mode]??=[]).push(elapsed)

@@ -9,13 +9,13 @@ p.on('pageerror',console.error);p.on('dialog',async d=>{console.log(d.message())
 await loadApp(p)
 p.setDefaultTimeout(4000)
 await p.evaluate(()=>{
- doc=fresh();doc.pages.push(page());zoom=.6
- let topic=box();doc.pages[0].boxes.push(topic)
+ const d=fresh();d.pages.push(page());zoom=.6
+ let topic=box();d.pages[0].boxes.push(topic)
  Object.assign(topic,{x:55,y:60,w:480,h:350})
  for(const type of ['table','text','formula']){
- let e=element(type);topic.elements.push(e);e.w=364;e.x=40;e.y=25+85*(topic.elements.length-1);e.h=measure(e,style(e)).h
+ let e=element(type);topic.elements.push(e);e.w=364;e.x=40;e.y=25+85*(topic.elements.length-1);e.h=measure(e,style(e,d),d).h
  }
- choose(topic)
+ installFixture(d);choose(topic)
 })
 const rect=selector=>p.locator(selector).first().boundingBox()
 async function move(x,y,dx,dy){

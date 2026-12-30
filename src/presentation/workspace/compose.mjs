@@ -1,0 +1,355 @@
+import {createModel} from './model.mjs'
+import {createRender} from './render.mjs'
+import {createLayout} from './layout.mjs'
+import {createApp} from './app.mjs'
+import {createSamples} from './samples.mjs'
+import {createPreview} from './preview.mjs'
+import {createWorkspace as createWorkspacePanels} from './workspace.mjs'
+import {createToolbar} from './toolbar.mjs'
+import {createStudio} from './studio.mjs'
+import {createWriting} from './writing.mjs'
+import {createControls} from './controls.mjs'
+import {createPaper} from './paper.mjs'
+import {createSettings} from './settings.mjs'
+import {createInspector} from './inspector.mjs'
+import {createInteractions} from './interactions.mjs'
+import {createTypography} from './typography.mjs'
+import {createRevisions} from './revisions.mjs'
+import {createGroups} from './groups.mjs'
+import {createSurfaces} from './surfaces.mjs'
+import {createDialogs} from './dialogs.mjs'
+import {createAutomatic} from './automatic.mjs'
+import {createScoped} from './scoped.mjs'
+import {createAiExplorer} from './ai-explorer.mjs'
+import {createAi} from './ai.mjs'
+
+export function createWorkspace({documentView,session,recoveryFailed,layoutApi,filesPort,candidateReadiness,monitorPort,preferencesPort,formulaPort,randomPort,tabPort,clipboardPort,timerPort,resultMemory}){
+ let model,render,layout,app,samples,preview,workspace,toolbar,studio,writing,controls,paper,settings,inspector,interactions,typography,revisions,groups,surfaces,dialogs,automatic,scoped,aiExplorer,ai
+ const modelPort=Object.freeze({
+  get $(){return model.$},
+  get all(){return model.all},
+  get base(){return model.base},
+  get box(){return model.box},
+  get boxes(){return model.boxes},
+  get check(){return model.check},
+  get checkProject(){return model.checkProject},
+  get copy(){return model.copy},
+  get currentBox(){return model.currentBox},
+  get currentPage(){return model.currentPage},
+  get currentProject(){return model.currentProject},
+  get defaultPreset(){return model.defaultPreset},
+  get element(){return model.element},
+  get esc(){return model.esc},
+  get example(){return model.example},
+  get excess(){return model.excess},
+  get find(){return model.find},
+  get fresh(){return model.fresh},
+  get grid(){return model.grid},set grid(value){model.grid=value},
+  get groupFor(){return model.groupFor},
+  get heat(){return model.heat},set heat(value){model.heat=value},
+  get imported(){return model.imported},
+  get layoutDefaults(){return model.layoutDefaults},
+  get layoutOf(){return model.layoutOf},
+  get locked(){return model.locked},
+  get notice(){return model.notice},
+  get objects(){return model.objects},
+  get page(){return model.page},
+  get pageLabel(){return model.pageLabel},
+  get pageSummary(){return model.pageSummary},
+  get parent(){return model.parent},
+  get parse(){return model.parse},
+  get projectQueries(){return model.projectQueries},
+  get projectSession(){return model.projectSession},
+  get safe(){return model.safe},
+  get schema2(){return model.schema2},
+  get selected(){return model.selected},
+  get selection(){return model.selection},set selection(value){model.selection=value},
+  get selectionScope(){return model.selectionScope},
+  get sensitivity(){return model.sensitivity},set sensitivity(value){model.sensitivity=value},
+  get setPreset(){return model.setPreset},
+  get snap(){return model.snap},set snap(value){model.snap=value},
+  get style(){return model.style},
+  get sum(){return model.sum},
+  get targetCount(){return model.targetCount},
+  get types(){return model.types},
+  get uid(){return model.uid},
+  get validId(){return model.validId},
+  get validateData(){return model.validateData},
+  get validateV2(){return model.validateV2},
+  get zoom(){return model.zoom},set zoom(value){model.zoom=value}
+ })
+ const renderPort=Object.freeze({
+  get boxMarkup(){return render.boxMarkup},
+  get content(){return render.content},
+  get draw(){return render.draw},
+  get head(){return render.head},
+  get markdownRich(){return render.markdownRich},
+  get math(){return render.math},
+  get node(){return render.node},
+  get pos(){return render.pos},
+  get withRenderedCandidate(){return render.withRenderedCandidate}
+ })
+ const layoutPort=Object.freeze({
+  get adjustment(){return layout.adjustment},
+  get analyze(){return layout.analyze},
+  get anchored(){return layout.anchored},
+  get area(){return layout.area},
+  get autoOptions(){return layout.autoOptions},
+  get autoScope(){return layout.autoScope},
+  get automaticColumns(){return layout.automaticColumns},
+  get bounds(){return layout.bounds},
+  get clamp(){return layout.clamp},
+  get columnWidth(){return layout.columnWidth},
+  get createLayoutMeasurements(){return layout.createLayoutMeasurements},
+  get fillPages(){return layout.fillPages},
+  get fillPercent(){return layout.fillPercent},
+  get fit(){return layout.fit},
+  get fixAllOverflow(){return layout.fixAllOverflow},
+  get fixedGeometry(){return layout.fixedGeometry},
+  get folio(){return layout.folio},
+  get groupLabel(){return layout.groupLabel},
+  get hit(){return layout.hit},
+  get layoutContract(){return layout.layoutContract},
+  get layoutDocumentSpace(){return layout.layoutDocumentSpace},
+  get layoutIndex(){return layout.layoutIndex},
+  get layoutKey(){return layout.layoutKey},
+  get layoutPageObstacles(){return layout.layoutPageObstacles},
+  get layoutPageSpace(){return layout.layoutPageSpace},
+  get layoutTypeChannels(){return layout.layoutTypeChannels},
+  get layoutWithout(){return layout.layoutWithout},
+  get measure(){return layout.measure},
+  get outside(){return layout.outside},
+  get overflowIds(){return layout.overflowIds},
+  get pack(){return layout.pack},
+  get packChoices(){return layout.packChoices},
+  get packContext(){return layout.packContext},
+  get packMeasureExisting(){return layout.packMeasureExisting},
+  get packPlace(){return layout.packPlace},
+  get pinned(){return layout.pinned},
+  get place(){return layout.place},
+  get printed(){return layout.printed},
+  get printedStyle(){return layout.printedStyle},
+  get problems(){return layout.problems},
+  get reflowAffectedTopic(){return layout.reflowAffectedTopic},
+  get room(){return layout.room},
+  get searchLayout(){return layout.searchLayout},
+  get solvePackElements(){return layout.solvePackElements},
+  get validate(){return layout.validate}
+ })
+ const appPort=Object.freeze({
+  get actions(){return app.actions},
+  get alerts(){return app.alerts},
+  get audit(){return app.audit},
+  get btn(){return app.btn},
+  get buttons(){return app.buttons},
+  get change(){return app.change},
+  get choose(){return app.choose},
+  get download(){return app.download},
+  get drag(){return app.drag},set drag(value){app.drag=value},
+  get edit(){return app.edit},
+  get field(){return app.field},
+  get finish(){return app.finish},
+  get fold(){return app.fold},
+  get insert(){return app.insert},
+  get inspect(){return app.inspect},
+  get liveCandidate(){return app.liveCandidate},
+  get previewLive(){return app.previewLive},
+  get ready(){return app.ready},
+  get readyCandidate(){return app.readyCandidate},
+  get refresh(){return app.refresh},
+  get resize(){return app.resize},
+  get scale(){return app.scale},
+  get styleFields(){return app.styleFields},
+  get styleOpts(){return app.styleOpts},
+  get val(){return app.val}
+ })
+ const samplesPort=Object.freeze({
+  get samples(){return samples.samples}
+ })
+ const previewPort=Object.freeze({
+  get openPaperPreview(){return preview.openPaperPreview},
+  get refreshPreview(){return preview.refreshPreview}
+ })
+ const workspacePort=Object.freeze({
+  get chromeIcon(){return workspace.chromeIcon},
+  get mountWorkspace(){return workspace.mountWorkspace},
+  get scheduleWorkspace(){return workspace.scheduleWorkspace},
+  get setupPanels(){return workspace.setupPanels},
+  get updateScope(){return workspace.updateScope},
+  get workspaceFooter(){return workspace.workspaceFooter},
+  get workspaceMenu(){return workspace.workspaceMenu},
+  get workspaceSummary(){return workspace.workspaceSummary}
+ })
+ const toolbarPort=Object.freeze({
+  get buildToolbar(){return toolbar.buildToolbar},
+  get renderFormatPanel(){return toolbar.renderFormatPanel},
+  get selectionContext(){return toolbar.selectionContext},
+  get syncToolbar(){return toolbar.syncToolbar},
+  get toolIcon(){return toolbar.toolIcon}
+ })
+ const studioPort=Object.freeze({
+  get acceptOpen(){return studio.acceptOpen},
+  get alignGuide(){return studio.alignGuide},
+  get cancelLayoutProposal(){return studio.cancelLayoutProposal},
+  get duplicates(){return studio.duplicates},
+  get fileHandle(){return studio.fileHandle},set fileHandle(value){studio.fileHandle=value},
+  get importOptions(){return studio.importOptions},
+  get importSettings(){return studio.importSettings},
+  get layoutMetrics(){return studio.layoutMetrics},
+  get miniatures(){return studio.miniatures},
+  get navigate(){return studio.navigate},
+  get proposal(){return studio.proposal},set proposal(value){studio.proposal=value},
+  get propose(){return studio.propose},
+  get reveal(){return studio.reveal},
+  get sectionKey(){return studio.sectionKey},
+  get sections(){return studio.sections},
+  get startStudio(){return studio.startStudio},
+  get transfer(){return studio.transfer},
+  get utilization(){return studio.utilization}
+ })
+ const writingPort=Object.freeze({
+  get doublePress(){return writing.doublePress},
+  get frameCSS(){return writing.frameCSS},
+  get frameControls(){return writing.frameControls},
+  get openInline(){return writing.openInline},
+  get remeasure(){return writing.remeasure},
+  get rich(){return writing.rich},
+  get writingTools(){return writing.writingTools}
+ })
+ const controlsPort=Object.freeze({
+  get control(){return controls.control},
+  get equationTools(){return controls.equationTools},
+  get matrixEditor(){return controls.matrixEditor}
+ })
+ const paperPort=Object.freeze({
+  get decoratePages(){return paper.decoratePages},
+  get defaults(){return paper.defaults},
+  get startPaper(){return paper.startPaper},
+  get suggestions(){return paper.suggestions}
+ })
+ const settingsPort=Object.freeze({
+  get bindColumns(){return settings.bindColumns},
+  get columnFields(){return settings.columnFields},
+  get presetField(){return settings.presetField},
+  get presetList(){return settings.presetList},
+  get readColumns(){return settings.readColumns},
+  get setupHints(){return settings.setupHints}
+ })
+ const inspectorPort=Object.freeze({
+  get bindInspector(){return inspector.bindInspector},
+  get dragImage(){return inspector.dragImage},
+  get expandImage(){return inspector.expandImage},
+  get fieldNames(){return inspector.fieldNames},
+  get imageHandles(){return inspector.imageHandles},
+  get isImage(){return inspector.isImage},
+  get localLayout(){return inspector.localLayout},
+  get localStyles(){return inspector.localStyles},
+  get naturalSize(){return inspector.naturalSize}
+ })
+ const interactionsPort=Object.freeze({
+  get applyPush(){return interactions.applyPush},
+  get cancelMove(){return interactions.cancelMove},
+  get columnDrag(){return interactions.columnDrag},
+  get constrainTopic(){return interactions.constrainTopic},
+  get dropTopic(){return interactions.dropTopic},
+  get moveTopic(){return interactions.moveTopic},
+  get previewPush(){return interactions.previewPush},
+  get pushPlan(){return interactions.pushPlan},
+  get resizeWithPush(){return interactions.resizeWithPush},
+  get startTopicMove(){return interactions.startTopicMove}
+ })
+ const typographyPort=Object.freeze({
+  get remeasureAll(){return typography.remeasureAll},
+  get setAdjust(){return typography.setAdjust},
+  get smallestType(){return typography.smallestType},
+  get tenth(){return typography.tenth},
+  get typeSummary(){return typography.typeSummary}
+ })
+ const revisionsPort=Object.freeze({
+  get applyOperations(){return revisions.applyOperations},
+  get checkRevision(){return revisions.checkRevision},
+  get dataFields(){return revisions.dataFields},
+  get documentKey(){return revisions.documentKey},
+  get reviewRevision(){return revisions.reviewRevision},
+  get revisionKey(){return revisions.revisionKey}
+ })
+ const groupsPort=Object.freeze({
+  get drawGroups(){return groups.drawGroups},
+  get engineeringExample(){return groups.engineeringExample},
+  get groupExport(){return groups.groupExport},
+  get groupPrompt(){return groups.groupPrompt},
+  get groupTools(){return groups.groupTools},
+  get groupTree(){return groups.groupTree},
+  get importGroups(){return groups.importGroups}
+ })
+ const surfacesPort=Object.freeze({
+  get dialogFrame(){return surfaces.dialogFrame},
+  get fitDialogPages(){return surfaces.fitDialogPages},
+  get focusSurface(){return surfaces.focusSurface},
+  get styleControls(){return surfaces.styleControls}
+ })
+ const dialogsPort=Object.freeze({
+  get ai(){return dialogs.ai},
+  get modal(){return dialogs.modal},
+  get preset(){return dialogs.preset},
+  get presets(){return dialogs.presets},
+  get projectMode(){return dialogs.projectMode},
+  get rawSource(){return dialogs.rawSource},set rawSource(value){dialogs.rawSource=value},
+  get show(){return dialogs.show},
+  get sources(){return dialogs.sources},
+  get values(){return dialogs.values}
+ })
+ const automaticPort=Object.freeze({
+  get documentLayoutCandidate(){return automatic.documentLayoutCandidate},
+  get validateAutomatic(){return automatic.validateAutomatic}
+ })
+ const scopedPort=Object.freeze({
+  get aiSession(){return scoped.aiSession},
+  get permittedAI(){return scoped.permittedAI},
+  get rememberAI(){return scoped.rememberAI},
+  get reviewScoped(){return scoped.reviewScoped},
+  get scopedFields(){return scoped.scopedFields}
+ })
+ const aiExplorerPort=Object.freeze({
+  get aiExplorerMount(){return aiExplorer.aiExplorerMount},
+  get aiExplorerRender(){return aiExplorer.aiExplorerRender},
+  get aiExplorerReset(){return aiExplorer.aiExplorerReset},
+  get aiExplorerReveal(){return aiExplorer.aiExplorerReveal},
+  get aiExplorerSummary(){return aiExplorer.aiExplorerSummary},
+  get aiRoot(){return aiExplorer.aiRoot},
+  get aiTree(){return aiExplorer.aiTree},
+  get cancelAIExplorerClick(){return aiExplorer.cancelAIExplorerClick}
+ })
+ const aiPort=Object.freeze({
+  get aiDialog(){return ai.aiDialog},
+  get aiInvalid(){return ai.aiInvalid},
+  get aiSelector(){return ai.aiSelector},
+  get currentAI(){return ai.currentAI},
+  get syncAI(){return ai.syncAI}
+ })
+ model=createModel({documentView,session,recoveryFailed})
+ render=createRender({groupsPort,inspectorPort,layoutPort,modelPort,paperPort,writingPort,formulaPort})
+ layout=createLayout({appPort,modelPort,renderPort,typographyPort,layoutApi})
+ app=createApp({aiPort,controlsPort,groupsPort,inspectorPort,interactionsPort,layoutPort,modelPort,paperPort,previewPort,renderPort,studioPort,toolbarPort,workspacePort,writingPort,filesPort,candidateReadiness})
+ samples=createSamples({modelPort})
+ preview=createPreview({dialogsPort,modelPort,monitorPort,preferencesPort})
+ workspace=createWorkspacePanels({appPort,dialogsPort,layoutPort,modelPort,toolbarPort,preferencesPort})
+ toolbar=createToolbar({appPort,inspectorPort,layoutPort,modelPort,renderPort,revisionsPort,settingsPort,typographyPort,workspacePort,writingPort})
+ studio=createStudio({appPort,automaticPort,dialogsPort,groupsPort,layoutPort,modelPort,paperPort,renderPort,settingsPort,surfacesPort,typographyPort,workspacePort,filesPort,preferencesPort})
+ writing=createWriting({appPort,controlsPort,dialogsPort,layoutPort,modelPort,renderPort})
+ controls=createControls({appPort,layoutPort,modelPort,renderPort,writingPort})
+ paper=createPaper({appPort,dialogsPort,layoutPort,modelPort,renderPort,studioPort,writingPort})
+ settings=createSettings({appPort,dialogsPort,layoutPort,modelPort,paperPort,studioPort,preferencesPort})
+ inspector=createInspector({appPort,dialogsPort,interactionsPort,layoutPort,modelPort,renderPort,settingsPort,surfacesPort})
+ interactions=createInteractions({appPort,layoutPort,modelPort,renderPort,studioPort})
+ typography=createTypography({appPort,controlsPort,dialogsPort,layoutPort,modelPort,renderPort,writingPort})
+ revisions=createRevisions({appPort,automaticPort,dialogsPort,groupsPort,layoutPort,modelPort,renderPort,studioPort,typographyPort})
+ groups=createGroups({appPort,dialogsPort,layoutPort,modelPort,renderPort,revisionsPort,studioPort})
+ surfaces=createSurfaces({appPort,dialogsPort,modelPort,workspacePort})
+ dialogs=createDialogs({aiPort,appPort,groupsPort,layoutPort,modelPort,renderPort,revisionsPort,samplesPort,scopedPort,settingsPort,studioPort,surfacesPort,toolbarPort,preferencesPort})
+ automatic=createAutomatic({appPort,dialogsPort,layoutPort,modelPort,renderPort,revisionsPort,studioPort,timerPort,resultMemory})
+ scoped=createScoped({appPort,dialogsPort,inspectorPort,layoutPort,modelPort,renderPort,revisionsPort,studioPort,randomPort,tabPort})
+ aiExplorer=createAiExplorer({aiPort,appPort,dialogsPort,modelPort,revisionsPort,workspacePort})
+ ai=createAi({aiExplorerPort,appPort,dialogsPort,groupsPort,layoutPort,modelPort,revisionsPort,scopedPort,surfacesPort,toolbarPort,clipboardPort})
+ return Object.freeze({model,render,layout,app,samples,preview,workspace,toolbar,studio,writing,controls,paper,settings,inspector,interactions,typography,revisions,groups,surfaces,dialogs,automatic,scoped,aiExplorer,ai,start:dialogs.startWorkspace})
+}

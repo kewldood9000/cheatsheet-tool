@@ -18,13 +18,13 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  const scope=()=>p.evaluate(()=>selection.slice())
  const ticket=()=>p.evaluate(()=>currentAI()?.ticket)
  const ids=await p.evaluate(()=>{
-  doc=fresh();doc.title='Explorer demo';const pg1=doc.pages[0],pg2=page(),pg3=page();doc.pages.push(pg2,pg3)
+  const draft=fresh();draft.title='Explorer demo';const pg1=draft.pages[0],pg2=page(),pg3=page();draft.pages.push(pg2,pg3)
   pg1.title='Circuits';pg2.title='Signals';pg3.title='Empty'
-  const g={id:'groupOne',title:'RC circuits'};doc.groups=[g]
+  const g={id:'groupOne',title:'RC circuits'};draft.groups=[g]
   const a=box(),b=box(),c=box(),remote=box();a.id='foundation';b.id='child';c.id='duplicate';remote.id='remote'
   a.title='Overview';b.title=c.title='Time constant';remote.title='Cross-page';a.groupId=b.groupId=remote.groupId=g.id;a.foundation=true
   for(const type of Object.keys(types)){const e=element(type);e.id='leaf_'+type;e.data.name='Sample '+type;b.elements.push(e)}
-  pg1.boxes.push(a,b,c);pg2.boxes.push(remote);choose()
+  pg1.boxes.push(a,b,c);pg2.boxes.push(remote);installFixture(draft);choose()
   return {pg1:pg1.id,pg2:pg2.id,pg3:pg3.id,doc:documentKey()}
  })
  await open();assert.equal(await target(),'@document');assert.equal(await location(),'@document')
@@ -75,36 +75,36 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  await p.evaluate(()=>choose(find('remote')));assert.equal(await target(),'remote');assert.equal(await location(),ids.pg2)
  assert.match(await p.innerText('#targetPath'),/Page 2.*Sub-box.*Cross-page/)
  await close();await open();assert.equal(await target(),'remote');assert.equal(await location(),ids.pg2)
- await p.evaluate(()=>{find('remote').locked=true;refresh()})
+ await p.evaluate(()=>{editFixture(d=>fixtureQueries(d).find('remote').locked=true);refresh()})
  await p.click('#reloadTargets');await p.selectOption('#aiTask','edit')
  assert.equal(await p.inputValue('#prompt'),'');assert.match(await p.innerText('#feedback'),/unlocked/)
  assert(await p.locator('[data-cmd="Copy Prompt"]').isDisabled())
- await p.evaluate(()=>{find('remote').locked=false;refresh()});await p.click('#reloadTargets')
+ await p.evaluate(()=>{editFixture(d=>fixtureQueries(d).find('remote').locked=false);refresh()});await p.click('#reloadTargets')
  await p.evaluate(()=>{choose(find('foundation'));choose(find('child'),false,true)})
  assert.equal(await target(),'@multiple');assert.match(await p.innerText('#targetPath'),/Overview.*Time constant/s)
  await p.selectOption('#aiTask','format');assert.deepEqual((await ticket()).targetIds,await scope())
  await p.evaluate(()=>choose(find('child')));await p.selectOption('#aiTask','edit')
  const before=await p.evaluate(()=>JSON.stringify(doc));await ticket();assert.equal(await p.evaluate(()=>JSON.stringify(doc)),before)
  // Stable ID remains the target after explicit refresh of renamed/moved content.
- await p.evaluate(()=>{find('child').title='Renamed';refresh()})
+ await p.evaluate(()=>{editFixture(d=>fixtureQueries(d).find('child').title='Renamed');refresh()})
  assert.equal(await target(),'');assert.equal(await p.locator('#prompt').count(),0);assert(await p.locator('#aiTask').isDisabled())
  await p.click('#reloadTargets');assert.equal(await target(),'child');assert.match(await p.innerText('#targetPath'),/Renamed/)
- await p.selectOption('#aiTask','edit');await p.evaluate(()=>{const b=find('child');parent(b).boxes.splice(parent(b).boxes.indexOf(b),1);doc.pages[1].boxes.push(b);refresh()})
+ await p.selectOption('#aiTask','edit');await p.evaluate(()=>{editFixture(d=>{const {find,parent}=fixtureQueries(d),b=find('child');parent(b).boxes.splice(parent(b).boxes.indexOf(b),1);d.pages[1].boxes.push(b)});refresh()})
  assert.equal(await target(),'');await p.click('#reloadTargets');assert.equal(await target(),'child');assert.match(await p.innerText('#targetPath'),/Page 2.*Renamed/)
- await p.selectOption('#aiTask','edit');await p.evaluate(()=>{const b=find('child');parent(b).boxes.splice(parent(b).boxes.indexOf(b),1);refresh()})
+ await p.selectOption('#aiTask','edit');await p.evaluate(()=>{editFixture(d=>{const {find,parent}=fixtureQueries(d),b=find('child');parent(b).boxes.splice(parent(b).boxes.indexOf(b),1)});refresh()})
  assert.match(await p.innerText('#promptBody'),/removed/);assert.equal(await target(),'')
  await search('Cross-page');await choose('remote');assert.equal(await p.inputValue('#aiTask'),'')
- await p.selectOption('#aiTask','edit');await p.evaluate(()=>{doc=fresh();doc.title='Replacement';refresh()})
+ await p.selectOption('#aiTask','edit');await p.evaluate(()=>{installFixture({...fresh(),title:'Replacement'});refresh()})
  assert.match(await p.innerText('#promptBody'),/replaced/);assert.equal(await target(),'');assert.equal(await location(),'@document')
  await p.click('#aiSelectContainer');assert.equal(await target(),'@document');assert.equal(await p.inputValue('#aiTask'),'')
  // Dense document, all IDs searchable; long folders scroll and keyboard remains usable.
  await p.evaluate(()=>{
-  doc=fresh();doc.title='Dense';
+  const draft=fresh();draft.title='Dense';
   for(let i=0;i<4;i++){
-   const pg=i===0?doc.pages[0]:page();if(i)doc.pages.push(pg)
+   const pg=i===0?draft.pages[0]:page();if(i)draft.pages.push(pg)
    for(let j=0;j<45;j++){const b=box();b.id='dense_'+i+'_'+j;b.title='Long repeated time constant and formulas '+j;for(let k=0;k<3;k++){const e=element('text');e.id='entry_'+i+'_'+j+'_'+k;e.data.text='Needle '+k;b.elements.push(e)}pg.boxes.push(b)}
   }
-  choose()
+  installFixture(draft);choose()
  })
  await p.click('#reloadTargets');await search('Needle');assert.equal(await p.locator('.ai-target-row').count(),540)
  assert(await p.locator('#aiFolder').evaluate(n=>n.scrollHeight>n.clientHeight))

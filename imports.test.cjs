@@ -12,11 +12,11 @@ try{
  p.on('dialog',async d=>{dialogs.push(d.message());await(accept?d.accept():d.dismiss())})
  await loadApp(p)
  const init=()=>p.evaluate(()=>{
- doc=fresh()
+ const d=fresh()
  let b=box();Object.assign(b,{id:'sameBox',x:10,y:10,w:560,h:1036,locked:true})
  const e=element('text');e.id='sameText';b.elements.push(e)
- doc.pages[0].boxes.push(b)
- selection=[];refresh()
+ d.pages[0].boxes.push(b)
+ installFixture(d);selection=[];refresh()
  return JSON.stringify(doc)
  })
  const sample={schemaVersion:'2.0',document:{importMode:'new'},groups:[{id:'groupA',title:'Extra',boxes:[{id:'sameBox',title:'New box',x:10,y:10,page:1,w:180,h:60,elements:[{id:'sameText',type:'text',text:'Extra formula'}]}]}]}
@@ -44,7 +44,7 @@ try{
  await preview('Fill Empty Space',legacy);await apply()
  assert(await p.evaluate(()=>doc.pages.length===1&&boxes()[1].x>=570&&!alerts.length))
  await init()
- await p.evaluate(()=>{boxes()[0].w=796;refresh()})
+ await p.evaluate(()=>{editFixture(d=>fixtureQueries(d).boxes()[0].w=796);refresh()})
  const full=await p.evaluate(()=>JSON.stringify(doc))
  accept=false
  await preview('Fill Empty Space')

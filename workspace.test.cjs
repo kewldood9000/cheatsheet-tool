@@ -36,14 +36,14 @@ try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPath,'../
    assert.equal(await button.getAttribute('title'),null)
    await button.blur()
  }
- await p.evaluate(()=>{const b=find('overview');window.testLock=b.locked;b.locked=true;choose(b)})
+ await p.evaluate(()=>{const b=find('overview');window.testLock=b.locked;editFixture(d=>fixtureQueries(d).find('overview').locked=true);choose(b)})
  const pack=p.locator('nav [data-cmd="Auto-Pack"]')
  await pack.hover()
  await hint.waitFor({state:'visible'})
  assert.equal(await hint.textContent(),'Select an unlocked object.')
  assert.equal(await pack.getAttribute('title'),null)
  await p.mouse.move(1,1)
- await p.evaluate(()=>{find('overview').locked=window.testLock;choose()})
+ await p.evaluate(()=>{editFixture(d=>fixtureQueries(d).find('overview').locked=window.testLock);choose()})
  const resize=async width=>{await p.setViewportSize({width,height:800});await settle()}
  const commands='Undo|Redo|New|Open|Save|Save As|Import Content|Export Content|Export PDF|Generate AI Prompt|Add page|Add topic|New topic group|Drawing|Copy|Paste|Duplicate|Find and replace|Whitespace|Validate|Preview|Interface size|Help|−|Fit width|+|Formatting|Text and formula sizes|Layout settings|Page setup|Page numbers|Auto-Fit|Auto-Pack|Auto-Fill|Auto-Cram|Fit limits'.split('|')
  for(const scale of [1,1.5,.8]){

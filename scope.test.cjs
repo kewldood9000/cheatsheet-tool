@@ -86,7 +86,7 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  assert.deepEqual(await p.evaluate(()=>files.map(s=>JSON.stringify(JSON.parse(s)))),[expected,expected])
  await p.evaluate(async()=>{
  window.showOpenFilePicker=async()=>[{getFile:async()=>new File([files[0]],'saved.project.json')}]
- doc=fresh();refresh();await actions.Open()
+ installFixture(fresh());refresh();await actions.Open()
  })
  assert.equal(await snapshot(),expected)
  for(const kind of ['Full Project Backup','AI Editable Document','Content Only','Grouped layout (2.0)']){
@@ -97,7 +97,7 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  const data=JSON.parse(fs.readFileSync(await dl.path(),'utf8'))
  if(kind==='Full Project Backup'){
  assert.equal(JSON.stringify(data),expected)
- await p.evaluate(()=>{doc=fresh();refresh()})
+ await p.evaluate(()=>{installFixture(fresh());refresh()})
  await p.locator('#open').setInputFiles({name:'test.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))})
  await p.waitForFunction(()=>boxes().length===32)
  assert.equal(await snapshot(),expected)

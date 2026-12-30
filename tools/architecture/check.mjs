@@ -5,8 +5,8 @@ import { loadParser } from './parser.mjs'
 
 const layers=new Set(['domain','application','infrastructure','presentation','bootstrap'])
 const pureGlobals=new Set(('Array ArrayBuffer BigInt BigInt64Array BigUint64Array Boolean DataView Error EvalError Float32Array Float64Array Int8Array Int16Array Int32Array JSON Map Math Number Object Promise RangeError ReferenceError Reflect RegExp Set String Symbol SyntaxError TypeError Uint8Array Uint8ClampedArray Uint16Array Uint32Array URIError WeakMap WeakSet Infinity NaN undefined structuredClone parseInt parseFloat isFinite isNaN encodeURI encodeURIComponent decodeURI decodeURIComponent').split(' '))
-const uiGlobals=new Set(('document Node NodeFilter Element HTMLElement HTMLInputElement Event CustomEvent MouseEvent KeyboardEvent PointerEvent DOMRect ResizeObserver MutationObserver IntersectionObserver getComputedStyle innerWidth innerHeight devicePixelRatio matchMedia addEventListener removeEventListener requestAnimationFrame cancelAnimationFrame setTimeout clearTimeout console').split(' '))
-const platformGlobals=new Set([...uiGlobals,...('localStorage sessionStorage Blob URL File FileReader FileList Image TextEncoder TextDecoder DOMParser XMLSerializer AbortController performance Date crypto fetch navigator location showOpenFilePicker showSaveFilePicker print setInterval clearInterval').split(' ')])
+const uiGlobals=new Set(('document Node NodeFilter Element HTMLElement HTMLInputElement Event CustomEvent MouseEvent KeyboardEvent PointerEvent DOMRect ResizeObserver MutationObserver IntersectionObserver getComputedStyle innerWidth innerHeight devicePixelRatio matchMedia addEventListener removeEventListener requestAnimationFrame cancelAnimationFrame setTimeout clearTimeout console alert confirm prompt Option getSelection AbortController').split(' '))
+const platformGlobals=new Set([...uiGlobals,...('localStorage sessionStorage Blob URL File FileReader FileList Image TextEncoder TextDecoder DOMParser XMLSerializer AbortController performance Date crypto fetch navigator location showOpenFilePicker showSaveFilePicker print setInterval clearInterval window katex').split(' ')])
 const mutators=new Set(['push','pop','shift','unshift','splice','sort','reverse','fill','copyWithin','set','add','delete','clear'])
 const objectMutators=new Set(['assign','defineProperty','defineProperties','setPrototypeOf','freeze','seal','preventExtensions'])
 const reflectMutators=new Set(['set','defineProperty','deleteProperty','setPrototypeOf','preventExtensions'])
@@ -369,6 +369,12 @@ export function checkProject(root,{localParser=false,completedPhase=0,requireCom
    rootScripts:fs.readdirSync(root,{withFileTypes:true}).filter(e=>e.isFile()&&/\.(js|mjs)$/i.test(e.name)).map(e=>e.name),
    policy,migration,completedPhase,requireComplete})
  const issues=[...architecture.issues,...runtime.issues]
+ // Phase 4 retire the legacy committed binding even while the remaining
+ // classic presentation adapters are registered until Phase 5.
+ for(const {path:file} of migration.legacyRuntimeScripts||[]){
+   const full=path.join(root,file)
+   if(fs.existsSync(full))issues.push(...checkClassicDocumentOwnership(file,fs.readFileSync(full,'utf8'),adapter))
+ }
  for(const pending of migration.pendingIntegrations||[])if(!sources.has(pending.module))issues.push({code:'MISSING_PENDING_SOURCE',file:pending.module,line:0,message:'Registered pending module does not exist.'})
  const entry=policy.moduleEntry,reached=reachableModules(entry,architecture.edges)
  if(!sources.has(entry))issues.push({code:'MISSING_NATIVE_ENTRY',file:String(entry),line:0,message:'Registered native module entry is absent.'})
@@ -382,6 +388,39 @@ export function checkProject(root,{localParser=false,completedPhase=0,requireCom
  if((requireComplete||completedPhase>0)&&adapter.provisional)issues.push({code:'PROVISIONAL_PARSER',file:'tools/architecture/parser.mjs',line:0,message:'Phase acceptance requires the pinned project parser.'})
  return {parser:adapter.name,provisional:adapter.provisional,migratedModules:architecture.modules,dependencyEdges:architecture.edges.length,
    moduleEntry:entry,staticAssets:assets.assets,legacyScripts:runtime.legacyScripts,pendingIntegrations:runtime.pendingIntegrations,bridges:runtime.bridges,issues}
+}
+
+// A narrow syntax guard for the retiring classic presentation chain. It is
+// not a general alias analysis: immutable application snapshots and browser
+// transaction tests enforce the actual boundary, including indirect writes.
+export function checkClassicDocumentOwnership(file,source,adapter){
+ const issues=[],add=(code,p,message)=>issues.push({code,file,line:p.node.loc?.start.line??0,message})
+ let tree
+ try{tree=adapter.parse(source,file)}catch(error){return [{code:'CLASSIC_PARSE_ERROR',file,line:0,message:error.message}]}
+ function committed(node,scope,seen=new Set()){
+   if(!node)return false
+   if(member(node))return committed(node.object,scope,seen)
+   if(node.type==='CallExpression'){
+     if(node.callee.type!=='Identifier'||node.callee.name!=='currentProject')return false
+     const b=scope.getBinding('currentProject');return !b||b.scope.path.isProgram()
+   }
+   if(node.type==='Identifier'){
+     const b=scope.getBinding(node.name)
+     if(b?.path.isVariableDeclarator()&&!seen.has(b)){seen.add(b);return committed(b.path.node.init,b.path.scope,seen)}
+   }
+   return false
+ }
+ function write(p,node){if(committed(node,p.scope))add('COMMITTED_SNAPSHOT_WRITE',p,'Committed document snapshots are read-only; use a private transaction draft.')}
+ adapter.traverse(tree,{
+   Identifier(p){
+     if(p.node.name==='doc'&&(p.isReferencedIdentifier()||p.isBindingIdentifier())&&(!p.scope.getBinding('doc')||p.scope.getBinding('doc').scope.path.isProgram()))add('LEGACY_DOCUMENT_BINDING',p,'The legacy global doc binding has been retired.')
+   },
+   MemberExpression(p){if(memberName(p.node)==='doc'&&['window','globalThis','self'].includes(p.node.object?.name)&&!p.scope.getBinding(p.node.object.name))add('LEGACY_DOCUMENT_BINDING',p,'Do not access a writable global document alias.')},
+   AssignmentExpression(p){write(p,p.node.left)},UpdateExpression(p){write(p,p.node.argument)},
+   UnaryExpression(p){if(p.node.operator==='delete')write(p,p.node.argument)},
+   CallExpression(p){const callee=p.node.callee;if(member(callee)&&mutators.has(memberName(callee)))write(p,callee.object);else if(member(callee)&&callee.object?.name==='Object'&&objectMutators.has(memberName(callee)))write(p,p.node.arguments[0])}
+ })
+ return issues
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(path.resolve(process.argv[1])).href){

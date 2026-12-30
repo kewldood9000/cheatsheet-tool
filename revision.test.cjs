@@ -48,7 +48,7 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  await cmd('Commit revision')
  assert.equal(await p.evaluate(()=>find('eq').data.description),'Edited in export')
  await cmd('Undo')
- await p.evaluate(()=>{doc=fresh();refresh()})
+ await p.evaluate(()=>{installFixture(fresh());refresh()})
  await review(file);await cmd('Restore editable')
  assert.equal(await p.evaluate(()=>find('eq').data.description),'Edited in export')
  await cmd('Generate AI Prompt')
@@ -56,7 +56,7 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  await p.selectOption('[data-key="Study source"]','Generic — Custom Request',{force:true})
  assert.match(await p.inputValue('#prompt'),/Changes.scoped.json/)
  await cmd('Close')
- await p.evaluate(async()=>{await applyImport(parse(JSON.stringify(samples[2])),'New document');setAdjust({text:-2,formula:-2});pack(boxes(),doc.pages);refresh()})
+ await p.evaluate(async()=>{await applyImport(parse(JSON.stringify(samples[2])),'New document');editFixture(d=>{setAdjust({text:-2,formula:-2},false,d);pack(fixtureQueries(d).boxes(),d.pages,true,false,false,d)});refresh()})
  await cmd('Auto-Fill');await cmd('Preview fill')
  console.log(await p.evaluate(()=>[proposal?.adjustments,$('#delta')?.textContent]))
  await cmd('Apply layout')
@@ -68,7 +68,7 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  await cmd('Redo')
  assert(await p.evaluate(()=>adjustment().text>-2))
  await p.evaluate(async()=>{
- doc=fresh()
+ installFixture(fresh())
  const data=copy(samples[2]);data.document.requestedPages=1
  await applyImport(parse(JSON.stringify(data)),'New document')
  })

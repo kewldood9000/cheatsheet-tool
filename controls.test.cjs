@@ -13,8 +13,9 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  const click=name=>p.getByRole('button',{name,exact:true}).click()
  const fill=(name,v)=>p.getByLabel(name,{exact:true}).fill(v)
  const issues=await p.evaluate(()=>{
- doc=fresh();doc.pages.push(page())
- for(let p of doc.pages){let b=box();p.boxes.push(b);b.elements=Object.keys(types).map(element)}
+ const d=fresh();d.pages.push(page())
+ for(let p of d.pages){let b=box();p.boxes.push(b);b.elements=Object.keys(types).map(element)}
+ installFixture(d)
  let issues=[]
  for(let o of boxes()[0].elements){
  choose(o)
@@ -39,7 +40,7 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  assert.equal(await p.evaluate(()=>selected().data.latex),'U=IR')
  await click('Fraction');await fill('Numerator','V');await fill('Denominator','R');await click('Insert')
  assert((await p.evaluate(()=>selected().data.latex)).includes('\\frac{V}{R}'))
- await p.evaluate(()=>{boxes()[1].elements.find(e=>e.data.type==='text').locked=true;actions['Text and formula sizes']()})
+ await p.evaluate(()=>{editFixture(d=>fixtureQueries(d).boxes()[1].elements.find(e=>e.data.type==='text').locked=true);actions['Text and formula sizes']()})
  await fill('Formulas adjustment','3');await click('Apply')
  const sizes=()=>p.evaluate(()=>boxes().map(b=>['formula','text','table'].map(t=>{const e=b.elements.find(e=>e.data.type===t);return printed(e,style(e))[t==='formula'?t:'body']})))
  assert.deepEqual(await sizes(),[[9,6,6],[9,6,6]])

@@ -8,7 +8,7 @@ const p=await b.newPage({viewport:{width:1500,height:900}})
 p.on('pageerror',console.error);p.on('dialog',async d=>{console.log(d.message());await d.dismiss()})
 await loadApp(p)
 await p.evaluate(async raw=>{
- if(raw.legacy)doc.margins=Array(4).fill(.35)
+ if(raw.legacy)editFixture(d=>d.margins=Array(4).fill(.35))
  const data=parse(raw.json)
  if(raw.sample)data.document.requestedPages=3
  await applyImport(data,'New document')
