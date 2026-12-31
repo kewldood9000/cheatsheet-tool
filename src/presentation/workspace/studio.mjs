@@ -1,21 +1,12 @@
+import {possibleImportRepeats} from '../../domain/document/import-preview.mjs'
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createStudio({appPort,automaticPort,dialogsPort,groupsPort,layoutPort,modelPort,paperPort,renderPort,settingsPort,surfacesPort,typographyPort,workspacePort,filesPort,preferencesPort}){
-let fileSaveInProgress=false,fileHandle=null,thumbs=false,proposal,proposalToken,searchTerm=''
+export function createStudio({appPort,automaticPort,dialogsPort,groupsPort,layoutPort,modelPort,paperPort,renderPort,settingsPort,surfacesPort,typographyPort,workspacePort,projectFiles,preferencesPort}){
+let thumbs=false,proposal,proposalToken,searchTerm=''
 async function manualSave(as=false){
- if(fileSaveInProgress){modelPort.notice("A save is already in progress. Save again when it finishes.");return}
- fileSaveInProgress=true
- const {source,token}=modelPort.projectSession.begin('file-save'),serial=JSON.stringify(source,null,2),suggestedName=source.title.replace(/[\\/:*?"<>|]/g,'-')+'.project.json'
- try{
- if(!filesPort.canSave()){appPort.download(suggestedName,serial);modelPort.projectSession.cancel(token);modelPort.notice('Project downloaded');return}
- const handle=(!as&&fileHandle)||await filesPort.savePicker({suggestedName,types:[{description:'Editable project',accept:{'application/json':['.json']}}]})
- if(!modelPort.projectSession.isCurrent(token)){modelPort.projectSession.cancel(token);modelPort.notice('Document changed. Save again.');return}
- modelPort.notice('Saving…')
- const w=await handle.createWritable();await w.write(serial);await w.close()
- if(modelPort.projectSession.isCurrent(token)){fileHandle=handle;modelPort.notice('Saved to file')}
- else modelPort.notice('Saved earlier version; active document has changed')
- modelPort.projectSession.cancel(token)
- }catch(err){const current=modelPort.projectSession.isCurrent(token);modelPort.projectSession.cancel(token);if(current&&err.name!=='AbortError'){modelPort.notice('Save failed');if(confirm('Could not write this file. Download a project copy?'))appPort.download(suggestedName,serial)}}
- finally{fileSaveInProgress=false}
+ const result=await projectFiles.save(as,()=>modelPort.notice('Saving.'))
+ const messages={busy:'A save is already in progress. Save again when it finishes.',downloaded:'Project downloaded',stale:'Document changed. Save again.',saved:'Saved to file','saved-earlier':'Saved earlier version; active document has changed',failed:'Save failed'}
+ if(messages[result.kind])modelPort.notice(messages[result.kind])
+ if(result.kind==='failed'&&confirm('Could not write this file. Download a project copy?'))appPort.download(result.name,result.serial)
 }
 const members=b=>b?.section?modelPort.parent(b).boxes.filter(x=>x.section===b.section):b?[b]:[]
 const sectionKey=(p,name)=>'group:'+p.id+':'+name
@@ -146,16 +137,7 @@ function importSettings(){
 }
 function duplicates(a){
  if(modelPort.$('#incoming')&&(modelPort.$('#incoming').value===''&&(a.document?.importMode==='append')))modelPort.$('#incoming').value=a.document?.title||a.topics[0].title
- const seen=new Set(),matches=[]
- function visit(d,report){
- let value=d.latex||d.text||d.steps?.join(' ')
- if(!value)return
- let key=value.trim().replace(/\s+/g,' ')
- if(report&&seen.has(key))matches.push(value)
- seen.add(key)
- }
- modelPort.boxes().forEach(b=>b.elements.forEach(e=>visit(e.data,false)))
- a.topics.forEach(t=>t.elements.forEach(d=>visit(d,true)))
+ const matches=possibleImportRepeats(modelPort.currentProject(),a)
  return matches.length?'<details class=budget><summary>'+matches.length+' possible repeats · kept on import</summary>'+matches.map(modelPort.esc).join('<br>')+'</details>':''
 }
 function replaceTerms(){
@@ -168,19 +150,16 @@ function replaceTerms(){
  }})
  dialogsPort.modal.close()
 }
-function acceptOpen(token,project,handle=null){
- if(!modelPort.projectSession.isCurrent(token)){modelPort.projectSession.cancel(token);modelPort.notice('Document changed. Open again.');return false}
- modelPort.projectSession.commit(token,project);fileHandle=handle;modelPort.selection=[];appPort.refresh();return true
+function reportOpen(result){
+ if(result.kind==='opened'){modelPort.reportPersistence(result.commit);modelPort.selection=[];appPort.refresh();return true}
+ if(result.kind==='stale')modelPort.notice('Document changed. Open again.')
+ if(result.kind==='fallback')modelPort.$('#open').click()
+ if(result.kind==='failed')alert(result.message)
+ return false
 }
-async function openProject(){
- if(!filesPort.canOpen())return modelPort.$('#open').click()
- const {token}=modelPort.projectSession.begin('file-open')
- try{
- let [handle]=await filesPort.openPicker({types:[{description:'Cheatsheet project',accept:{'application/json':['.json']}}]})
- let a=modelPort.checkProject(JSON.parse(await (await handle.getFile()).text()))
- acceptOpen(token,a,handle)
- }catch(err){modelPort.projectSession.cancel(token);if(err.name!=='AbortError'){if(err.name==='SecurityError')modelPort.$('#open').click();else alert(err.message)}}
-}
+function acceptOpen(token,project){return reportOpen(projectFiles.acceptOpen(token,project))}
+async function openProject(){return reportOpen(await projectFiles.open())}
+async function openSelected(file){return reportOpen(await projectFiles.openSelected(file))}
 function startStudio(){
  dialogsPort.modal.addEventListener("close",()=>{if(!dialogsPort.modal.open)cancelLayoutProposal()})
  appPort.actions['Fix all overflow']=layoutPort.fixAllOverflow
@@ -234,7 +213,7 @@ function startStudio(){
   alignGuide,
   cancelLayoutProposal,
   duplicates,
-  get fileHandle(){return fileHandle},set fileHandle(value){fileHandle=value},
+  clearFileAssociation:projectFiles.clearAssociation,
   importOptions,
   importSettings,
   layoutMetrics,
@@ -242,6 +221,7 @@ function startStudio(){
   miniatures,
   navigate,
   openProject,
+  openSelected,
   get proposal(){return proposal},set proposal(value){proposal=value},
   propose,
   reveal,

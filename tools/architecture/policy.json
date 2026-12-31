@@ -35,6 +35,12 @@
       "presentation": [
         "identifierPattern",
         "isValidId"
+      ],
+      "application": [
+        "check"
+      ],
+      "infrastructure": [
+        "check"
       ]
     },
     "src/domain/document/content.mjs": {
@@ -42,7 +48,8 @@
         "contentTypes",
         "importSchema",
         "validateData",
-        "imported"
+        "imported",
+        "dataFields"
       ]
     },
     "src/domain/document/defaults.mjs": {
@@ -51,10 +58,19 @@
         "page",
         "fresh",
         "box",
-        "element"
+        "element",
+        "styleOptions",
+        "groupDividerDefaults"
       ],
       "application": [
-        "fresh"
+        "fresh",
+        "page"
+      ],
+      "domain": [
+        "page"
+      ],
+      "infrastructure": [
+        "groupDividerDefaults"
       ]
     },
     "src/domain/document/queries.mjs": {
@@ -85,6 +101,20 @@
         "layoutOf",
         "siblings",
         "resolveSelection"
+      ],
+      "application": [
+        "boxes",
+        "find",
+        "locked",
+        "siblings",
+        "safe",
+        "parent"
+      ],
+      "infrastructure": [
+        "safe",
+        "style",
+        "targetCount",
+        "find"
       ]
     },
     "src/domain/document/validation.mjs": {
@@ -123,12 +153,24 @@
         "autoScope",
         "tableChoices",
         "problems"
+      ],
+      "domain": [
+        "place",
+        "anchored",
+        "pinned",
+        "layoutIndex",
+        "layoutKey",
+        "layoutWithout",
+        "fixedGeometry",
+        "autoOptions",
+        "sum"
       ]
     },
     "src/domain/layout/space.mjs": {
       "infrastructure": [
         "layoutPageSpace",
-        "layoutDocumentSpace"
+        "layoutDocumentSpace",
+        "folio"
       ],
       "application": [
         "layoutDrawingObstacles",
@@ -168,7 +210,8 @@
         "adjustment",
         "layoutPrintedPoints",
         "layoutTypeChannels",
-        "fillCeiling"
+        "fillCeiling",
+        "smallestType"
       ],
       "infrastructure": [
         "printedStyle"
@@ -178,7 +221,8 @@
         "layoutTypeChannels",
         "printed",
         "adjustment",
-        "printedStyle"
+        "printedStyle",
+        "smallestType"
       ]
     },
     "src/infrastructure/measurement/browser.mjs": {
@@ -198,11 +242,15 @@
     "src/domain/layout/frame-sizing.mjs": {
       "application": [
         "bounds"
+      ],
+      "infrastructure": [
+        "bounds"
       ]
     },
     "src/domain/document/presets.mjs": {
       "application": [
-        "applyPreset"
+        "applyPreset",
+        "builtInLayoutPresets"
       ],
       "presentation": [
         "applyPreset"
@@ -232,7 +280,8 @@
     "src/domain/document/grouped-codec.mjs": {
       "presentation": [
         "schema2",
-        "validateV2"
+        "validateV2",
+        "exportGrouped"
       ]
     },
     "src/presentation/workspace/compose.mjs": {
@@ -253,6 +302,114 @@
     "src/application/layout/result-memory.mjs": {
       "bootstrap": [
         "createLayoutResultMemory"
+      ]
+    },
+    "src/domain/document/revision.mjs": {
+      "application": [
+        "checkRevision",
+        "documentKey",
+        "revisionKey"
+      ],
+      "presentation": [
+        "checkRevision",
+        "documentKey",
+        "revisionKey"
+      ]
+    },
+    "src/domain/document/editable-codec.mjs": {
+      "presentation": [
+        "exportSheet",
+        "restoreSheet",
+        "fullChanges",
+        "revisionOperations"
+      ]
+    },
+    "src/domain/document/scoped-policy.mjs": {
+      "presentation": [
+        "scopedFields",
+        "permittedAI"
+      ]
+    },
+    "src/application/session/scoped-tickets.mjs": {
+      "bootstrap": [
+        "createScopedTicketRegistry"
+      ]
+    },
+    "src/domain/document/revision-commands.mjs": {
+      "application": [
+        "applyRevisionMutations"
+      ]
+    },
+    "src/domain/document/scoped-commands.mjs": {
+      "application": [
+        "applyScopedMutations"
+      ]
+    },
+    "src/application/layout/candidate-operations.mjs": {
+      "presentation": [
+        "createCandidateLayout"
+      ]
+    },
+    "src/application/exchange/exchange-operations.mjs": {
+      "presentation": [
+        "createExchangeOperations"
+      ]
+    },
+    "src/application/session/project-files.mjs": {
+      "bootstrap": [
+        "createProjectFiles"
+      ]
+    },
+    "src/application/session/preset-operations.mjs": {
+      "bootstrap": [
+        "createPresetOperations"
+      ]
+    },
+    "src/domain/document/import-commands.mjs": {
+      "application": [
+        "prepareLegacyImport",
+        "prepareGroupedImport",
+        "stageSupplement",
+        "reserveSupplement",
+        "assertSupplementPreserved"
+      ]
+    },
+    "src/domain/layout/import-placement.mjs": {
+      "application": [
+        "createImportPlacement",
+        "supplementAreas"
+      ]
+    },
+    "src/application/exchange/import-operations.mjs": {
+      "presentation": [
+        "createImportOperations"
+      ]
+    },
+    "src/domain/document/graph.mjs": {
+      "infrastructure": [
+        "graphExpression"
+      ]
+    },
+    "src/domain/document/import-preview.mjs": {
+      "presentation": [
+        "defaultImportMode",
+        "routeImportPreview",
+        "possibleImportRepeats"
+      ]
+    },
+    "src/domain/layout/warnings.mjs": {
+      "application": [
+        "collectLayoutWarnings"
+      ]
+    },
+    "src/infrastructure/rendering/browser.mjs": {
+      "bootstrap": [
+        "createBrowserRenderer"
+      ]
+    },
+    "src/application/layout/overflow-operations.mjs": {
+      "presentation": [
+        "createOverflowOperations"
       ]
     }
   },

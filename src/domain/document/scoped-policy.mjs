@@ -1,0 +1,43 @@
+import {check,isValidId} from './identity.mjs'
+import {contentDefaults,validateData} from './content.mjs'
+
+// The prompt and response validator use this same operation vocabulary.
+export const scopedFields=Object.freeze({
+ updateElement:Object.freeze(['elementId','changes']),updateTopic:Object.freeze(['topicId','changes']),
+ addElement:Object.freeze(['topicId','element','index?']),replaceContents:Object.freeze(['topicId','elements']),
+ addTopic:Object.freeze(['pageId','topic']),moveTopic:Object.freeze(['topicId','pageId']),moveElement:Object.freeze(['elementId','topicId','index?']),
+ mergeTopic:Object.freeze(['topicId','destinationId']),removeTopic:Object.freeze(['topicId']),removeElement:Object.freeze(['elementId']),
+ updateFormatting:Object.freeze(['targetId','changes']),updateLayout:Object.freeze(['targetId','changes']),tableWidths:Object.freeze(['elementId','widths'])
+})
+export function permittedAI(t){
+ const keys=[]
+ if(t.task==='merge')keys.push('mergeTopic')
+ if(t.task==='move')keys.push('moveTopic')
+ if(t.task==='new')keys.push('addTopic')
+ if(t.task==='organize')keys.push('moveElement',...(t.kind==='document'?['moveTopic','mergeTopic']:[]))
+ if(t.task==='edit'&&t.method!=='Append')keys.push(...(t.method==='Replace contents'?['replaceContents']:['updateElement',...(!t.element?['updateTopic']:[])]))
+ if(t.task==='edit'&&!t.element&&t.method!=='Replace contents')keys.push('addElement')
+ if(t.remove&&(!t.method||t.method==='Edit in place'))keys.push('removeElement',...(['document','page'].includes(t.kind)?['removeTopic']:[]))
+ if(t.format)keys.push('updateFormatting','updateLayout',...(!t.element||t.element==='table'?['tableWidths']:[]))
+ return keys
+}
+export function exactFields(v,names,where){
+ check(v&&typeof v==='object'&&!Array.isArray(v),'Expected object for '+where)
+ const fields=names.map(n=>n.replace(/\?$/,''))
+ for(const k of Object.keys(v))check(fields.includes(k),'Unsupported '+where+' field '+k)
+ for(const k of names)if(!k.endsWith('?'))check(Object.hasOwn(v,k),'Missing '+where+' field '+k)
+}
+export function nativeData(d){
+ validateData(d)
+ if(d.type==='table'){
+  const count=d.headers?.length||d.rows[0]?.length
+  check(count&&d.rows.every(r=>r.length===count)&&(!d.widths?.length||d.widths.length===count&&d.widths.every(v=>v>=0)&&d.widths.reduce((x,y)=>x+y,0)<=100.01),'Use rectangular table rows and valid column percentages.')
+ }
+ if(['image','diagram'].includes(d.type))check(d.src,'Supply actual embedded image data.')
+ if(d.type==='formula')check(d.latex.trim(),'An equation cannot be empty.')
+}
+export function validateNew(d){
+ nativeData(d)
+ exactFields(d,['type','id','name?',...Object.keys(contentDefaults(d.type)).map(k=>k+'?')],'new element')
+ check(typeof d.id==='string'&&isValidId(d.id),'Give each added element a unique ID.')
+}

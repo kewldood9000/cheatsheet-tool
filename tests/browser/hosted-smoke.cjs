@@ -80,6 +80,11 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
    for(const file of ['application/session/document-store','application/session/open-session','infrastructure/storage/browser-project','presentation/document/document-view','domain/document/presets'])assert.ok(moduleResponses.has('/cheatsheet-tool/src/'+file+'.mjs'),file+' is integrated')
    for(const file of ['layout/policy','layout/space','layout/contract','layout/context','layout/engine','layout/pack','layout/cram','layout/fill','layout/fit','layout/type-plan','layout/repair','layout/frame-sizing','typography/points'])assert.ok(moduleResponses.has('/cheatsheet-tool/src/domain/'+file+'.mjs'),file+' is integrated')
    assert.ok(moduleResponses.has('/cheatsheet-tool/src/infrastructure/measurement/browser.mjs'))
+   for(const file of ['domain/document/revision','domain/document/editable-codec','domain/document/scoped-policy','application/session/scoped-tickets'])assert.ok(moduleResponses.has('/cheatsheet-tool/src/'+file+'.mjs'),file+' is integrated')
+   for(const file of ['domain/document/revision-commands','domain/document/scoped-commands','application/layout/candidate-operations','application/exchange/exchange-operations'])assert.ok(moduleResponses.has('/cheatsheet-tool/src/'+file+'.mjs'),file+' is integrated')
+   for(const file of ['application/session/project-files','application/session/preset-operations'])assert.ok(moduleResponses.has('/cheatsheet-tool/src/'+file+'.mjs'),file+' is integrated')
+   for(const file of ['domain/document/import-commands','domain/layout/import-placement','application/exchange/import-operations'])assert.ok(moduleResponses.has('/cheatsheet-tool/src/'+file+'.mjs'),file+' is integrated')
+   for(const file of ['domain/document/graph','domain/document/import-preview','domain/layout/warnings','infrastructure/rendering/browser','application/layout/overflow-operations'])assert.ok(moduleResponses.has('/cheatsheet-tool/src/'+file+'.mjs'),file+' is integrated')
    assert.deepEqual(errors,[])
    for(const file of ['AGENTS.md','package.json','tests/fixtures/legacy-rectangles.cjs','tools/architecture/check.mjs','tests/browser/fixture.js','__fixture.html','__fixture.js','__fixture-native.mjs','layout-core.js','auto-pack.js','auto-cram.js','auto-fill.js','auto-fit.js']){
      const r=await fetch(host.origin+'/cheatsheet-tool/'+file)

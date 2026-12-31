@@ -1,34 +1,10 @@
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createAutomatic({appPort,dialogsPort,layoutPort,modelPort,renderPort,revisionsPort,studioPort,timerPort,resultMemory}){
-// Workspace layout orchestration. Search receives an isolated candidate project.
+export function createAutomatic({appPort,dialogsPort,layoutPort,modelPort,renderPort,revisionsPort,studioPort,timerPort,resultMemory,candidateLayout}){
+// The presentation schedules preview work and renders results; application
+// validation/document candidate orchestration is shared with revisions.
+const {documentLayoutCandidate}=candidateLayout
 function validateAutomatic(scope,mode,opts,contract,beforeWarnings=[],project=modelPort.currentProject()){
- const {find,siblings}=modelPort.projectQueries(project)
- if(contract)contract.assert(project)
- const warnings=layoutPort.validate(project)
- const known=new Set(beforeWarnings.map(w=>JSON.stringify(w)))
- const failures=mode==='fit'?[]:layoutPort.problems(scope,warnings)
- // A neighbor can own the collision warning even if the selected topic
- // caused it. Do not allow any new warning outside the authorized scope.
- for(const w of warnings)if(!known.has(JSON.stringify(w)))failures.push(w)
- for(const t of scope.roots)if(mode!=='fit'&&!t.boxes){
- const moved=find(t.id)
- if(siblings(moved).some(u=>u!==moved&&layoutPort.hit(moved,u)))failures.push([t.id,'Overlap'])
- }
- modelPort.check(!failures.length,'Cannot apply this layout: '+failures[0]?.[1]+'. Check available space and locked content.')
- if(mode==='cram')modelPort.check([...layoutPort.layoutIndex(project)].every(([id,r])=>!scope.idsInScope.has(id)||layoutPort.layoutTypeChannels(r,project).every(ch=>ch.points>=opts.minimum-.001)),'The rendered type would fall below the selected minimum.')
- return warnings
-}
-// Build on an explicit project, including revision candidates. A revision
-// reflow is part of its enclosing transaction, not an independent undo entry.
-function documentLayoutCandidate(project,mode,options={}){
- const warnings=renderPort.withRenderedCandidate(project,()=>layoutPort.validate(project)),draft=modelPort.copy(project)
- const opts={...layoutPort.autoOptions(draft),...options},scope=layoutPort.autoScope('document',[],draft)
- if(mode==='cram'){opts.minimum=Math.max(opts.minimum,draft.style.minimum);if(opts.shrink===false)opts.text=opts.formula=false}
- const contract=layoutPort.layoutContract(project,scope,mode,opts)
- const run=layoutPort.searchLayout(scope,mode,opts,warnings,draft)
- while(!run.next().done){}
- renderPort.withRenderedCandidate(draft,()=>validateAutomatic(scope,mode,opts,contract,warnings,draft))
- return draft
+ return candidateLayout.validateAutomatic(scope,mode,opts,contract,beforeWarnings,project)
 }
 function runDocumentTool(mode,options={}){
  const {source,token}=modelPort.projectSession.begin('layout')

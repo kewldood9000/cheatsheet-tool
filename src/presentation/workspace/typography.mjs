@@ -20,7 +20,7 @@ function setAdjust(a,includeLocked=false,project=modelPort.currentProject()){
 }
 // The stored project style is always the baseline. Apply point offsets once at render time.
 function smallestType(e,project=modelPort.currentProject()){
- return Math.min(Infinity,...layoutPort.layoutTypeChannels({o:e,s:modelPort.style(e,project),kind:'element'},project).map(ch=>ch.points))
+ return layoutPort.smallestType(e,project)
 }
 function remeasureAll(project=modelPort.currentProject()){
  const {boxes,locked}=modelPort.projectQueries(project)

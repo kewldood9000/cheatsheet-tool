@@ -1,6 +1,8 @@
+import {exportGrouped} from '../../domain/document/grouped-codec.mjs'
+import {groupDividerDefaults} from '../../domain/document/defaults.mjs'
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createGroups({appPort,dialogsPort,layoutPort,modelPort,renderPort,revisionsPort,studioPort}){
-const groupDefaults={visible:true,weight:3,color:'#223e56',outline:false,offset:0,inset:0}
+export function createGroups({appPort,dialogsPort,layoutPort,modelPort,studioPort}){
+const groupExport=()=>exportGrouped(modelPort.currentProject(),modelPort.uid)
 const engineeringExample={schemaVersion:'2.0',document:{title:'Operational amplifiers',subject:'Circuits',requestedPages:1,importMode:'new',width:8.5,height:11,margins:[.1,.1,.1,.1],layout:{columnGap:0}},
  groups:[{id:'amplifiers',title:'Op-Amps',reference:'A',order:1,preferredPage:1,divider:{visible:true,weight:4,color:'#24566b',outline:true},boxes:[
  {id:'overview',label:'A',title:'Op-Amps',foundation:true,page:1,x:12,y:12,w:440,h:175,style:{border:1,padding:4},elements:[
@@ -13,157 +15,12 @@ const engineeringExample={schemaVersion:'2.0',document:{title:'Operational ampli
 function groupPrompt(){
  return 'Use schemaVersion "2.0". Use complete groups with nested boxes and elements, never a topics array for version 2.0. Legacy 1.0 topics still import. Structure: groups → boxes → elements. All IDs are unique stable strings, independent of visible reference and label. Place the foundation first, followed by related boxes in reading order. Use group.order for topic order and preferredPage as a preference. Omit geometry for flexible Auto-Pack and avoid locks unless placement must stay fixed. Manual overlap is allowed by default. Auto-Pack searches for a collision-free layout without reducing font sizes. Use at most one foundation:true per group. Use document.importMode "new" for this initial sheet. Document width, height and margins [top,right,bottom,left] in inches. Pages are 1-based. Geometry x,y,w,h in CSS px (96/in), top-left relative to paper for boxes and inner padded area for elements. Omit geometry for automatic packing. Use manual:true to preserve a layout in automatic passes, positionLock and sizeLock to protect geometry. Divider weight, inset and vertical offset in px. Style body, formula and heading in pt. style.align: left, center or right. Border, padding, cell and spacing in px. Set layout.inside to 0 for automatic or 1–3 for internal columns. Use columns=0 for automatic page columns. For example, a table and procedure can share a row. Give formulas sufficient width. Table widths are percentages. Images require embedded base64 data URIs. Preserve explicit breaks with LaTeX aligned environments. Use main or supporting role for formula prominence. Equations never auto-wrap. Use intentional aligned LaTeX for multiline equations. Table headers may be omitted, widths are percentages, title and example optional. Graph curves use explicit multiplication and x. Use the exact properties and required lists in this JSON Schema.\n'+JSON.stringify(modelPort.schema2())
 }
-function extractGeometry(o){
- const out={}
- for(const k of ['x','y','w','h','manual','locked','positionLock','sizeLock','style'])if(o[k]!==undefined)out[k]=o[k]
- return out
-}
-function groupExport(){
- const groups=modelPort.copy(modelPort.currentProject().groups||[]).map(g=>({...g,boxes:[]}))
- const used=new Set([...modelPort.objects().map(o=>o.id),...groups.map(g=>g.id)])
- for(const b of modelPort.boxes()){
- let g=groups.find(g=>g.id===b.groupId)
- if(!g){
- let id=('g_'+b.id).slice(0,100)
- while(used.has(id))id=modelPort.uid()
- used.add(id);g={id,title:b.section||b.title,boxes:[]};groups.push(g)
- }
- g.boxes.push({...extractGeometry(b),id:b.id,title:b.title,label:b.label,foundation:!!b.foundation,page:modelPort.currentProject().pages.indexOf(modelPort.parent(b))+1,resize:b.resize,layout:b.layout,
- elements:b.elements.map(e=>({...extractGeometry(e),id:e.id,...revisionsPort.dataFields(e.data),vertical:e.vertical,...(e.data.type==='formula'?{role:e.role,boxed:e.boxed}:{})}))})
- }
- return modelPort.validateV2(JSON.parse(JSON.stringify({schemaVersion:'2.0',document:{title:modelPort.currentProject().title,subject:modelPort.currentProject().subject,requestedPages:modelPort.targetCount(),width:modelPort.currentProject().width,height:modelPort.currentProject().height,margins:modelPort.currentProject().margins,importMode:'new',style:modelPort.currentProject().style,layout:modelPort.currentProject().layout,adjustments:layoutPort.adjustment()},groups})))
-}
-function setGeometry(o,input,existing){
- for(const k of ['x','y','w','h','manual','locked','positionLock','sizeLock','vertical','boxed','role','foundation','resize','label']){
- if(input[k]===undefined)continue
- if(existing&&(['x','y'].includes(k)&&o.positionLock||['w','h'].includes(k)&&o.sizeLock))modelPort.check(input[k]===o[k],'Locked geometry '+o.id)
- o[k]=input[k]
- }
- if(input.style)Object.assign(o.style,input.style)
- if(input.layout)o.layout={...o.layout,...input.layout}
-}
-async function importGroups(a,mode,project){
- modelPort.validateV2(a)
- modelPort.check(['New document','Append','Update by ID'].includes(mode),'Choose New document, Append or Update by ID for groups.')
- const v=a.document||{},update=mode==='Update by ID'
- if(mode==='New document'){
- project=modelPort.fresh()
- for(const k of ['title','subject','width','height','margins','layout','adjustments'])if(v[k]!==undefined)project[k]=modelPort.copy(v[k])
- Object.assign(project.style,v.style)
- project.pages=Array.from({length:v.requestedPages||1},modelPort.page)
- }
- const {objects,find,parent,locked,siblings,safe,style}=modelPort.projectQueries(project)
- project.groups??=[]
- const freshBoxes=[],newElements=[],reserved=new Set([...objects(),...project.groups].map(o=>o.id))
- function reserve(id){modelPort.check(!reserved.has(id),'ID already in use or wrong parent: '+id);reserved.add(id)}
- const getPage=n=>{
- if(n>project.pages.length)project.targetPages??=project.pages.length
- while(n>project.pages.length)project.pages.push(modelPort.page())
- return project.pages[n-1]
- }
- for(const {boxes:list,...spec} of [...a.groups].sort((a,b)=>(a.order||0)-(b.order||0))){
- let g=update&&project.groups.find(t=>t.id===spec.id)
- if(!g){reserve(spec.id);g=modelPort.copy(spec);project.groups.push(g)}
- else{const divider={...g.divider,...spec.divider},layout={...g.layout,...spec.layout};Object.assign(g,spec,{divider,layout})}
- for(const input of list){
- let b=update&&find(input.id),existing=!!b
- if(b?.elements&&!b.groupId&&spec.id===('g_'+b.id).slice(0,100))b.groupId=spec.id
- if(b){
- modelPort.check(b.elements&&b.groupId===g.id&&!locked(b),'Wrong group or locked box '+input.id)
- if(input.page&&parent(b)!==getPage(input.page)){
- modelPort.check(!b.positionLock,'Page locked '+b.id);siblings(b).splice(siblings(b).indexOf(b),1);getPage(input.page).boxes.push(b)
- }
- }else{
- reserve(input.id)
- b={...modelPort.box(),id:input.id,groupId:g.id}
- getPage(input.page||g.preferredPage||1).boxes.push(b)
- freshBoxes.push([b,input])
- }
- b.title=input.title;setGeometry(b,input,existing)
- for(const d of input.elements){
- let e=update&&find(d.id)
- if(e){
- modelPort.check(e.data?.type===d.type&&parent(e)===b&&!locked(e),'Wrong parent, type or locked element '+d.id)
- Object.assign(e.data,revisionsPort.dataFields(d));setGeometry(e,d,true)
- }else{
- reserve(d.id)
- e={...modelPort.element(d.type),id:d.id,data:modelPort.imported({...revisionsPort.dataFields(d),id:d.id})}
- setGeometry(e,d,false);b.elements.push(e);newElements.push([b,e,d])
- }
- }
- }
- }
- modelPort.checkProject(project)
- await appPort.readyCandidate(project)
- const added=new Set(freshBoxes.map(([b])=>b))
- for(const [b,input] of freshBoxes)if(!input.w)b.w=Math.min(safe(parent(b)).w,layoutPort.columnWidth(b,parent(b),project))
- const waiting=new Set(newElements.map(([,e])=>e))
- for(const [b,e,d] of newElements.sort((a,b)=>Number(b[2].x!=null&&b[2].y!=null)-Number(a[2].x!=null&&a[2].y!=null))){
- const r=layoutPort.room(b,project),s=style(b),occupied=b.elements.filter(t=>!waiting.has(t))
- if(d.w===undefined)e.w=Math.max(1,r.w-e.x)
- if(d.h===undefined)e.h=layoutPort.measure(e,style(e),project).h
- if(d.x===undefined||d.y===undefined){
- let loc=layoutPort.place(e,{x:e.x,y:e.y,w:r.w-e.x,h:1e6},occupied,s.spacing)
- if(loc){e.x=d.x??loc.x;e.y=d.y??loc.y}
- else e.y=d.y??Math.max(0,...occupied.map(t=>t.y+t.h+s.spacing))
- }
- waiting.delete(e)
- }
- for(const [b,input] of freshBoxes){
- if(!b.locked&&!layoutPort.fixedGeometry(b)&&input.w===undefined&&input.h===undefined&&input.elements.every(d=>d.x===undefined&&d.y===undefined&&d.w===undefined&&d.h===undefined&&!d.locked&&!layoutPort.fixedGeometry(d)))layoutPort.fit(b,'pack',false,b.w,undefined,project)
- if(input.h===undefined)b.h=layoutPort.room(b,project).extra+Math.max(4,...b.elements.map(e=>e.y+e.h))
- }
- for(const [b,input] of freshBoxes.sort((a,b)=>Number(b[1].x!=null&&b[1].y!=null)-Number(a[1].x!=null&&a[1].y!=null))){
- let p=parent(b)
- if(input.x===undefined||input.y===undefined){
- let loc
- for(const dest of input.page?[p]:[p,...project.pages.filter(q=>q!==p)]){
- const a=safe(dest),x=input.x??a.x,y=input.y??a.y
- loc=layoutPort.place(b,{x,y,w:a.w+a.x-x,h:a.h+a.y-y},layoutPort.layoutPageObstacles(dest,dest.boxes.filter(t=>!added.has(t)),project),style(b).gap)
- if(loc){if(dest!==p){p.boxes.splice(p.boxes.indexOf(b),1);dest.boxes.push(b)}break}
- }
- if(!loc&&!input.page&&b.h<=safe(p).h&&b.w<=safe(p).w){
- project.targetPages??=project.pages.length;const dest=modelPort.page();project.pages.push(dest);p.boxes.splice(p.boxes.indexOf(b),1);dest.boxes.push(b);p=dest
- }
- b.x=input.x??loc?.x??safe(p).x;b.y=input.y??loc?.y??safe(p).y
- }
- added.delete(b)
- }
- modelPort.checkProject(project)
- return project
-}
-
-function drawGroups(project=modelPort.currentProject()){
- for(const p of project.pages)for(const g of project.groups||[]){
- const members=p.boxes.filter(b=>b.groupId===g.id)
- if(!members.length)continue
- const r=layoutPort.bounds(members),d={...groupDefaults,...g.divider}
- function line(x,y,w,h,outline){
- const n=document.createElement('div');n.className='groupLine'
- n.style.cssText=renderPort.pos({x,y,w,h})
- if(outline)n.style.border=d.weight+'px solid '+d.color
- else n.style.background=d.color
- renderPort.node(p).append(n)
- }
- if(d.visible){
- // Draw only across occupied top edges, never through a neighboring group.
- for(const b of members){
- let spans=[[b.x,b.x+b.w]]
- for(const t of members.filter(t=>t!==b&&t.y<b.y&&t.y+t.h>=b.y-.5)){
- spans=spans.flatMap(([x,u])=>[[x,Math.min(u,t.x)],[Math.max(x,t.x+t.w),u]]).filter(([x,u])=>u>x)
- }
- for(const [x,u] of spans)if(u-x>d.inset*2)line(x+d.inset,b.y+d.offset,u-x-2*d.inset,d.weight,false)
- }
- }
- if(d.outline)line(r.x,r.y,r.w,r.h,true)
- }
-}
 function groupTools(b){
  const g=modelPort.groupFor(b)
  return '<div class=groupTools>'+appPort.btn('Box settings')+(g?appPort.btn('Edit group')+appPort.btn('Select group')+appPort.btn('Add sub-box'):'')+'</div>'
 }
 function editGroup(create){
- const b=modelPort.currentBox(),g=create?null:modelPort.groupFor(b),d={...groupDefaults,...g?.divider}
+ const b=modelPort.currentBox(),g=create?null:modelPort.groupFor(b),d={...groupDividerDefaults,...g?.divider}
  const selectedBoxes=modelPort.selection.map(modelPort.find).filter(o=>o?.elements&&!modelPort.locked(o))
  dialogsPort.show(create?'New topic group':'Edit topic group',appPort.field('Title',g?.title||b?.title||'New group','title')+appPort.field('Reference',g?.reference||'','reference')+appPort.field('Order',g?.order??(modelPort.currentProject().groups||[]).length+1,'order')+appPort.field('Internal columns',g?.layout?.inside||0,'inside',[0,1,2,3])+
  '<h3>Boundaries</h3>'+appPort.field('Show divider',d.visible,'visible')+appPort.field('Outer border',d.outline,'outline')+appPort.field('Thickness (px)',d.weight,'weight')+appPort.field('Color',d.color,'color')+appPort.field('Vertical offset (px)',d.offset,'offset')+appPort.field('Inset each side (px)',d.inset,'inset')+
@@ -208,12 +65,10 @@ function groupTree(p,branch,row){
  }).join('')
 }
  return Object.freeze({
-  drawGroups,
   engineeringExample,
   groupExport,
   groupPrompt,
   groupTools,
-  groupTree,
-  importGroups
+  groupTree
  })
 }

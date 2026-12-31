@@ -1,6 +1,8 @@
-import {importSchema,validateData} from './content.mjs'
+import {importSchema,validateData,dataFields} from './content.mjs'
 import {identifierPattern,check} from './identity.mjs'
 import {baseStyle} from './defaults.mjs'
+import {boxes,objects,parent,targetCount} from './queries.mjs'
+import {adjustment} from '../typography/points.mjs'
 
 export function schema2(){
  const old=importSchema(),num={type:'number'},positive={type:'number',exclusiveMinimum:0},str={type:'string'},bool={type:'boolean'},integer={type:'integer',minimum:1,maximum:100}
@@ -48,4 +50,27 @@ export function validateV2(a){
  }
  visit(a,schema,'document')
  return a
+}
+
+// Native project to grouped exchange DTO. Synthetic group IDs do not modify
+// the project; the injected ID source handles collisions exactly as before.
+function extractGeometry(o){
+ const out={}
+ for(const k of ['x','y','w','h','manual','locked','positionLock','sizeLock','style'])if(o[k]!==undefined)out[k]=o[k]
+ return out
+}
+export function exportGrouped(project,uid){
+ const groups=structuredClone(project.groups||[]).map(g=>({...g,boxes:[]}))
+ const used=new Set([...objects(project).map(o=>o.id),...groups.map(g=>g.id)])
+ for(const b of boxes(project)){
+  let g=groups.find(g=>g.id===b.groupId)
+  if(!g){
+   let id=('g_'+b.id).slice(0,100)
+   while(used.has(id))id=uid()
+   used.add(id);g={id,title:b.section||b.title,boxes:[]};groups.push(g)
+  }
+  g.boxes.push({...extractGeometry(b),id:b.id,title:b.title,label:b.label,foundation:!!b.foundation,page:project.pages.indexOf(parent(project,b))+1,resize:b.resize,layout:b.layout,
+   elements:b.elements.map(e=>({...extractGeometry(e),id:e.id,...dataFields(e.data),vertical:e.vertical,...(e.data.type==='formula'?{role:e.role,boxed:e.boxed}:{})}))})
+ }
+ return validateV2(JSON.parse(JSON.stringify({schemaVersion:'2.0',document:{title:project.title,subject:project.subject,requestedPages:targetCount(project),width:project.width,height:project.height,margins:project.margins,importMode:'new',style:project.style,layout:project.layout,adjustments:adjustment(project)},groups})))
 }

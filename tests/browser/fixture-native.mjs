@@ -1,4 +1,5 @@
 import {createBrowserMeasurements,createLayoutMeasurements,layoutMeasurementKey,layoutRenderedRects} from './src/infrastructure/measurement/browser.mjs'
+import {createBrowserRenderer} from './src/infrastructure/rendering/browser.mjs'
 import {openDocumentSession} from './src/application/session/open-session.mjs'
 import {createBrowserProjectStorage,browserDocumentId} from './src/infrastructure/storage/browser-project.mjs'
 import {createDocumentView} from './src/presentation/document/document-view.mjs'
@@ -6,6 +7,9 @@ import {createBrowserWorkspacePorts} from './src/infrastructure/browser/workspac
 import {createLayoutOperations} from './src/application/layout/workspace-operations.mjs'
 import {createLayoutResultMemory} from './src/application/layout/result-memory.mjs'
 import {createWorkspace} from './src/presentation/workspace/compose.mjs'
+import {createScopedTicketRegistry} from './src/application/session/scoped-tickets.mjs'
+import {createProjectFiles} from './src/application/session/project-files.mjs'
+import {createPresetOperations} from './src/application/session/preset-operations.mjs'
 
 const projectStorage=createBrowserProjectStorage()
 const {session,recoveryFailed}=openDocumentSession({uid:browserDocumentId,storage:projectStorage})
@@ -14,7 +18,11 @@ let measurementFactory=createLayoutMeasurements
 let readiness=(_project,rendered)=>rendered
 const layoutApi=createLayoutOperations({createBrowserMeasurements,createLayoutMeasurements:(...args)=>measurementFactory(...args),layoutMeasurementKey,layoutRenderedRects})
 const resultMemory=createLayoutResultMemory()
-const workspace=createWorkspace({session,recoveryFailed,documentView,layoutApi,...createBrowserWorkspacePorts(),resultMemory,candidateReadiness:(...args)=>readiness(...args)})
+const browserPorts=createBrowserWorkspacePorts()
+const projectFiles=createProjectFiles({session,files:browserPorts.projectFilePort})
+const presetOperations=createPresetOperations({storage:browserPorts.preferencesPort,writeDefaultPreset:projectStorage.writeDefaultPreset})
+const ticketRegistry=createScopedTicketRegistry({snapshot:session.snapshot,generation:()=>session.history().generation,tabStorage:browserPorts.tabPort,randomBytes:browserPorts.randomPort.bytes})
+const workspace=createWorkspace({session,recoveryFailed,documentView,layoutApi,createBrowserRenderer,...browserPorts,ticketRegistry,projectFiles,presetOperations,resultMemory,candidateReadiness:(...args)=>readiness(...args)})
 
 
  // The fixture page mounts the same checked-in feature factories as the
@@ -128,7 +136,7 @@ const workspace=createWorkspace({session,recoveryFailed,documentView,layoutApi,.
  expose("projectSession",()=>workspace.model.projectSession)
  expose("readyCandidate",()=>workspace.app.readyCandidate)
  expose("openProject",()=>workspace.studio.openProject)
- expose("fileHandle",()=>workspace.studio.fileHandle)
+ expose("fileHandle",()=>projectFiles.currentAssociation())
  expose("manualSave",()=>workspace.studio.manualSave)
  expose("edit",()=>workspace.app.edit)
  expose("cancelLiveEdit",()=>workspace.app.cancelLiveEdit)

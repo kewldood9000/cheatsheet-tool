@@ -1,5 +1,5 @@
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createSettings({appPort,dialogsPort,layoutPort,modelPort,paperPort,studioPort,preferencesPort}){
+export function createSettings({appPort,dialogsPort,layoutPort,modelPort,paperPort,studioPort,presetOperations}){
 const papers={Letter:[8.5,11],Legal:[8.5,14],A4:[210/25.4,297/25.4],A3:[297/25.4,420/25.4]}
 function setup(reset=false){
  const m=reset?modelPort.fresh().margins:modelPort.currentProject().margins
@@ -27,16 +27,7 @@ appPort.actions['Apply page setup']=()=>{
  dialogsPort.modal.close()
 }
 const modes=['Readable','Balanced','Dense','Maximum Density','Manual']
-const builtins={'Readable Notes':[1,10,11],'Standard Reference':[2,8,9],'Engineering Cheatsheet':[3,6,7],'High Density':[4,5.5,6]}
-function presetList(){
- const list=new Map()
- for(const [name,[columns,body,formula]] of Object.entries(builtins)){
- const dense=columns===4
- list.set(name,{layout:{...modelPort.layoutDefaults,columns,...(dense?{columnGap:0,density:'Compact'}:{})},mode:'Balanced',style:{...modelPort.base,body,formula,minimum:Math.min(body,6),heading:Math.max(body+1,8),...(dense?{spacing:2,gap:3,padding:2}:{})}})
- }
- try{for(const key of preferencesPort.keys())if(key.startsWith('layout/'))list.set('Saved · '+key.slice(7),JSON.parse(preferencesPort.getItem(key)))}catch{}
- return list
-}
+const presetList=presetOperations.layoutPresets
 function presetField(start='Current settings'){
  return appPort.field('Layout preset',start,'layoutPreset',[start,...presetList().keys()])
 }
@@ -89,8 +80,8 @@ function settings(config={style:modelPort.currentProject().style,layout:modelPor
  }
  for(let [cmd,fn] of Object.entries({
  'Review settings':cfg=>{const v=dialogsPort.values(),{draft,token}=modelPort.projectSession.begin('layout');try{modelPort.setPreset(draft,cfg);layoutPort.pack(modelPort.projectQueries(draft).boxes(),draft.pages,true,false,true,draft);studioPort.propose(draft,{grid:v.grid,snap:v.snap,sensitivity:+v.sensitivity},null,token)}catch(error){modelPort.projectSession.cancel(token);alert(error.message)}},
- 'Save Layout Preset':cfg=>{preset('layout',cfg);settings(cfg)},
- 'Set as Default':cfg=>{preferencesPort.setItem('defaultLayout',JSON.stringify(cfg));modelPort.$('#layoutStatus').textContent='Default saved for new projects.'},
+ 'Save Layout Preset':cfg=>{dialogsPort.preset('layout',cfg);settings(cfg)},
+ 'Set as Default':cfg=>{presetOperations.saveDefault(cfg);modelPort.$('#layoutStatus').textContent='Default saved for new projects.'},
  'Reset Defaults':()=>settings({layout:{...modelPort.layoutDefaults},mode:'Balanced',style:{...modelPort.base}})
  }))appPort.actions[cmd]=()=>{try{fn(read())}catch(e){alert(e.message)}}
 }

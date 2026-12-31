@@ -1,32 +1,6 @@
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
 export function createWriting({appPort,controlsPort,dialogsPort,layoutPort,modelPort,renderPort}){
 const tags=['b','i','u','s','sub','sup','mark']
-function rich(v){return renderRich(v,false)}
-function renderRich(v,editable){
- // Only paired markup is formatting. Standalone units such as [s] are literal.
- const parts=String(v??'').split(/(\$[^$\n]+\$|\[\/?(?:b|i|u|s|sub|sup|mark)\])/g)
- const stack=[]
- for(let i=1;i<parts.length;i+=2){
- const token=parts[i]
- if(token.startsWith('$')){
- const source=token.slice(1,-1)
- parts[i]=editable?'<span contenteditable=false data-equation="'+modelPort.esc(source)+'">'+renderPort.math(source)+'</span>':renderPort.math(source)
- }else if(token[1]!=='/')stack.push(i)
- else if(parts[stack.at(-1)]==='['+token.slice(2)){
- const start=stack.pop(),tag=token.slice(2,-1)
- parts[start]='<'+tag+'>'
- parts[i]='</'+tag+'>'
- }
- }
- return parts.map((part,i)=>i%2?part:renderPort.markdownRich(part)).join('')
-}
-function frameCSS(e){
- const f=e.frame
- if(!f)return ''
- const color=x=>/^#[0-9a-f]{6}$/i.test(x)?x:'#000000'
- let side=['top','bottom','right','left'].includes(f.side)?'-'+f.side:''
- return 'padding:'+Math.max(0,+f.pad||0)+'px;background:'+(f.fill?color(f.fill):'transparent')+';border'+side+':'+(+f.weight||1)+'px '+(['solid','dotted','dashed','double'].includes(f.line)?f.line:'solid')+' '+color(f.color)+';'
-}
 function frameControls(o){
  let f=o.frame||{side:'all',weight:1,line:'solid',color:'#111111',pad:2}
  return '<div class=row>'+appPort.btn(o.frame?'Remove border':'▣ Border','Frame')+(o.data.type==='formula'?appPort.btn(o.boxed?'Unbox equation':'Box equation','Box math'):'')+'</div>'+(o.frame?'<details open id=frame><summary>Border & fill</summary>'+appPort.field('Placement',f.side,'side',['all','top','bottom','left','right'])+appPort.field('Stroke width',f.weight,'weight')+appPort.field('Line',f.line,'line',['solid','dotted','dashed','double'])+appPort.field('Padding',f.pad,'pad')+'<label>Stroke<input type=color value="'+modelPort.esc(f.color)+'" data-key=color></label><label>Fill<input type=color value="'+modelPort.esc(f.fill||'#ffffff')+'" data-key=fill></label>'+appPort.btn('Transparent','Clear fill')+'</details>':'')
@@ -66,7 +40,7 @@ function serializeRich(root){
  return Array.from(root.childNodes,convert).join('')
 }
 function editableHTML(raw){
- return renderRich(raw,true)
+ return renderPort.renderRich(raw,true)
 }
 function writingTools(o){
  if(modelPort.locked(o))return
@@ -180,11 +154,9 @@ function openInline(o){
 }
  return Object.freeze({
   doublePress,
-  frameCSS,
   frameControls,
   openInline,
   remeasure,
-  rich,
   writingTools
  })
 }

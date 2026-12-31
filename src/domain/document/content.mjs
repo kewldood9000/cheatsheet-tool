@@ -10,6 +10,10 @@ const types={
  warning:{text:'Common mistake'},condition:{text:'Applies when…'},variables:{definitions:['$F_s$: sampling frequency']},subheading:{text:'Section'},divider:{}}
 export function contentTypes(){return structuredClone(types)}
 export function contentDefaults(type){return structuredClone(types[type])}
+export function dataFields(d){
+ check(d&&Object.hasOwn(types,d.type),'Unknown element type')
+ return Object.fromEntries(['type','name',...Object.keys(types[d.type])].filter(k=>Object.hasOwn(d,k)).map(k=>[k,d[k]]))
+}
 const requiredFields=['latex','steps','text','definitions','rows','problem','src']
 export function importSchema(){
  const id={type:'string',pattern:identifierPattern}

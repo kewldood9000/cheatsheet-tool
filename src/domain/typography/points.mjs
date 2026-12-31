@@ -31,6 +31,7 @@ export function layoutTypeChannels(record,project){
  if(math)list.push(channel('formula',1))
  return list
 }
+export const smallestType=(project,e,s)=>Math.min(Infinity,...layoutTypeChannels({o:e,s,kind:'element'},project).map(ch=>ch.points))
 export function fillCeiling(r,project,ch,boost){
  const scale=r.kind==='element'?r.s.scale:1
  // A main equation's role allowance is stable even when a preceding Cram

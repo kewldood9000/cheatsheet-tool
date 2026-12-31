@@ -1,3 +1,5 @@
+import {styleOptions as styleOpts} from '../../domain/document/defaults.mjs'
+
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
 export function createApp({aiPort,controlsPort,groupsPort,inspectorPort,interactionsPort,layoutPort,modelPort,paperPort,previewPort,renderPort,studioPort,toolbarPort,workspacePort,writingPort,filesPort,candidateReadiness}){
 const actions={},btn=(label,cmd=label,cls='')=>'<button class="'+cls+'" data-cmd="'+modelPort.esc(cmd)+'">'+modelPort.esc(label)+'</button>'
@@ -29,7 +31,7 @@ function change(operation){
 function historyStep(direction){
  finish()
  const result=modelPort.projectSession.step(direction)
- if(result.changed){if(result.documentChanged)studioPort.fileHandle=null;refresh()}
+ if(result.changed){if(result.documentChanged)studioPort.clearFileAssociation();refresh()}
 }
 function choose(o,go=false,multi=false){
  const id=o?.id;finish();o=id?modelPort.find(id):null
@@ -38,7 +40,6 @@ function choose(o,go=false,multi=false){
  else modelPort.selection=[o.id]
  studioPort.reveal(o);refresh();if(go&&o)renderPort.node(o)?.scrollIntoView({block:'nearest',inline:'nearest'})
 }
-const styleOpts={font:['Arial','Georgia','Times New Roman','Calibri','Consolas'],borderStyle:['solid','dashed','dotted','double'],align:['left','center','right']}
 const styleFields=o=>Object.entries(modelPort.style(o)).map(([k,v])=>field((inspectorPort.fieldNames[k]||k)+(o&&Object.hasOwn(o.style,k)?' •':''),v,'style.'+k,styleOpts[k])).join('')
 function inspect(){
  let o=modelPort.selected(),b=modelPort.currentBox(),d=o?.data
@@ -198,7 +199,7 @@ for(let cmd of ['Left','Top','Space X','Space Y'])actions[cmd]=()=>change(projec
  let axis=['Left','Space X'].includes(cmd)?'x':'y',size=axis==='x'?'w':'h',items=modelPort.selection.map(find).sort((a,b)=>a[axis]-b[axis]),first=items[0],last=items.at(-1),x=first[axis],gap=(last[axis]+last[size]-x-modelPort.sum(items.map(o=>o[size])))/(items.length-1)
  items.forEach(o=>{if(!locked(o))o[axis]=x;if(cmd.startsWith('Space'))x+=gap+o[size]})
 })
-modelPort.$('#open').onchange=async e=>{let file=e.target.files[0];e.target.value='';if(file){const {token}=modelPort.projectSession.begin('file-open');try{let a=modelPort.checkProject(JSON.parse(await file.text()));studioPort.acceptOpen(token,a)}catch(err){modelPort.projectSession.cancel(token);alert(err.message)}}}
+modelPort.$('#open').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(file)await studioPort.openSelected(file)}
 document.onclick=e=>{
  let cmd=e.target.closest('button')?.dataset.cmd;if(!cmd)return
  if(cmd.startsWith('select:')){e.preventDefault();choose(modelPort.find(cmd.slice(7)),true,e.ctrlKey)}
@@ -312,7 +313,7 @@ document.onpointerup=e=>{
  finally{state.ghost?.remove();state.extension?.remove();refresh()}
 }
 function readyCandidate(project){const rendered=renderPort.withRenderedCandidate(project,()=>ready());return candidateReadiness(project,rendered)}
-async function ready(){await Promise.all([document.fonts.ready,...modelPort.all('#pages img').map(i=>i.decode().catch(()=>{}))])}
+const ready=()=>renderPort.ready()
  return Object.freeze({
   actions,
   get alerts(){return alerts},

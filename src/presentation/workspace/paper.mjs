@@ -1,5 +1,5 @@
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createPaper({appPort,dialogsPort,layoutPort,modelPort,renderPort,studioPort,writingPort}){
+export function createPaper({appPort,dialogsPort,layoutPort,modelPort,renderPort,writingPort}){
 const defaults={enabled:true,corner:'Bottom right',format:'1/4',size:6,font:'Regular',color:'#222222',offset:3,start:1,skip:false,alternate:false,omit:true,reserved:false}
 function obstacles(p,items){
  return layoutPort.layoutPageObstacles(p,items)
@@ -20,32 +20,8 @@ appPort.actions['Apply numbering']=()=>{
  if(v.size<1||v.offset<0||!Number.isInteger(v.start))return alert('Check size, offset and starting number.')
  appPort.change(project=>project.numbers=v);dialogsPort.modal.close()
 }
-function decoratePages(project=modelPort.currentProject()){
- for(let p of project.pages){
- let root=renderPort.node(p),f=layoutPort.folio(p,project),v=project.numbers
- if(f){let n=document.createElement('div');n.className='number';n.style.cssText=renderPort.pos(f)
- Object.assign(n.style,{color:v.color,fontSize:v.size+'pt',fontStyle:v.font==='Italic'?'italic':'normal',fontWeight:v.font==='Bold'?'bold':'normal',textAlign:f.right?'right':'left'})
- n.textContent=f.text;root.append(n)}
- for(let a of p.ink||[])root.insertAdjacentHTML('beforeend',inkSVG(a))
- for(let name of studioPort.sections(p).filter(Boolean)){
- let group=p.boxes.filter(b=>b.section===name)
- if(!group.some(b=>b.outline))continue
- let x=Math.min(...group.map(b=>b.x)),y=Math.min(...group.map(b=>b.y))
- let n=document.createElement('div');n.className='boundary';n.style.cssText=renderPort.pos({x,y,w:Math.max(...group.map(b=>b.x+b.w))-x,h:Math.max(...group.map(b=>b.y+b.h))-y})
- root.append(n)
- }
- }}
 const inkDefaults={kind:'Line',weight:3,line:'Solid',color:'#111111',fill:false,behind:false,locked:false,label:'Section'}
 let pendingInk=null
-function inkSVG(a){
- let [[x,y],...rest]=a.points,[u,v]=rest.at(-1)||[x,y],angle=Math.atan2(v-y,u-x)
- let shape='<polyline points="'+a.points.map(t=>t.join(',')).join(' ')+'"/>'
- if(a.kind==='Rectangle')shape='<rect x="'+Math.min(x,u)+'" y="'+Math.min(y,v)+'" width="'+Math.abs(x-u)+'" height="'+Math.abs(y-v)+'"/>'
- if(a.kind==='Arrow')shape+='<path d="M'+u+' '+v+'l'+(-13*Math.cos(angle-.5))+' '+(-13*Math.sin(angle-.5))+' M'+u+' '+v+'l'+(-13*Math.cos(angle+.5))+' '+(-13*Math.sin(angle+.5))+'"/>'
- if(a.kind==='Label')shape='<text x="'+x+'" y="'+y+'" font-size="'+(a.weight+11)+'" stroke="none" fill="'+a.color+'">'+modelPort.esc(a.label)+'</text>'
- let dash={Dotted:'1 5',Dashed:'9 5'}[a.line]||'none'
- return '<svg class="ink" data-ink="'+a.id+'" style="z-index:'+(a.behind?0:4)+'" width="100%" height="100%"><g stroke="'+a.color+'" stroke-width="'+a.weight+'" stroke-linecap="round" stroke-dasharray="'+dash+'" fill="'+(a.fill&&a.kind==='Rectangle'?a.color:'none')+'">'+shape+(a.line==='Double'?'<g stroke="white" stroke-width="'+a.weight/3+'">'+shape+'</g>':'')+'</g></svg>'
-}
 function inkDialog(a){
  let v=a||inkDefaults
  dialogsPort.show(a?'Edit drawing':'Draw on page',appPort.field('Tool',v.kind,'kind',['Line','Horizontal','Vertical','Arrow','Rectangle','Pen','Label'])+appPort.field('Label',v.label,'label')+appPort.field('Stroke width',v.weight,'weight')+appPort.field('Style',v.line,'line',['Solid','Dashed','Dotted','Double'])+'<label>Color<input type=color data-key=color value="'+modelPort.esc(v.color)+'"></label>'+appPort.field('Fill rectangle',v.fill,'fill')+appPort.field('Behind topics',v.behind,'behind')+appPort.field('Lock position',v.locked,'locked')+'<p>Drag to draw. Hold Shift for a straight axis. Drag a drawing or its endpoints to adjust it. Double-click to edit.</p>'+appPort.btn(a?'Apply drawing':'Start drawing','Ink apply','primary')+(a?appPort.buttons('Duplicate drawing|Delete drawing'):''))
@@ -81,7 +57,7 @@ function startPaper(){
  const {token,draft}=modelPort.projectSession.begin("drawing"),{find,safe}=modelPort.projectQueries(draft),p=find(root.dataset.id),r=root.getBoundingClientRect(),s=safe(p)
  const xy=t=>[Math.max(s.x,Math.min(s.x+s.w,(t.clientX-r.left)/modelPort.zoom)),Math.max(s.y,Math.min(s.y+s.h,(t.clientY-r.top)/modelPort.zoom))]
  let first=xy(e),a
- if(pendingInk){a={...pendingInk,id:modelPort.uid(),points:[first,first]};(p.ink??=[]).push(a);pendingInk=null;svg=null;root.insertAdjacentHTML('beforeend',inkSVG(a))}
+ if(pendingInk){a={...pendingInk,id:modelPort.uid(),points:[first,first]};(p.ink??=[]).push(a);pendingInk=null;svg=null;root.insertAdjacentHTML('beforeend',renderPort.inkSVG(a))}
  else a=p.ink.find(t=>t.id===svg.dataset.ink)
  let before=a.points,edge=before.findIndex(([x,y],i)=>(!i||i===before.length-1)&&Math.hypot(first[0]-x,first[1]-y)<7)
  let move=t=>{
@@ -96,7 +72,7 @@ function startPaper(){
  if(a.kind==='Vertical')q[0]=first[0]
  a.points=[first,q]
  }
- modelPort.$('[data-ink="'+a.id+'"]',root).outerHTML=inkSVG(a)
+ modelPort.$('[data-ink="'+a.id+'"]',root).outerHTML=renderPort.inkSVG(a)
  }
  function stop(commit){
  document.removeEventListener('pointermove',move)
@@ -128,7 +104,6 @@ function suggestions(p){
  return (matches.length?'<details><summary>Topics that fit here</summary>'+matches.slice(0,8).join('')+'</details>':'')+(elements.length?'<details><summary>Element moves that fit</summary>'+elements.join('')+'</details>':'')
 }
  return Object.freeze({
-  decoratePages,
   defaults,
   inkDefaults,
   startPaper,

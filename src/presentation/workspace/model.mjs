@@ -8,9 +8,10 @@ const copy=(...args)=>structuredClone(...args), sum=a=>a.reduce((x,y)=>x+y,0)
 let selection=[],zoom=.85,heat=false,sensitivity=4,grid=false,snap=true
 const view=documentView
 const {types,base,layoutDefaults,validId,page,fresh,box,element,boxes,objects,find,parent,style,locked,safe,targetCount,excess,groupFor,layoutOf,siblings,importSchema,validateData,imported,checkLayout,checkProject,projectQueries,setPreset,defaultPreset,uid,parse,schema2,validateV2}=view
+function reportPersistence(result){if(result?.changed&&Object.hasOwn(result,'saved'))notice(result.saved?'Autosaved locally':'Autosave failed · Save a copy')}
 const projectSession=Object.freeze(Object.fromEntries(['snapshot','history','begin','isCurrent','cancel','commit','stage','apply','execute','step'].map(key=>[key,(...args)=>{
  const result=session[key](...args)
- if(['commit','apply','execute','step'].includes(key)&&result?.changed&&Object.hasOwn(result,'saved'))notice(result.saved?'Autosaved locally':'Autosave failed · Save a copy')
+ if(['commit','apply','execute','step'].includes(key))reportPersistence(result)
  return result
 }])))
 function selectionScope(){
@@ -63,6 +64,7 @@ const pageLabel=(p,project=currentProject())=>{const {targetCount}=projectQuerie
   parse,
   projectQueries,
   projectSession,
+  reportPersistence,
   safe,
   schema2,
   selected,
