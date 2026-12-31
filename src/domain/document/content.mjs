@@ -1,4 +1,6 @@
-import {check,identifierPattern} from './identity.mjs'
+import {identifierPattern} from './identity.mjs'
+import {guard} from '../shared/diagnostics.mjs'
+const check=guard('content.validate')
 
 const types={
  formula:{latex:'V=IR',display:false,description:'',variables:'',conditions:''},
@@ -11,7 +13,7 @@ const types={
 export function contentTypes(){return structuredClone(types)}
 export function contentDefaults(type){return structuredClone(types[type])}
 export function dataFields(d){
- check(d&&Object.hasOwn(types,d.type),'Unknown element type')
+ check(d&&Object.hasOwn(types,d.type),'INVALID_SCHEMA','Unknown element type')
  return Object.fromEntries(['type','name',...Object.keys(types[d.type])].filter(k=>Object.hasOwn(d,k)).map(k=>[k,d[k]]))
 }
 const requiredFields=['latex','steps','text','definitions','rows','problem','src']
@@ -31,16 +33,16 @@ export function importSchema(){
  return {$schema:'https://json-schema.org/draft/2020-12/schema',...record({schemaVersion:{const:'1.0'},document:record({title:{type:'string'},subject:{type:'string'},requestedPages:{type:'integer',minimum:1,maximum:100},duplex:{type:'boolean'},importMode:{enum:['append','new','fill','update']}},[]),topics:{type:'array',minItems:1,items:topic}},['schemaVersion','topics'])}
 }
 export function validateData(d){
- check(d&&typeof d.type==='string'&&Object.hasOwn(types,d.type),'Unsupported type '+d?.type)
- check(d.name===undefined||typeof d.name==='string','Invalid element name')
+ check(d&&typeof d.type==='string'&&Object.hasOwn(types,d.type),'INVALID_SCHEMA','Unsupported type '+d?.type)
+ check(d.name===undefined||typeof d.name==='string','INVALID_INPUT','Invalid element name')
  for(let [k,v] of Object.entries(types[d.type])){
- if(d[k]===undefined){check(!requiredFields.includes(k),'Missing '+k);continue}
- check(Array.isArray(v)?Array.isArray(d[k]):typeof d[k]===typeof v,'Invalid '+k)
- if(Array.isArray(v))check(d[k].every(x=>k==='points'?Array.isArray(x)&&x.length===2&&x.every(Number.isFinite):k==='rows'?Array.isArray(x)&&x.every(c=>typeof c==='string'):k==='widths'?Number.isFinite(x):typeof x==='string'),'Invalid '+k+' entries')
+ if(d[k]===undefined){check(!requiredFields.includes(k),'INVALID_SCHEMA','Missing '+k);continue}
+ check(Array.isArray(v)?Array.isArray(d[k]):typeof d[k]===typeof v,'INVALID_SCHEMA','Invalid '+k)
+ if(Array.isArray(v))check(d[k].every(x=>k==='points'?Array.isArray(x)&&x.length===2&&x.every(Number.isFinite):k==='rows'?Array.isArray(x)&&x.every(c=>typeof c==='string'):k==='widths'?Number.isFinite(x):typeof x==='string'),'INVALID_SCHEMA','Invalid '+k+' entries')
  }
- if(d.src)check(/^data:image\/(png|jpe?g|svg\+xml|webp|gif);base64,[a-zA-Z0-9+/=]+$/i.test(d.src),'Use embedded image data')
- if(d.ratio!==undefined)check(d.ratio>=.1&&d.ratio<=30,'Invalid aspect ratio')
- if(d.type==='graph')check(d.curves?.length||d.points?.length,'Supply curves or points')
+ if(d.src)check(/^data:image\/(png|jpe?g|svg\+xml|webp|gif);base64,[a-zA-Z0-9+/=]+$/i.test(d.src),'INVALID_INPUT','Use embedded image data')
+ if(d.ratio!==undefined)check(d.ratio>=.1&&d.ratio<=30,'INVALID_INPUT','Invalid aspect ratio')
+ if(d.type==='graph')check(d.curves?.length||d.points?.length,'INVALID_INPUT','Supply curves or points')
 }
 export function imported(d){
  let defaults=structuredClone(types[d.type])

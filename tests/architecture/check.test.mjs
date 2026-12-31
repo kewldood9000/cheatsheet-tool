@@ -6,6 +6,7 @@ import { checkArchitecture, checkMigration, checkProject, checkRuntimeAssets, re
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
+import {diagnostic} from '../../src/domain/shared/diagnostics.mjs'
 
 const localParser=process.env.DDD_LOCAL_PARSER==='1'
 const adapter=loadParser({localParser})
@@ -227,4 +228,38 @@ test('Phase 4 retires both classic initialization bridges and the first-party sc
  assert.deepEqual(state.issues.map(i=>i.code),localParser?['PROVISIONAL_PARSER']:[])
  const files=['src/bootstrap.mjs',...fs.readdirSync(path.join(root,'src/presentation/workspace')).filter(n=>n.endsWith('.mjs')).map(n=>'src/presentation/workspace/'+n)]
  for(const file of files)assert.doesNotMatch(fs.readFileSync(path.join(root,file),'utf8'),/cheatsheet:(?:document|layout)-ready/)
+})
+
+// Prevent rule checks from regressing to message-only errors. Unexpected
+// programmer faults in the diagnostic vocabulary itself are not domain rules.
+function diagnosticViolations(source,file){
+ const violations=[]
+ const literalCode=(node,where)=>{
+  if(node?.type!=='StringLiteral'){violations.push(where+' requires an explicit diagnostic code');return}
+  try{diagnostic(node.value,'architecture.test')}catch{violations.push(where+' has an unknown diagnostic code')}
+ }
+ adapter.traverse(adapter.parse(source,file),{
+  CallExpression(p){
+   const {callee,arguments:args}=p.node
+   if(callee.type!=='Identifier')return
+   if(callee.name==='check')literalCode(args[1],'check')
+   if(callee.name==='failure')literalCode(args[0],'failure')
+  },
+  ThrowStatement(p){
+   const arg=p.node.argument
+   if(['CallExpression','NewExpression'].includes(arg?.type)&&arg.callee?.name==='Error')violations.push('message-only throw')
+  }
+ })
+ return violations
+}
+test('domain and application rule checks use recognized stable diagnostic codes',()=>{
+ const root=fileURLToPath(new URL('../../',import.meta.url))
+ const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(entry=>entry.isDirectory()?walk(path.join(dir,entry.name)):[path.join(dir,entry.name)])
+ const files=['src/domain','src/application'].flatMap(dir=>walk(path.join(root,dir))).filter(file=>file.endsWith('.mjs')&&!file.endsWith(path.join('shared','diagnostics.mjs')))
+ const violations=files.flatMap(file=>diagnosticViolations(fs.readFileSync(file,'utf8'),file).map(reason=>path.relative(root,file)+': '+reason))
+ assert.deepEqual(violations,[])
+ assert.deepEqual(diagnosticViolations("function command(ok){check(ok,'LOCKED_TARGET','Existing message')}",'good.mjs'),[])
+ for(const source of ["function command(ok){check(ok,'Existing message')}","function command(ok){check(ok,code,'Existing message')}","function command(){throw Error('Legacy error')}","function command(){throw failure('INVENTED_CODE','command','Legacy error')}"]){
+  assert.ok(diagnosticViolations(source,'bad.mjs').length,source)
+ }
 })

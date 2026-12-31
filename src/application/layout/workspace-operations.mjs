@@ -10,9 +10,9 @@ import {overflowIds,repairScaleFloor} from '../../domain/layout/repair.mjs'
 import {createLayoutEngine} from '../../domain/layout/engine.mjs'
 import {layoutPrintedPoints,layoutTypeChannels,printed,printedStyle,adjustment} from '../../domain/typography/points.mjs'
 import {createImportPlacement} from '../../domain/layout/import-placement.mjs'
-import {collectLayoutWarnings} from '../../domain/layout/warnings.mjs'
+import {collectLayoutDiagnostics,warningTuples} from '../../domain/layout/warnings.mjs'
 import {smallestType} from '../../domain/typography/points.mjs'
 
 export function createLayoutOperations({createBrowserMeasurements,createLayoutMeasurements,layoutMeasurementKey,layoutRenderedRects}){
- return Object.freeze({layoutHit,layoutOutside,layoutFits,layoutClip,layoutUnionArea,layoutLargestFree,layoutIndex,layoutPermissions,layoutKey,layoutWithout,place,groupLabel,fixedGeometry,pinned,anchored,automaticColumns,fillDefaults,autoOptions,autoScope,tableChoices,problems,layoutDrawingObstacles,layoutPageObstacles,folio,layoutContract,layoutRoom,packMedia,packShapeJob,fillPages,fillPercent,createLayoutEngine,bounds,overflowIds,repairScaleFloor,layoutPrintedPoints,layoutTypeChannels,printed,printedStyle,adjustment,createBrowserMeasurements,createLayoutMeasurements,layoutMeasurementKey,layoutRenderedRects,createImportPlacement,collectLayoutWarnings,smallestType})
+ return Object.freeze({layoutHit,layoutOutside,layoutFits,layoutClip,layoutUnionArea,layoutLargestFree,layoutIndex,layoutPermissions,layoutKey,layoutWithout,place,groupLabel,fixedGeometry,pinned,anchored,automaticColumns,fillDefaults,autoOptions,autoScope,tableChoices,problems,layoutDrawingObstacles,layoutPageObstacles,folio,layoutContract,layoutRoom,packMedia,packShapeJob,fillPages,fillPercent,createLayoutEngine,bounds,overflowIds,repairScaleFloor,layoutPrintedPoints,layoutTypeChannels,printed,printedStyle,adjustment,createBrowserMeasurements,createLayoutMeasurements,layoutMeasurementKey,layoutRenderedRects,createImportPlacement,collectLayoutDiagnostics,warningTuples,smallestType})
 }

@@ -1,8 +1,9 @@
-import {check} from '../document/identity.mjs'
 import {layoutFits} from '../geometry/rectangles.mjs'
 import {layoutIndex,place,problems,sum,tableChoices} from './policy.mjs'
 import {layoutTypeChannels,fillCeiling} from '../typography/points.mjs'
 import {packMedia,packCompare} from './pack.mjs'
+import {guard} from '../shared/diagnostics.mjs'
+const check=guard('layout.fill')
 export function fillPages(scope,opts,project){
  const ids=new Set(scope.pages.map(p=>p.id))
  return scope.global?project.pages.slice(0,opts.target):project.pages.filter(p=>ids.has(p.id))
@@ -132,9 +133,9 @@ function* fillElements(m,loss,shift,session){
 
 function* optimizeFill(scope,opts,warnings,session){
  const {global,pages,items,mutable}=scope,invalid=problems(scope,warnings)
- check(!global||Number.isInteger(opts.target)&&opts.target>=1&&opts.target<=pages.length,'Choose an allocation within the existing document.')
- check(!global||!pages.slice(opts.target).some(p=>p.boxes.length||p.ink?.length),'Content is outside the allocation. Run Auto-Cram first.')
- check(opts.text||opts.formula,'Choose text or formulas to expand.')
+ check(!global||Number.isInteger(opts.target)&&opts.target>=1&&opts.target<=pages.length,'INVALID_INPUT','Choose an allocation within the existing document.')
+ check(!global||!pages.slice(opts.target).some(p=>p.boxes.length||p.ink?.length),'LAYOUT_CONSTRAINT','Content is outside the allocation. Run Auto-Cram first.')
+ check(opts.text||opts.formula,'INVALID_INPUT','Choose text or formulas to expand.')
  const initial=measureCandidate(project,fillPages(scope,opts,project)),goal=scope.container?opts.goal:Infinity
  const coverage=s=>fillPercent(s,'content'),start=coverage(initial),percent=n=>n.toFixed(1)+'%'
  const goalHit=r=>r&&coverage(r.space)>=goal-.005
@@ -211,7 +212,7 @@ function* optimizeFill(scope,opts,warnings,session){
  }
  if(!best){
    cramSetShift(m,{text:0,formula:0})
-   check(!invalid.length,'Resolve existing overflow or collisions before expanding. No changes applied.')
+   check(!invalid.length,'LAYOUT_CONSTRAINT','Resolve existing overflow or collisions before expanding. No changes applied.')
    return (max?'No safe expansion found within these bounds.':'The selected size limit is already reached.')+' Printed content covers '+percent(start)+'; blank frames do not count.'
  }
  // Materialize only the winning plan and geometry; never leave offsets from

@@ -1,6 +1,6 @@
+import {numberingDefaults as defaults,inkDefaults} from '../../domain/document/drawing.mjs'
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createPaper({appPort,dialogsPort,layoutPort,modelPort,renderPort,writingPort}){
-const defaults={enabled:true,corner:'Bottom right',format:'1/4',size:6,font:'Regular',color:'#222222',offset:3,start:1,skip:false,alternate:false,omit:true,reserved:false}
+export function createPaper({appPort,dialogsPort,layoutPort,modelPort,renderPort,writingPort,paperCommands}){
 function obstacles(p,items){
  return layoutPort.layoutPageObstacles(p,items)
 }
@@ -17,10 +17,9 @@ appPort.actions['Page numbers']=()=>{
 }
 appPort.actions['Apply numbering']=()=>{
  let v=dialogsPort.values();v.corner=modelPort.$('#corners .on').textContent
- if(v.size<1||v.offset<0||!Number.isInteger(v.start))return alert('Check size, offset and starting number.')
- appPort.change(project=>project.numbers=v);dialogsPort.modal.close()
+ try{paperCommands.validateNumbering(v)}catch(error){modelPort.reportFailure(error,'drawing.command');return alert(error.message)}
+ appPort.runEdit(()=>paperCommands.numbering(v));dialogsPort.modal.close()
 }
-const inkDefaults={kind:'Line',weight:3,line:'Solid',color:'#111111',fill:false,behind:false,locked:false,label:'Section'}
 let pendingInk=null
 function inkDialog(a){
  let v=a||inkDefaults
@@ -35,13 +34,13 @@ function inkDialog(a){
  appPort.actions['Ink apply']=()=>{
  let opts=dialogsPort.values();if(opts.weight<.5||opts.weight>80)return alert('Choose 0.5–80 px')
  dialogsPort.modal.close()
- if(a)appPort.change(project=>{const target=project.pages.flatMap(p=>p.ink||[]).find(t=>t.id===a.id);modelPort.check(target,"Drawing no longer exists.");Object.assign(target,opts)})
+ if(a)appPort.runEdit(()=>paperCommands.edit(modelPort.currentProject().pages.find(p=>p.ink?.some(t=>t.id===a.id))?.id,a.id,"edit",opts))
  else{pendingInk=opts;modelPort.$('#pages').classList.add('drawing');modelPort.notice('Drag to draw · Esc cancels')}
  }
  if(a){
  const pageId=modelPort.currentProject().pages.find(p=>p.ink?.includes(a)).id
- appPort.actions['Delete drawing']=()=>{appPort.change(project=>{const list=modelPort.projectQueries(project).find(pageId)?.ink;modelPort.check(list?.some(t=>t.id===a.id),"Drawing no longer exists.");list.splice(list.findIndex(t=>t.id===a.id),1)});dialogsPort.modal.close()}
- appPort.actions['Duplicate drawing']=()=>{appPort.change(project=>{const list=modelPort.projectQueries(project).find(pageId)?.ink,target=list?.find(t=>t.id===a.id);modelPort.check(target,"Drawing no longer exists.");list.push({...modelPort.copy(target),id:modelPort.uid(),points:target.points.map(([x,y])=>[x+6,y+6])})});dialogsPort.modal.close()}
+ appPort.actions['Delete drawing']=()=>{appPort.runEdit(()=>paperCommands.edit(pageId,a.id,'delete'));dialogsPort.modal.close()}
+ appPort.actions['Duplicate drawing']=()=>{appPort.runEdit(()=>paperCommands.edit(pageId,a.id,'duplicate'));dialogsPort.modal.close()}
  }}
 appPort.actions.Drawing=()=>inkDialog()
 let activeDrawing=null
@@ -54,24 +53,14 @@ function startPaper(){
  const current=modelPort.projectQueries(modelPort.currentProject()).find(root.dataset.id)
  if(svg){const drawing=current.ink.find(t=>t.id===svg.dataset.ink);if(writingPort.doublePress(drawing.id,e))return inkDialog(drawing);if(drawing.locked)return}
  activeDrawing?.cancel()
- const {token,draft}=modelPort.projectSession.begin("drawing"),{find,safe}=modelPort.projectQueries(draft),p=find(root.dataset.id),r=root.getBoundingClientRect(),s=safe(p)
- const xy=t=>[Math.max(s.x,Math.min(s.x+s.w,(t.clientX-r.left)/modelPort.zoom)),Math.max(s.y,Math.min(s.y+s.h,(t.clientY-r.top)/modelPort.zoom))]
- let first=xy(e),a
- if(pendingInk){a={...pendingInk,id:modelPort.uid(),points:[first,first]};(p.ink??=[]).push(a);pendingInk=null;svg=null;root.insertAdjacentHTML('beforeend',renderPort.inkSVG(a))}
- else a=p.ink.find(t=>t.id===svg.dataset.ink)
- let before=a.points,edge=before.findIndex(([x,y],i)=>(!i||i===before.length-1)&&Math.hypot(first[0]-x,first[1]-y)<7)
+ const r=root.getBoundingClientRect(),xy=t=>[(t.clientX-r.left)/modelPort.zoom,(t.clientY-r.top)/modelPort.zoom]
+ let a
+ try{a=paperCommands.begin(root.dataset.id,xy(e),{id:svg?.dataset.ink,options:pendingInk})}
+ catch(error){modelPort.reportFailure(error,'drawing.command');modelPort.notice(error.message);return}
+ if(pendingInk){pendingInk=null;root.insertAdjacentHTML('beforeend',renderPort.inkSVG(a))}
  let move=t=>{
- if(!modelPort.projectSession.isCurrent(token)){activeDrawing?.cancel();return}
- let q=xy(t)
- if(modelPort.snap&&!t.altKey)for(let b of p.boxes)for(let [i,k,w] of [[0,'x','w'],[1,'y','h']])for(let v of [b[k],b[k]+b[w]])if(Math.abs(v-q[i])<4)q[i]=v
- if(svg){a.points=before.map(([x,y],i)=>edge<0||a.kind==='Label'?[x+q[0]-first[0],y+q[1]-first[1]]:i===edge?q:[x,y])}
- else if(a.kind==='Pen')a.points.push(q)
- else{
- if(t.shiftKey)q[Math.abs(q[0]-first[0])>Math.abs(q[1]-first[1])?1:0]=Math.abs(q[0]-first[0])>Math.abs(q[1]-first[1])?first[1]:first[0]
- if(a.kind==='Horizontal')q[1]=first[1]
- if(a.kind==='Vertical')q[0]=first[0]
- a.points=[first,q]
- }
+ if(!paperCommands.current()){activeDrawing?.cancel();return}
+ a=paperCommands.update(xy(t),{snap:modelPort.snap,alt:t.altKey,shift:t.shiftKey})
  modelPort.$('[data-ink="'+a.id+'"]',root).outerHTML=renderPort.inkSVG(a)
  }
  function stop(commit){
@@ -79,8 +68,8 @@ function startPaper(){
  document.removeEventListener('pointerup',release)
  document.removeEventListener('pointercancel',cancel)
  activeDrawing=null
- try{if(commit)modelPort.projectSession.commit(token,draft);else modelPort.projectSession.cancel(token)}
- catch(error){modelPort.projectSession.cancel(token);modelPort.notice(error.message)}
+ try{if(commit)modelPort.reportPersistence(paperCommands.finish());else paperCommands.cancel()}
+ catch(error){modelPort.reportFailure(error,'drawing.command');paperCommands.cancel();modelPort.notice(error.message)}
  appPort.refresh()
  }
  const release=()=>stop(true),cancel=()=>stop(false)

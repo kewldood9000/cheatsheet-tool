@@ -2,14 +2,15 @@ import {boxes,find,parent,locked} from '../../domain/document/queries.mjs'
 import {normalizeProjectDraft} from '../../domain/document/validation.mjs'
 import {autoOptions,autoScope} from '../../domain/layout/policy.mjs'
 import {overflowIds} from '../../domain/layout/repair.mjs'
+import {diagnostic,describeFailure} from '../../domain/shared/diagnostics.mjs'
 
 // One repair command and one possible commit. Rendering and measurement
 // remain ports; no UI callbacks decide whether a repair is safe.
 export function createOverflowOperations({session,ready,readWarnings,inspectCandidate,contractFor,measurements,repairTopic}){
  async function repairAll(){
   const {source,draft,token}=session.begin('repair')
-  try{await ready()}catch(error){session.cancel(token);return {kind:'readiness-failed',message:error.message}}
-  if(!session.isCurrent(token)){session.cancel(token);return {kind:'stale'}}
+  try{await ready()}catch(error){session.cancel(token);return {kind:'readiness-failed',message:error.message,diagnostic:describeFailure(error,'overflow.ready','READINESS_FAILURE')}}
+  if(!session.isCurrent(token)){session.cancel(token);return {kind:'stale',diagnostic:diagnostic('STALE_REQUEST','overflow.repair')}}
   try{
    const before=readWarnings(source),ids=overflowIds(before),contract=contractFor(source,autoScope(draft,'document',[]),'repair',autoOptions(draft)),measurement=measurements()
    const known=new Set(before.map(w=>JSON.stringify(w)))
@@ -29,8 +30,8 @@ export function createOverflowOperations({session,ready,readWarnings,inspectCand
     contract.assert(draft)
     return {kind:'repaired',count,remaining:remaining.size,scaled,commit:session.commit(token,draft)}
    }
-   session.cancel(token);return {kind:'unchanged',remaining:ids.size}
-  }catch(error){session.cancel(token);return {kind:'failed',message:error.message}}
+   session.cancel(token);return {kind:'unchanged',remaining:ids.size,diagnostic:diagnostic('NO_CHANGES','overflow.repair')}
+  }catch(error){session.cancel(token);return {kind:'failed',message:error.message,diagnostic:describeFailure(error,'overflow.repair')}}
  }
  return Object.freeze({repairAll})
 }

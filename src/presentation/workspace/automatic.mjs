@@ -1,5 +1,5 @@
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createAutomatic({appPort,dialogsPort,layoutPort,modelPort,renderPort,revisionsPort,studioPort,timerPort,resultMemory,candidateLayout}){
+export function createAutomatic({appPort,dialogsPort,modelPort,renderPort,studioPort,timerPort,candidateLayout,layoutCommands}){
 // The presentation schedules preview work and renders results; application
 // validation/document candidate orchestration is shared with revisions.
 const {documentLayoutCandidate}=candidateLayout
@@ -7,9 +7,7 @@ function validateAutomatic(scope,mode,opts,contract,beforeWarnings=[],project=mo
  return candidateLayout.validateAutomatic(scope,mode,opts,contract,beforeWarnings,project)
 }
 function runDocumentTool(mode,options={}){
- const {source,token}=modelPort.projectSession.begin('layout')
- try{modelPort.projectSession.commit(token,documentLayoutCandidate(source,mode,options));renderPort.draw()}
- catch(error){modelPort.projectSession.cancel(token);throw error}
+ modelPort.reportPersistence(layoutCommands.runDocument(mode,options));renderPort.draw()
 }
 function autoFill(options){runDocumentTool('fill',options)}
 function cram(){runDocumentTool('cram',{gap:0})}
@@ -17,9 +15,7 @@ function cram(){runDocumentTool('cram',{gap:0})}
 let autoPreferences={}
 function configurePreferences(value){autoPreferences={...value}}
 function toolSettings(mode){
- const scope=modelPort.selectionScope(),config={...layoutPort.autoOptions(),...autoPreferences}
- config.minimum=Math.max(modelPort.currentProject().style.minimum,config.minimum)
- config.target=modelPort.targetCount()
+ const scope=modelPort.selectionScope(),config=layoutCommands.settings(autoPreferences)
  const fill=mode==='fill',global=scope.kind==='document'
  dialogsPort.show(fill?'Auto-Fill':'Packing and fit limits','<p id=autoTarget></p>'+
  (fill?appPort.field('Increase text',config.text,'text')+appPort.field('Increase formulas',config.formula,'formula')+
@@ -39,85 +35,54 @@ function readLimits(mode){
  const v=dialogsPort.values()
  const problem=msg=>{modelPort.$('#autoError').textContent=msg}
  if(modelPort.all('input[type=number]',dialogsPort.modal).some(n=>!n.value||!Number.isFinite(+n.value)))return problem('Enter a number for each limit.')
- if(mode==='fill'){
- if(!v.text&&!v.formula)return problem('Choose text or formulas to expand.')
- if(v.boost<.1||v.boost>12||v.goal<1||v.goal>100)return problem('Use 0.1–12 pt and 1–100% utilization.')
- }else{
- if(v.gap<0||v.gap>24||v.minimum<modelPort.currentProject().style.minimum||v.minimum>100)return problem('Use 0–24 px gaps and at least the document minimum.')
- if('target' in v&&(!Number.isInteger(v.target)||v.target<1||v.target>modelPort.currentProject().pages.length))return problem('Choose a whole page count within the existing document.')
- }
+ const invalid=layoutCommands.limitProblem(mode,v)
+ if(invalid){modelPort.reportOutcome({diagnostic:invalid});return problem(invalid.message)}
  const {target,...prefs}=v
  configurePreferences({...autoPreferences,...prefs})
  if(mode==='save'){dialogsPort.modal.close();return}
  return previewAutomatic(mode,target)
 }
 function previewAutomatic(mode,target,group,resolved){
- const {source,draft,token}=modelPort.projectSession.begin("layout"),orig=modelPort.selection.slice(),sourceSnapshot=JSON.stringify(source)
- const opts={...layoutPort.autoOptions(),...autoPreferences,target:target??modelPort.targetCount()}
- opts.minimum=Math.max(opts.minimum,source.style.minimum)
- if(mode==='cram'){opts.text=(opts.shrink??true)&&(opts.cramText??true);opts.formula=(opts.shrink??true)&&(opts.cramFormula??true)}
- opts.group=group
- const kind=group?'multiple':resolved?.kind||modelPort.selectionScope().kind
- const ids=group?modelPort.boxes().filter(b=>b.groupId===group).map(b=>b.id):resolved?.ids||orig
- const sourceRevision=revisionsPort.revisionKey(),key=JSON.stringify([mode,ids,opts,sourceRevision])
- const roots=kind==='document'?source.pages:ids.map(modelPort.find).filter(Boolean),affected=roots.flatMap(o=>o.boxes||[o]),count=affected.reduce((n,o)=>n+(o.elements?.length||1),0)
- const large=affected.length>70||count>260||(['cram','fill','fit'].includes(mode)&&(affected.length>16||count>100))
- studioPort.proposal=null
+ studioPort.cancelLayoutProposal()
+ const task=layoutCommands.beginPreview({mode,target,group,kind:resolved?.kind||modelPort.selectionScope().kind,ids:resolved?.ids||modelPort.selection,preferences:autoPreferences})
+ const {topics,elements}=task.workload
+ const large=topics>70||elements>260||(['cram','fill','fit'].includes(mode)&&(topics>16||elements>100))
  dialogsPort.show('Review layout','<p id=working role=status>Measuring layout…</p>'+appPort.btn('Cancel','Close'))
  const marker=modelPort.$('#working')
- let scope,run,contract
- const beforeWarnings=layoutPort.validate()
  function resume(){
- if(!dialogsPort.modal.open||!marker.isConnected){modelPort.projectSession.cancel(token);run?.return();return}
- if(!modelPort.projectSession.isCurrent(token)){modelPort.projectSession.cancel(token);run?.return();marker.textContent='Layout preview is stale. Run the tool again.';return}
+ if(!dialogsPort.modal.open||!marker.isConnected){task.cancel();return}
+ if(!task.isCurrent()){task.cancel();marker.textContent='Layout preview is stale. Run the tool again.';return}
  try{
- scope??=layoutPort.autoScope(kind,ids,draft)
- if(group)scope.pages=draft.pages
- contract??=layoutPort.layoutContract(source,scope,mode,opts)
- run??=layoutPort.searchLayout(scope,mode,opts,beforeWarnings,draft)
  let outcome
- if(resultMemory.matches(key))outcome={value:'This layout already reflects these settings.',done:true}
- else {
  const start=timerPort.now()
- do{outcome=run.next()}while(!outcome.done&&(!large||timerPort.now()-start<35))
- }
- if(!outcome.done)return new Promise(resolve=>setTimeout(()=>resolve(resume()),0))
- const changed=JSON.stringify(draft)!==sourceSnapshot
- const note=outcome.value
- if(!changed){
- marker.textContent=note+' No changes to apply.'
+ do{outcome=task.step()}while(outcome.kind==='pending'&&(!large||timerPort.now()-start<35))
+ if(outcome.kind==='pending')return new Promise(resolve=>setTimeout(()=>resolve(resume()),0))
+ modelPort.reportOutcome(outcome)
+ if(outcome.kind==='stale'){marker.textContent='Layout preview is stale. Run the tool again.';return}
+ if(outcome.kind==='unchanged'){
+ marker.textContent=outcome.note+' No changes to apply.'
  marker.className='cramNote'
- modelPort.projectSession.cancel(token)
  return
  }
- studioPort.propose(draft,null,{scope,mode,opts,contract,beforeWarnings},token)
+ const {review,note}=outcome,{scope,opts}=review.info
+ studioPort.propose(review)
  if(!studioPort.proposal)return
  const info=document.createElement('p')
  info.className='cramNote'
  info.textContent=note+' '+(group?'Related topics':resolved?.label||modelPort.selectionScope().label)+(scope.global?' · '+opts.target+' allocated pages':'')
  modelPort.$('#delta').parentElement.after(info)
- const apply=modelPort.$('[data-cmd="Apply layout"]',dialogsPort.modal)
- apply.onclick=e=>{
- e.stopPropagation()
- if(!studioPort.proposal)return
- const before=modelPort.projectSession.history().generation
- appPort.actions['Apply layout']()
- if(modelPort.projectSession.history().generation!==before)resultMemory.remember(JSON.stringify([mode,ids,opts,revisionsPort.revisionKey()]))
- }
- }catch(error){modelPort.projectSession.cancel(token);marker.textContent=error.message}
+ }catch(error){modelPort.reportFailure(error,'layout.command');task.cancel();marker.textContent=error.message}
  }
  return resume()
 }
 // Context buttons historically apply immediately; keep that interaction but
 // use the same draft, contract and rendered checks as the reviewed commands.
 function immediateAutomatic(mode,kind,ids){
- const {source:before,draft,token}=modelPort.projectSession.begin("layout"),warnings=layoutPort.validate()
  try{
-   const opts={...layoutPort.autoOptions(draft),...autoPreferences},scope=layoutPort.autoScope(kind,ids,draft),contract=layoutPort.layoutContract(before,scope,mode,opts)
-   const run=layoutPort.searchLayout(scope,mode,opts,warnings,draft);let outcome;do{outcome=run.next()}while(!outcome.done)
-   if(JSON.stringify(draft)===JSON.stringify(before)){modelPort.projectSession.cancel(token);modelPort.notice(outcome.value);return}
-   modelPort.checkProject(draft);renderPort.withRenderedCandidate(draft,()=>validateAutomatic(scope,mode,opts,contract,warnings,draft));modelPort.projectSession.commit(token,draft);appPort.refresh();modelPort.notice(outcome.value)
- }catch(error){modelPort.projectSession.cancel(token);modelPort.notice(error.message)}
+   const {commit,note}=layoutCommands.immediate(mode,kind,ids,autoPreferences)
+   if(commit){modelPort.reportPersistence(commit);appPort.refresh()}
+   modelPort.notice(note)
+ }catch(error){modelPort.reportFailure(error,'layout.command');modelPort.notice(error.message)}
 }
 function contextAutomatic(mode,o,immediate=false){
  if(!o){modelPort.notice('Select an existing target first.');return}

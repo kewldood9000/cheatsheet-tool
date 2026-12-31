@@ -1,5 +1,5 @@
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createSettings({appPort,dialogsPort,layoutPort,modelPort,paperPort,studioPort,presetOperations}){
+export function createSettings({appPort,dialogsPort,layoutPort,modelPort,paperPort,studioPort,presetOperations,layoutCommands,editCommands}){
 const papers={Letter:[8.5,11],Legal:[8.5,14],A4:[210/25.4,297/25.4],A3:[297/25.4,420/25.4]}
 function setup(reset=false){
  const m=reset?modelPort.fresh().margins:modelPort.currentProject().margins
@@ -15,15 +15,9 @@ appPort.actions['Apply page setup']=()=>{
  let v=dialogsPort.values(),[w,h]=papers[v.paper]
  if(v.orientation==='Landscape')[w,h]=[h,w]
  let m=[0,1,2,3].map(i=>v['margin'+i])
- if(!Number.isInteger(v.count)||v.count<1||v.count>100||m.some(n=>n<0)||m[0]+m[2]>=h-.5||m[1]+m[3]>=w-.5)return alert('Check margins and choose 1–100 pages.')
- appPort.change(project=>{
- const {boxes,locked,excess}=modelPort.projectQueries(project)
- Object.assign(project,{width:w,height:h,margins:m,even:null,duplex:false,targetPages:v.count,numbers:{...paperPort.defaults,...project.numbers,enabled:v.enabled,corner:v.corner}})
- while(project.pages.length<v.count)project.pages.push(modelPort.page())
- while(project.pages.length>v.count&&!project.pages.at(-1).boxes.length&&!project.pages.at(-1).ink?.length)project.pages.pop()
- if(!excess())delete project.targetPages
- boxes().filter(b=>!locked(b)).forEach(b=>layoutPort.clamp(b,project))
- })
+ const input={width:w,height:h,margins:m,count:v.count,enabled:v.enabled,corner:v.corner},problem=editCommands.pageSetupProblem(input)
+ if(problem){modelPort.reportOutcome({diagnostic:problem});return alert(problem.message)}
+ appPort.runEdit(()=>editCommands.pageSetup(input,paperPort.defaults))
  dialogsPort.modal.close()
 }
 const modes=['Readable','Balanced','Dense','Maximum Density','Manual']
@@ -79,11 +73,11 @@ function settings(config={style:modelPort.currentProject().style,layout:modelPor
  return {layout:{...readColumns(v),balance:v.balance,density:v.density,reduce:false},style:{...s,gap:v.gap,spacing:v.spacing,padding:v.padding},mode:v.mode}
  }
  for(let [cmd,fn] of Object.entries({
- 'Review settings':cfg=>{const v=dialogsPort.values(),{draft,token}=modelPort.projectSession.begin('layout');try{modelPort.setPreset(draft,cfg);layoutPort.pack(modelPort.projectQueries(draft).boxes(),draft.pages,true,false,true,draft);studioPort.propose(draft,{grid:v.grid,snap:v.snap,sensitivity:+v.sensitivity},null,token)}catch(error){modelPort.projectSession.cancel(token);alert(error.message)}},
+ 'Review settings':cfg=>{const v=dialogsPort.values();studioPort.propose(layoutCommands.reviewSettings(cfg,{grid:v.grid,snap:v.snap,sensitivity:+v.sensitivity}))},
  'Save Layout Preset':cfg=>{dialogsPort.preset('layout',cfg);settings(cfg)},
  'Set as Default':cfg=>{presetOperations.saveDefault(cfg);modelPort.$('#layoutStatus').textContent='Default saved for new projects.'},
  'Reset Defaults':()=>settings({layout:{...modelPort.layoutDefaults},mode:'Balanced',style:{...modelPort.base}})
- }))appPort.actions[cmd]=()=>{try{fn(read())}catch(e){alert(e.message)}}
+ }))appPort.actions[cmd]=()=>{try{fn(read())}catch(e){modelPort.reportFailure(e,'settings.command');alert(e.message)}}
 }
 appPort.actions['Layout settings']=()=>settings()
 function setupHints(){

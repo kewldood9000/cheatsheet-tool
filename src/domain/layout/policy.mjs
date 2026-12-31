@@ -1,6 +1,8 @@
 import {visitDocument,targetCount,groupFor} from '../document/queries.mjs'
-import {check} from '../document/identity.mjs'
+
 import {layoutFits} from '../geometry/rectangles.mjs'
+import {guard,diagnostic} from '../shared/diagnostics.mjs'
+const check=guard('layout.scope')
 
 export function layoutIndex(project){
  const records=new Map()
@@ -33,9 +35,21 @@ export const fillDefaults=Object.freeze({text:true,formula:true,spacing:true,boo
 export function autoOptions(project){
  return {gap:0,minimum:project.style.minimum,target:targetCount(project),...fillDefaults}
 }
+// Constraints shared by every automatic-tool settings action. Empty form
+// inputs are a presentation concern; numerical and allocation limits are not.
+export function automaticLimitProblem(project,mode,v){
+ if(mode==='fill'){
+  if(!v.text&&!v.formula)return diagnostic('FILL_CHANNEL_REQUIRED','layout.limits',{constraint:'expandable-type-channel'})
+  if(v.boost<.1||v.boost>12||v.goal<1||v.goal>100)return diagnostic('FILL_LIMITS','layout.limits',{constraint:'fill-boost-utilization'})
+ }else{
+  if(v.gap<0||v.gap>24||v.minimum<project.style.minimum||v.minimum>100)return diagnostic('COMPRESSION_LIMITS','layout.limits',{constraint:'gap-minimum-points'})
+  if('target' in v&&(!Number.isInteger(v.target)||v.target<1||v.target>project.pages.length))return diagnostic('PAGE_ALLOCATION','layout.limits',{constraint:'page-allocation'})
+ }
+ return null
+}
 export function autoScope(project,kind,ids){
  const index=layoutIndex(project),roots=kind==='document'?project.pages:ids.map(id=>index.get(id)?.o)
- check(roots.length&&roots.every(Boolean),'Choose an existing target.')
+ check(roots.length&&roots.every(Boolean),'INVALID_SELECTION','Choose an existing target.')
  const items=roots[0].data?roots:[]
  const topics=items.length?[]:roots.flatMap(o=>o.boxes||[o])
  const pageIds=new Set(roots.map(t=>index.get(t.id).page.id))

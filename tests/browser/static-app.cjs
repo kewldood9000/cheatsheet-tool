@@ -39,9 +39,9 @@ function runtimeAssets(root){
  }
  return assets
 }
-async function serveApp(root=process.cwd(),{fixture=false}={}){
+async function serveApp(root=process.cwd(),{fixture=false,assetManifest}={}){
  root=path.resolve(root)
- const assets=runtimeAssets(root)
+ const assets=assetManifest?new Set(assetManifest):runtimeAssets(root)
  const server=http.createServer((req,res)=>{
    try{
      const url=new URL(req.url,'http://127.0.0.1')

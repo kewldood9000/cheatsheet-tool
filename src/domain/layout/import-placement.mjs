@@ -1,7 +1,8 @@
-import {check} from '../document/identity.mjs'
 import {page} from '../document/defaults.mjs'
 import {parent as parentOf,style as styleOf,safe as safeOf,locked as lockedIn,layoutOf as layoutOfIn} from '../document/queries.mjs'
 import {fixedGeometry,anchored,autoOptions,place,sum} from './policy.mjs'
+import {guard} from '../shared/diagnostics.mjs'
+const check=guard('layout.import-place')
 
 // Reflow/placement policy shares the existing measured layout solvers. All
 // records belong to an explicit candidate; no UI state or platform effects.
@@ -37,7 +38,7 @@ export function createImportPlacement({uid,room,measure,fit,shrinkBox,columnWidt
    score+=miss.length*1e7+(order===pool?0:pool.length*50)
    if(!best||best.score>score)best={bins,miss,score}
   }
-  check(!best.miss.length||spill,'Cannot fit all topics without overlap. Adjust the columns or add a page.')
+  check(!best.miss.length||spill,'LAYOUT_CONSTRAINT','Cannot fit all topics without overlap. Adjust the columns or add a page.')
   pages.forEach((p,i)=>p.boxes=best.bins[i])
   if(spill&&best.miss.length){
    project.targetPages??=project.pages.length

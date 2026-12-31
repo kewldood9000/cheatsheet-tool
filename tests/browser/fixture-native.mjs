@@ -11,17 +11,17 @@ import {createScopedTicketRegistry} from './src/application/session/scoped-ticke
 import {createProjectFiles} from './src/application/session/project-files.mjs'
 import {createPresetOperations} from './src/application/session/preset-operations.mjs'
 
+const browserPorts=createBrowserWorkspacePorts()
 const projectStorage=createBrowserProjectStorage()
-const {session,recoveryFailed}=openDocumentSession({uid:browserDocumentId,storage:projectStorage})
+const {session,recoveryFailed}=openDocumentSession({uid:browserDocumentId,storage:projectStorage,reportDiagnostic:browserPorts.diagnosticPort.report})
 const documentView=createDocumentView({session,uid:browserDocumentId,readDefaultPreset:projectStorage.readDefaultPreset})
 let measurementFactory=createLayoutMeasurements
 let readiness=(_project,rendered)=>rendered
 const layoutApi=createLayoutOperations({createBrowserMeasurements,createLayoutMeasurements:(...args)=>measurementFactory(...args),layoutMeasurementKey,layoutRenderedRects})
 const resultMemory=createLayoutResultMemory()
-const browserPorts=createBrowserWorkspacePorts()
-const projectFiles=createProjectFiles({session,files:browserPorts.projectFilePort})
-const presetOperations=createPresetOperations({storage:browserPorts.preferencesPort,writeDefaultPreset:projectStorage.writeDefaultPreset})
-const ticketRegistry=createScopedTicketRegistry({snapshot:session.snapshot,generation:()=>session.history().generation,tabStorage:browserPorts.tabPort,randomBytes:browserPorts.randomPort.bytes})
+const projectFiles=createProjectFiles({session,files:browserPorts.projectFilePort,uid:browserDocumentId})
+const presetOperations=createPresetOperations({storage:browserPorts.preferencesPort,writeDefaultPreset:projectStorage.writeDefaultPreset,reportDiagnostic:browserPorts.diagnosticPort.report})
+const ticketRegistry=createScopedTicketRegistry({snapshot:session.snapshot,generation:()=>session.history().generation,tabStorage:browserPorts.tabPort,randomBytes:browserPorts.randomPort.bytes,reportDiagnostic:browserPorts.diagnosticPort.report})
 const workspace=createWorkspace({session,recoveryFailed,documentView,layoutApi,createBrowserRenderer,...browserPorts,ticketRegistry,projectFiles,presetOperations,resultMemory,candidateReadiness:(...args)=>readiness(...args)})
 
 
@@ -93,8 +93,7 @@ const workspace=createWorkspace({session,recoveryFailed,documentView,layoutApi,c
  expose("searchLayout",()=>workspace.layout.searchLayout)
  expose("validateAutomatic",()=>workspace.automatic.validateAutomatic)
  expose("engineeringExample",()=>workspace.groups.engineeringExample)
- expose("change",()=>workspace.app.change)
- expose("insert",()=>workspace.app.insert)
+ expose("change",()=>operation=>{workspace.app.finish();window.editFixture(operation);workspace.app.refresh()})
  expose("directMode",()=>workspace.dialogs.directMode)
  expose("projectMode",()=>workspace.dialogs.projectMode)
  expose("makePrompt",()=>workspace.ai.makePrompt)
@@ -156,8 +155,8 @@ const workspace=createWorkspace({session,recoveryFailed,documentView,layoutApi,c
  expose("lastResult",()=>undefined,v=>{if(v!=="")throw Error("Use clear");resultMemory.clear()})
 
  window.installFixture=project=>{
-  const {token}=workspace.model.projectSession.begin('fixture')
-  try{workspace.model.projectSession.commit(token,project)}catch(error){workspace.model.projectSession.cancel(token);throw error}
+  const {token}=session.begin('fixture')
+  try{workspace.model.reportPersistence(session.commit(token,project))}catch(error){session.cancel(token);throw error}
   return workspace.model.currentProject()
  }
  window.editFixture=operation=>{const draft=structuredClone(workspace.model.currentProject());operation(draft);return window.installFixture(draft)}

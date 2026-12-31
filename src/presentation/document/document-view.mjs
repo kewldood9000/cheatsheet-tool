@@ -5,7 +5,6 @@ import {boxes,objects,find,parent,style,locked,safe,targetCount,excess,groupFor,
 import {checkLayout,normalizeProjectDraft} from '../../domain/document/validation.mjs'
 import {parseContent} from '../../domain/document/content-codec.mjs'
 import {schema2,validateV2} from '../../domain/document/grouped-codec.mjs'
-import {applyPreset} from '../../domain/document/presets.mjs'
 
 function freeze(value){
  if(value&&typeof value==='object'){
@@ -38,7 +37,7 @@ export function createDocumentView({session,uid,readDefaultPreset}){
   groupFor:b=>groupFor(current(),b),layoutOf:o=>layoutOf(current(),o),
   siblings:o=>siblings(current(),o),resolveSelection:ids=>resolveSelection(current(),ids),
   importSchema,validateData,imported,checkLayout,checkProject:normalizeProjectDraft,
-  projectQueries,setPreset:applyPreset,defaultPreset:readDefaultPreset,
+  projectQueries,defaultPreset:readDefaultPreset,
   parse:raw=>parseContent(raw,uid),schema2,validateV2
  })
 }

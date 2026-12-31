@@ -19,9 +19,9 @@ test('safe overflow repair commits one candidate and reports the remaining warni
 })
 test('new warning causes the affected box to revert and rejects unsafe repair',async()=>{
  const f=fixture({reject:true}),old=f.session.snapshot(),result=await f.operations.repairAll()
- assert.deepEqual(result,{kind:'unchanged',remaining:1});assert.equal(f.session.snapshot(),old);assert.deepEqual(f.writes,[])
+ assert.deepEqual(result,{kind:'unchanged',remaining:1,diagnostic:{code:'NO_CHANGES',category:'outcome',severity:'info',operation:'overflow.repair',targetIds:[],message:'The operation makes no changes.'}});assert.equal(f.session.snapshot(),old);assert.deepEqual(f.writes,[])
 })
 test('repair readiness errors and stale sessions do not commit',async()=>{
- const failed=fixture({ready:async()=>{throw Error('Fonts')}});assert.deepEqual(await failed.operations.repairAll(),{kind:'readiness-failed',message:'Fonts'});assert.deepEqual(failed.writes,[])
- let release;const f=fixture({ready:()=>new Promise(r=>{release=r})}),pending=f.operations.repairAll(),{token,draft}=f.session.begin();draft.title='Edited';f.session.commit(token,draft);release();assert.deepEqual(await pending,{kind:'stale'});assert.equal(f.writes.length,1);assert.equal(f.session.snapshot().title,'Edited')
+ const failed=fixture({ready:async()=>{throw Error('Fonts')}});assert.deepEqual(await failed.operations.repairAll(),{kind:'readiness-failed',message:'Fonts',diagnostic:{code:'READINESS_FAILURE',category:'adapter',severity:'error',operation:'overflow.ready',targetIds:[],message:'The renderer was not ready.'}});assert.deepEqual(failed.writes,[])
+ let release;const f=fixture({ready:()=>new Promise(r=>{release=r})}),pending=f.operations.repairAll(),{token,draft}=f.session.begin();draft.title='Edited';f.session.commit(token,draft);release();assert.deepEqual(await pending,{kind:'stale',diagnostic:{code:'STALE_REQUEST',category:'conflict',severity:'error',operation:'overflow.repair',targetIds:[],message:'The source changed or the request was canceled.'}});assert.equal(f.writes.length,1);assert.equal(f.session.snapshot().title,'Edited')
 })

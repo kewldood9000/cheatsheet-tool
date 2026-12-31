@@ -1,5 +1,5 @@
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createToolbar({appPort,inspectorPort,layoutPort,modelPort,renderPort,revisionsPort,settingsPort,typographyPort,workspacePort,writingPort}){
+export function createToolbar({appPort,inspectorPort,layoutPort,modelPort,renderPort,revisionsPort,settingsPort,typographyPort,workspacePort,writingPort,formatCommands}){
 const paths={
  Save:'M4 3h12l5 5v13H3V3h1 M8 3v6h8V3 M7 21v-8h10v8',
  Undo:'M9 5 3 11l6 6 M4 11h10q7 0 7 8',
@@ -52,40 +52,11 @@ function buildToolbar(){
  }
  settingsPort.setupHints()
 }
-function sizeKey(o,key){return key==='body'&&o.data?.type==='subheading'?'heading':key}
-function sizeTargets(targets,key,project=modelPort.currentProject()){
- const {locked}=modelPort.projectQueries(project)
- return targets.flatMap(o=>o.boxes?[o,...o.boxes.flatMap(b=>[b,...b.elements])]:o.elements?[o,...o.elements]:[o])
- .filter(t=>!locked(t)&&t.data?.type!=='divider'&&(key!=='formula'||!t.data||t.data.type==='formula'||Object.values(t.data).some(x=>String(x).includes('$'))))
-}
-function containsLock(t){return t.locked||(t.boxes||t.elements||[]).some(containsLock)}
-function points(t,key,project=modelPort.currentProject()){
- const s=modelPort.style(t,project)
- return typographyPort.tenth(layoutPort.printed(t,s,project)[sizeKey(t,key)]*(t.data?s.scale:1))
-}
 function applyQuickSize(key,input){
  const {kind,targets}=modelPort.selectionScope(),n=+input.value
  if(input.value===''||!Number.isFinite(n)||kind==='missing')return syncToolbar()
- appPort.finish()
- appPort.change(project=>{
- const {find,style}=modelPort.projectQueries(project)
- if(kind==='document'){
- const a={...layoutPort.adjustment(project),[key==='body'?'text':'formula']:typographyPort.tenth(n)}
- modelPort.check(project.style.body+a.text>0&&project.style.heading+a.text>0&&project.style.formula+a.formula>0,'Sizes must stay positive.')
- typographyPort.setAdjust(a,false,project);typographyPort.remeasureAll(project);return
- }
- const list=sizeTargets(targets.map(t=>find(t.id)),key,project).filter(t=>!containsLock(t))
- modelPort.check(list.length&&n>0,'Choose a positive point size for an unlocked target.')
- // Resolve every baseline before updating inherited styles.
- const edits=list.map(t=>{
- const s=style(t),scale=t.data?s.scale:1,k=sizeKey(t,key)
- const value=s[k]+(n-points(t,key,project))/scale
- modelPort.check(value>0,'Reduce the document adjustment first.')
- return {t,k,value}
- })
- for(const {t,k,value} of edits)t.style[k]=value
- for(const e of list)if(e.data&&!e.sizeLock)e.h=layoutPort.measure(e,style(e),project).h
- })
+ appPort.runEdit(()=>formatCommands.quickSize(kind==='document'?[]:targets.map(t=>t.id),key,n))
+
 }
 function syncToolbar(){
  modelPort.$('#zoom').textContent=Math.round(modelPort.zoom*100)+'%'
@@ -96,7 +67,7 @@ function syncToolbar(){
  workspacePort.updateScope(kind,label,page,o)
  modelPort.$('#unit').textContent=global?'Δ pt':'pt'
  for(const key of ['body','formula']){
- const n=modelPort.$('#quick'+key),values=global?[layoutPort.adjustment()[key==='body'?'text':'formula']]:kind==='missing'?[]:sizeTargets(targets,key).filter(t=>!containsLock(t)).map(t=>points(t,key))
+ const n=modelPort.$('#quick'+key),values=global?[layoutPort.adjustment()[key==='body'?'text':'formula']]:kind==='missing'?[]:formatCommands.selectedSizeValues(modelPort.currentProject(),targets.map(t=>t.id),key)
  n.disabled=!values.length
  n.dataset.start=values[0]??0
  if(document.activeElement!==n)n.value=values.every(v=>v===values[0])?values[0]??'':''

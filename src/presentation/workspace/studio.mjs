@@ -1,9 +1,10 @@
 import {possibleImportRepeats} from '../../domain/document/import-preview.mjs'
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createStudio({appPort,automaticPort,dialogsPort,groupsPort,layoutPort,modelPort,paperPort,renderPort,settingsPort,surfacesPort,typographyPort,workspacePort,projectFiles,preferencesPort}){
-let thumbs=false,proposal,proposalToken,searchTerm=''
+export function createStudio({appPort,dialogsPort,groupsPort,layoutPort,modelPort,paperPort,renderPort,settingsPort,surfacesPort,typographyPort,workspacePort,projectFiles,preferencesPort}){
+let thumbs=false,proposal,proposalReview,searchTerm=''
 async function manualSave(as=false){
  const result=await projectFiles.save(as,()=>modelPort.notice('Saving.'))
+ modelPort.reportOutcome(result)
  const messages={busy:'A save is already in progress. Save again when it finishes.',downloaded:'Project downloaded',stale:'Document changed. Save again.',saved:'Saved to file','saved-earlier':'Saved earlier version; active document has changed',failed:'Save failed'}
  if(messages[result.kind])modelPort.notice(messages[result.kind])
  if(result.kind==='failed'&&confirm('Could not write this file. Download a project copy?'))appPort.download(result.name,result.serial)
@@ -67,12 +68,13 @@ function layoutMetrics(warnings,automatic,project=modelPort.currentProject()){
  return metrics
 }
 function cancelLayoutProposal(){
- if(proposalToken)modelPort.projectSession.cancel(proposalToken)
- proposal=null;proposalToken=null
+ proposalReview?.cancel()
+ proposal=null;proposalReview=null
 }
-function propose(draft,view,automatic,token){
- proposal=null
- proposalToken=token
+function propose(review){
+ cancelLayoutProposal()
+ proposalReview=review
+ const automatic=review.info
  const metrics=layoutMetrics(appPort.alerts,automatic)
  const before=modelPort.currentProject()
  dialogsPort.show('Review layout','<div class=row>'+appPort.btn('Apply layout','Apply layout','primary')+appPort.btn('Cancel','Close')+'<span id=delta></span></div><div class="split compare"><div>Before<div id=before></div></div><div>Proposed<div id=after></div></div></div>')
@@ -80,42 +82,24 @@ function propose(draft,view,automatic,token){
  miniatures(modelPort.$('#before'),width)
  try{
 
- if(view)draft.view=view
- modelPort.checkProject(draft)
- renderPort.withRenderedCandidate(draft,()=>{
- const warnings=automatic?automaticPort.validateAutomatic(automatic.scope,automatic.mode,automatic.opts,automatic.contract,automatic.beforeWarnings,draft):layoutPort.validate(draft),after=layoutMetrics(warnings,automatic,draft)
- proposal=modelPort.projectSession.stage(token,draft)
+ review.stage(({proposal:staged,warnings,project:draft})=>{
+ const after=layoutMetrics(warnings,automatic,draft)
+ proposal=staged
  if(!proposal){dialogsPort.modal.close();modelPort.notice("No changes to apply.");return}
  modelPort.$('#delta').textContent=(warnings.length?warnings.length+' issues · check before applying':'No layout issues')+' · '+modelPort.pageSummary(draft)
  modelPort.$('.compare',dialogsPort.modal).insertAdjacentHTML('beforebegin','<div class=stats>'+Object.keys(metrics).map(k=>'<div>'+k+'<strong>'+metrics[k]+' → '+after[k]+'</strong></div>').join('')+'</div>')
  miniatures(modelPort.$('#after'),width,false,draft)
  if(JSON.stringify(before.adjustments)!==JSON.stringify(draft.adjustments))modelPort.$('#delta').textContent+=' · '+typographyPort.typeSummary(draft)
  })
- }catch(e){modelPort.projectSession.cancel(token);dialogsPort.modal.close();alert(e.message)}
+ }catch(e){modelPort.reportFailure(e,'studio.command');cancelLayoutProposal();dialogsPort.modal.close();alert(e.message)}
 }
-function alignGuide(o,k,v,project=modelPort.currentProject()){
- const {siblings}=modelPort.projectQueries(project)
- const size=k==='x'?'w':'h'
- const edge=layoutPort.area(o,project);for(const line of [edge[k],edge[k]+edge[size]-o[size]])if(Math.abs(v-line)<4/modelPort.zoom)return {v:line,line}
- for(let t of siblings(o))if(!modelPort.selection.includes(t.id))for(let f of [0,.5,1])for(let g of [0,1,.5]){
- let line=t[k]+f*t[size],x=line-g*o[size]
- if(Math.abs(v-x)<4/modelPort.zoom)return {v:x,line}
- }}
 function transfer(e,drag){
- const project=drag.draft,{find,locked,parent,siblings}=modelPort.projectQueries(project)
  if(drag.handle||drag.items.length!==1)return
- let [o,old]=drag.items[0],target=document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.matches(o.data?'.box':'.page'))
+ const [o]=drag.items[0],target=document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.matches(o.data?'.box':'.page'))
  if(!target)return
- let dest=find(target.dataset.id)
- if(!dest||locked(dest))return
- if(!o.data){
- let hover=document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.matches('.box')&&n.dataset.id!==o.id)
- if(hover){let other=find(hover.dataset.id);if(other&&other.section!==o.section)o.section=other.section||''}
- }
- if(parent(o)===dest)return
- let r=(o.data?modelPort.$('.inner',target):target).getBoundingClientRect(),list=siblings(o)
- list.splice(list.indexOf(o),1);(dest.elements||dest.boxes).push(o)
- o.x=(e.clientX-r.left)/modelPort.zoom-8;o.y=(e.clientY-r.top)/modelPort.zoom-5;layoutPort.clamp(o,project);reveal(o,project)
+ const hover=o.data?null:document.elementsFromPoint(e.clientX,e.clientY).find(n=>n.matches('.box')&&n.dataset.id!==o.id)
+ const r=(o.data?modelPort.$('.inner',target):target).getBoundingClientRect()
+ return {id:target.dataset.id,sectionId:hover?.dataset.id,x:(e.clientX-r.left)/modelPort.zoom-8,y:(e.clientY-r.top)/modelPort.zoom-5}
 }
 function utilization(){
  const count=layoutPort.overflowIds(appPort.alerts).size
@@ -143,21 +127,17 @@ function duplicates(a){
 function replaceTerms(){
  let from=modelPort.$('#term').value,to=modelPort.$('#replacement').value
  if(!from)return
- let replace=x=>Array.isArray(x)?x.map(replace):typeof x==='string'?x.split(from).join(to):x
- appPort.change(project=>{const {objects,locked}=modelPort.projectQueries(project);for(let o of objects())if(!locked(o)){
- if(o.title)o.title=replace(o.title)
- if(o.data)for(let k of Object.keys(o.data))if(!['src','type','id'].includes(k))o.data[k]=replace(o.data[k])
- }})
+ appPort.change({type:'replace-text',from,to})
  dialogsPort.modal.close()
 }
 function reportOpen(result){
+ modelPort.reportOutcome(result)
  if(result.kind==='opened'){modelPort.reportPersistence(result.commit);modelPort.selection=[];appPort.refresh();return true}
  if(result.kind==='stale')modelPort.notice('Document changed. Open again.')
  if(result.kind==='fallback')modelPort.$('#open').click()
  if(result.kind==='failed')alert(result.message)
  return false
 }
-function acceptOpen(token,project){return reportOpen(projectFiles.acceptOpen(token,project))}
 async function openProject(){return reportOpen(await projectFiles.open())}
 async function openSelected(file){return reportOpen(await projectFiles.openSelected(file))}
 function startStudio(){
@@ -165,13 +145,13 @@ function startStudio(){
  appPort.actions['Fix all overflow']=layoutPort.fixAllOverflow
  Object.assign(appPort.actions,{
  Open:openProject,Save:()=>manualSave(),'Save As':()=>manualSave(true),
- 'Apply layout':()=>{if(!proposal||!dialogsPort.modal.open)return;const token=proposalToken;proposal=null;proposalToken=null;try{modelPort.projectSession.apply(token);dialogsPort.modal.close();appPort.refresh()}catch(error){dialogsPort.modal.close();modelPort.notice('Layout preview is stale. Run the tool again.')}},
+ 'Apply layout':()=>{if(!proposal||!dialogsPort.modal.open)return;const review=proposalReview;proposal=null;proposalReview=null;try{modelPort.reportPersistence(review.apply());dialogsPort.modal.close();appPort.refresh()}catch(error){modelPort.reportFailure(error,'studio.command');review.cancel();dialogsPort.modal.close();modelPort.notice('Layout preview is stale. Run the tool again.')}},
  'Find and replace':()=>dialogsPort.show('Find and replace','<p>Exact text across unlocked titles and content, including LaTeX.</p><label>Find<input id=term></label><label>Replace with<input id=replacement></label>'+appPort.btn('Replace all')),
  'Replace all':replaceTerms,
  'Group topics':()=>{let a=modelPort.selection.map(modelPort.find).filter(b=>b.elements&&!modelPort.locked(b));if(!a.length&&modelPort.currentBox()&&!modelPort.locked(modelPort.currentBox()))a=[modelPort.currentBox()]
  if(!a.length)return alert('Ctrl-click the topics to group first.')
  let name=prompt('Section name · blank to ungroup',a[0].section||'')
- if(name!==null)appPort.change(project=>{const {find}=modelPort.projectQueries(project);a.forEach(b=>find(b.id).section=name.trim())})},
+ if(name!==null)appPort.change({type:'assign-section',ids:a.map(b=>b.id),name})},
  Thumbnails:()=>{thumbs=!thumbs;modelPort.$('#thumbs').hidden=!thumbs;navigate()},
  'Interface size':()=>{dialogsPort.show('Interface size','<label for=uiSize>Interface scale</label><div class="scaleControl"><input type=range min=80 max=150 step=5 id=uiSize><output for=uiSize></output></div><p class=ui-help>Changes take effect immediately. Page size and printed text stay the same.</p>')
  let s=modelPort.$('#uiSize');s.value=100*Number(document.body.style.getPropertyValue('--ui')||1)
@@ -209,8 +189,7 @@ function startStudio(){
  paperPort.startPaper()
 }
  return Object.freeze({
-  acceptOpen,
-  alignGuide,
+  reportOpen,
   cancelLayoutProposal,
   duplicates,
   clearFileAssociation:projectFiles.clearAssociation,
@@ -222,7 +201,8 @@ function startStudio(){
   navigate,
   openProject,
   openSelected,
-  get proposal(){return proposal},set proposal(value){proposal=value},
+  get proposal(){return proposal},
+  cancelLayoutProposal,
   propose,
   reveal,
   sectionKey,

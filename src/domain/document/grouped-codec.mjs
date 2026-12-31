@@ -1,8 +1,10 @@
 import {importSchema,validateData,dataFields} from './content.mjs'
-import {identifierPattern,check} from './identity.mjs'
+import {identifierPattern} from './identity.mjs'
 import {baseStyle} from './defaults.mjs'
 import {boxes,objects,parent,targetCount} from './queries.mjs'
 import {adjustment} from '../typography/points.mjs'
+import {guard} from '../shared/diagnostics.mjs'
+const check=guard('grouped.decode')
 
 export function schema2(){
  const old=importSchema(),num={type:'number'},positive={type:'number',exclusiveMinimum:0},str={type:'string'},bool={type:'boolean'},integer={type:'integer',minimum:1,maximum:100}
@@ -26,7 +28,7 @@ export function schema2(){
 export function validateV2(a){
  const ids=new Set(),schema=schema2()
  function visit(v,s,path){
- const fail=msg=>check(false,path+' '+msg)
+ const fail=msg=>check(false,'INVALID_SCHEMA',path+' '+msg)
  if(s.$ref)return visit(v,schema.$defs.style,path)
  if(s.oneOf){const match=s.oneOf.find(t=>t.properties.type.const===v?.type);if(!match)fail('unsupported type');return visit(v,match,path)}
  if(s.enum&&!s.enum.includes(v))fail('expected '+s.enum.join(' / '))

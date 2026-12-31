@@ -1,10 +1,12 @@
-import {check,isValidId} from './identity.mjs'
+import {isValidId} from './identity.mjs'
 import {dataFields,validateData,imported,contentDefaults} from './content.mjs'
 import {box,element,baseStyle} from './defaults.mjs'
 import {objects,find as findIn,locked as isLocked,parent as parentOf,safe as safeArea,style as resolvedStyle,siblings as siblingsOf} from './queries.mjs'
 import {normalizeProjectDraft} from './validation.mjs'
 import {revisionOperations as opFields} from './editable-codec.mjs'
 import {place} from '../layout/policy.mjs'
+import {guard} from '../shared/diagnostics.mjs'
+const check=guard('revision.apply')
 
 // Apply only to a caller-owned draft. Geometry-dependent facts come from the
 // supplied measurement/placement port; the command owns all mutation rules.
@@ -14,13 +16,13 @@ export function applyRevisionMutations(project,ops,{uid,room,measure,pageObstacl
  const touched=new Set(),affected=new Set(),reserved=new Set(objects(project).map(o=>o.id))
  const take=(id,kind)=>{
  const item=find(id)
- check(item&&(!kind||item[kind]),'Missing or incompatible target '+id)
- check(!locked(item),'Locked target '+id)
+ check(item&&(!kind||item[kind]),'MISSING_TARGET','Missing or incompatible target '+id,{targetIds:[id]})
+ check(!locked(item),'LOCKED_TARGET','Locked target '+id,{targetIds:[id],constraint:'effective-lock'})
  return item
  }
- function newId(id){check(typeof id==='string'&&isValidId(id)&&!reserved.has(id),'Invalid or duplicate ID '+id);reserved.add(id);return id}
+ function newId(id){check(typeof id==='string'&&isValidId(id)&&!reserved.has(id),'INVALID_ID','Invalid or duplicate ID '+id,{targetIds:[id],constraint:'unique-id'});reserved.add(id);return id}
  function mark(b){touched.add(b.id);affected.add(parent(b).id)}
- function insertAt(list,o,i=list.length){check(Number.isInteger(i)&&i>=0&&i<=list.length,'Invalid insertion index');list.splice(i,0,o)}
+ function insertAt(list,o,i=list.length){check(Number.isInteger(i)&&i>=0&&i<=list.length,'INVALID_INPUT','Invalid insertion index');list.splice(i,0,o)}
  function add(b,d,index){
  const data=dataFields(d);validateData(data)
  const id=newId(d.id),e={...element(uid,d.type),id,data:imported({...data,id})}
@@ -29,12 +31,12 @@ export function applyRevisionMutations(project,ops,{uid,room,measure,pageObstacl
  }
  for(const op of ops){
  const {operation:k,topicId,elementId,pageId,changes:c}=op
- check(Object.hasOwn(opFields,k),'Unknown operation '+k)
- if(k.startsWith('update'))check(c&&typeof c==='object'&&!Array.isArray(c)&&Object.keys(c).length,'Missing changes')
+ check(Object.hasOwn(opFields,k),'INVALID_OPERATION','Unknown operation '+k)
+ if(k.startsWith('update'))check(c&&typeof c==='object'&&!Array.isArray(c)&&Object.keys(c).length,'INVALID_INPUT','Missing changes')
  switch(k){
  case 'addTopic':{
  const t=op.topic,p=take(pageId??project.pages[0].id,'boxes')
- check(typeof t.title==='string'&&t.title.trim()&&Array.isArray(t.elements),'Invalid topic')
+ check(typeof t.title==='string'&&t.title.trim()&&Array.isArray(t.elements),'INVALID_SCHEMA','Invalid topic')
  const b={...box(uid),id:newId(t.id),title:t.title,section:t.section||''}
  const area=safe(p);b.w=Math.min(b.w,area.w)
  Object.assign(b,place(b,area,pageObstacles(p,p.boxes,project),0)||{x:area.x,y:area.y})
@@ -44,15 +46,15 @@ export function applyRevisionMutations(project,ops,{uid,room,measure,pageObstacl
  case 'addElement':add(take(topicId,'elements'),op.element,op.index);break
  case 'updateElement':{
  const e=take(elementId,'data')
- check(Object.keys(c).every(f=>f==='name'||Object.hasOwn(contentDefaults(e.data.type),f)),'Unsupported element field')
+ check(Object.keys(c).every(f=>f==='name'||Object.hasOwn(contentDefaults(e.data.type),f)),'INVALID_INPUT','Unsupported element field')
  e.data={...e.data,...c};validateData(e.data);mark(parent(e));break}
  case 'updateTopic':{
  const b=take(topicId,'elements')
- check(Object.keys(c).every(f=>['title','section'].includes(f)&&typeof c[f]==='string')&&c.title?.trim()!=='','Invalid title or section')
+ check(Object.keys(c).every(f=>['title','section'].includes(f)&&typeof c[f]==='string')&&c.title?.trim()!=='','INVALID_INPUT','Invalid title or section')
  Object.assign(b,c);mark(b);break}
  case 'moveTopic':case 'moveElement':case 'removeTopic':case 'removeElement':{
  const topic=k.endsWith('Topic'),o=topic?take(topicId,'elements'):take(elementId,'data'),from=parent(o)
- check(!o.elements?.some(e=>e.locked),'Topic contains locked elements')
+ check(!o.elements?.some(e=>e.locked),'LOCKED_TARGET','Topic contains locked elements',{targetIds:[o.id],constraint:'child-lock'})
  if(topic)affected.add(from.id);else mark(from)
  const dest=k.startsWith('move')?(topic?take(pageId,'boxes'):take(topicId,'elements')):null
  siblings(o).splice(siblings(o).indexOf(o),1)
@@ -64,14 +66,14 @@ export function applyRevisionMutations(project,ops,{uid,room,measure,pageObstacl
  break}
  case 'updateFormatting':case 'updateLayout':{
  const o=take(op.targetId)
- check(!o.elements?.some(e=>e.locked)&&!o.boxes?.some(b=>b.locked||b.elements.some(e=>e.locked)),'Target contains locked content')
+ check(!o.elements?.some(e=>e.locked)&&!o.boxes?.some(b=>b.locked||b.elements.some(e=>e.locked)),'LOCKED_TARGET','Target contains locked content',{targetIds:[o.id],constraint:'child-lock'})
  if(k==='updateFormatting'){
- check(Object.keys(c).every(f=>Object.hasOwn(base,f)&&typeof c[f]===typeof base[f]&&(typeof c[f]!=='number'||c[f]>=0&&(!['scale','body','formula','line','heading'].includes(f)||c[f]>0))),'Invalid formatting')
+ check(Object.keys(c).every(f=>Object.hasOwn(base,f)&&typeof c[f]===typeof base[f]&&(typeof c[f]!=='number'||c[f]>=0&&(!['scale','body','formula','line','heading'].includes(f)||c[f]>0))),'INVALID_INPUT','Invalid formatting')
  o.style={...o.style,...c}
  }else for(const [f,v] of Object.entries(c)){
- check(Number.isFinite(v),'Expected numeric layout value')
- if(!o.boxes&&['x','y','w','h'].includes(f)){check(!(['x','y'].includes(f)?o.positionLock:o.sizeLock),'Locked geometry');o[f]=v}
- else{check(!o.data&&['columns','inside','columnGap'].includes(f),'Unsupported layout field');o.layout={...o.layout,[f]:v}}
+ check(Number.isFinite(v),'INVALID_GEOMETRY','Expected numeric layout value')
+ if(!o.boxes&&['x','y','w','h'].includes(f)){check(!(['x','y'].includes(f)?o.positionLock:o.sizeLock),'LOCKED_TARGET','Locked geometry',{targetIds:[o.id],constraint:'geometry-lock'});o[f]=v}
+ else{check(!o.data&&['columns','inside','columnGap'].includes(f),'INVALID_OPERATION','Unsupported layout field');o.layout={...o.layout,[f]:v}}
  }
  if(o.boxes){affected.add(o.id);o.boxes.forEach(mark)}else mark(o.data?parent(o):o)
  break}

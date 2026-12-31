@@ -1,6 +1,6 @@
 import {defaultImportMode,routeImportPreview} from '../../domain/document/import-preview.mjs'
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createDialogs({aiPort,appPort,modelPort,renderPort,revisionsPort,samplesPort,scopedPort,settingsPort,studioPort,surfacesPort,toolbarPort,presetOperations,importOperations,readText}){
+export function createDialogs({aiPort,appPort,modelPort,renderPort,revisionsPort,samplesPort,scopedPort,settingsPort,studioPort,surfacesPort,toolbarPort,presetOperations,importOperations,readText,formatCommands,projectFiles}){
 const modal=modelPort.$('dialog'),ai=appPort.btn('Generate AI Prompt','Generate AI Prompt','primary')
 appPort.actions.Close=()=>modal.close()
 function show(title,html){
@@ -11,15 +11,17 @@ function show(title,html){
  surfacesPort.focusSurface(modal)
 }
 function values(){return Object.fromEntries(modelPort.all('[data-key]',modal).map(n=>[n.dataset.key,appPort.val(n)]))}
-function preset(k,v){let name=prompt('Preset name');if(name)try{presetOperations.save(k,name,v)}catch{alert('Could not save preset')}}
+function preset(k,v){let name=prompt('Preset name');if(name)try{presetOperations.save(k,name,v)}catch(error){modelPort.reportFailure(error,'preset.save');alert('Could not save preset')}}
 function presets(k,apply){
- try{return presetOperations.list(k).map(({key,name})=>{appPort.actions['load:'+key]=()=>apply(presetOperations.read(key));return appPort.btn(name,'load:'+key)}).join('')}catch{return ''}
+ try{return presetOperations.list(k).map(({key,name})=>{appPort.actions['load:'+key]=()=>apply(presetOperations.read(key));return appPort.btn(name,'load:'+key)}).join('')}catch(error){modelPort.reportFailure(error,'preset.list');return ''}
 }
 const guide='<p>Choose a target and task in Generate AI Prompt. Paste the prompt into an external chat with your source materials. Bring the resulting JSON back to this tab. Use Import, check the preview and apply. Review packing and validation, refine individual boxes, save a project, then export a PDF.</p>'
 appPort.actions.Help=()=>show('Study session workflow','<h3>Build a sheet</h3>'+guide+'<h3>Format a selection</h3><p>Click outside the paper to adjust the document. Text and Formula show document offsets (Δ pt) or the selected size (pt). Open the scope selector beside Insert to choose a parent box, page or the document. On compact screens check Menu and More for folded controls. Open Style &amp; layout for overrides. Apply staged changes before closing. Project saves an editable file. Browser autosave stays on this device.</p><h3>Shortcuts</h3><dl class=helpKeys><dt>Ctrl + S</dt><dd>Save project</dd><dt>Ctrl + Z</dt><dd>Undo</dd><dt>Ctrl + Y or Ctrl + Shift + Z</dt><dd>Redo</dd><dt>Ctrl + C, V or D</dt><dd>Copy, paste or duplicate</dd><dt>Delete</dt><dd>Remove selection</dd><dt>Escape</dt><dd>Clear selection</dd><dt>Arrow keys</dt><dd>Move 1 px or 10 px with Shift</dd><dt>Ctrl-click</dt><dd>Select siblings</dd></dl><p>Hold Alt to bypass snapping. Drag a header to move a topic. Use the corner handle to resize.</p><h3>Writing and printing</h3><p>Use $math$, **bold**, *italic* and lines starting with - for bullets. See README for graph and import syntax. Geometry uses 96 px per inch. Preview opens a real-size window. Enter the monitor diagonal and native resolution, then check the one-inch line with a ruler. Print at actual size without browser headers, footers or extra margins.</p>')
 appPort.actions.New=()=>show('New project',appPort.field('Title','Untitled cheatsheet')+appPort.field('Printable pages',1)+settingsPort.presetField('Default layout')+appPort.btn('Create')+'<h3>Try an example</h3><div class=row>'+appPort.buttons('Circuit laws|Signals|Final exam')+'</div>')
-appPort.actions.Create=()=>{let v=values();if(!Number.isInteger(v['Printable pages'])||v['Printable pages']<1||v['Printable pages']>100)return alert('Use 1–100 pages')
- const {token}=modelPort.projectSession.begin('file-open'),draft=modelPort.fresh();try{draft.title=v.Title;modelPort.setPreset(draft,settingsPort.presetList().get(v.layoutPreset)||modelPort.defaultPreset());draft.pages=Array.from({length:v['Printable pages']},modelPort.page);studioPort.acceptOpen(token,draft);modal.close()}catch(error){modelPort.projectSession.cancel(token);alert(error.message)}}
+appPort.actions.Create=()=>{const v=values();try{
+ const result=projectFiles.createNew({title:v.Title,pages:v['Printable pages'],preset:settingsPort.presetList().get(v.layoutPreset)||modelPort.defaultPreset()})
+ if(studioPort.reportOpen(result))modal.close()
+ }catch(error){modelPort.reportFailure(error,'import.dialog');alert(error.message)}}
 const looks={Standard:modelPort.base,Compact:{body:6,padding:3,spacing:2,gap:4},'High Density':{body:6,formula:6,heading:8,padding:2,spacing:2,gap:2,line:1.1},'Black and White':{header:'#ffffff',edge:'#000000',ink:'#000000',graphColor:'#000000'},'Color-Coded Topics':{}}
 function format(s=modelPort.currentProject().style){
  show('Global formatting','<h3>Style presets</h3><div class="row presetTools">'+Object.keys(looks).map(k=>appPort.btn(k)).join('')+presets('format',format)+'</div><div class="formatGrid">'+appPort.styleFields(null)+'</div>'+appPort.buttons('Save format|Apply style'))
@@ -29,7 +31,7 @@ for(let k in looks)appPort.actions[k]=()=>{format({...modelPort.base,...looks[k]
 appPort.actions.Formatting=()=>{modal.dataset.palette='';format()}
 function readStyle(){return Object.fromEntries(Object.entries(values()).map(([k,v])=>[k.slice(6),v]))}
 appPort.actions['Save format']=()=>preset('format',readStyle())
-appPort.actions['Apply style']=()=>{appPort.change(project=>{project.style=readStyle();if(modal.dataset.palette==='Color-Coded Topics')modelPort.projectQueries(project).boxes().forEach((b,i)=>b.style.header??=['#e5dbff','#d2f0ed','#ffebc7'][i%3])});modal.close()}
+appPort.actions['Apply style']=()=>{appPort.runEdit(()=>formatCommands.globalStyle(readStyle(),modal.dataset.palette));modal.close()}
 const blankMode='Project — Blank Chat',projectMode='Project — Current Chat',directMode='Standalone Chat',genericMode='Generic — Custom Request'
 const sources={
  [blankMode]:'Use relevant available files and instructions from the new project conversation. Stay within the requested task.',
@@ -90,7 +92,7 @@ appPort.actions['Preview import']=()=>{
  if(modelPort.$('[data-key=target]',modal).value==='Apply Revision')throw Error('Choose a content import mode for this file.')
  pending=modelPort.parse(rawSource)
  modelPort.$('#report').innerHTML='<h3>'+pending.topics.length+' topics</h3>'+studioPort.duplicates(pending)+pending.topics.map(t=>'<div>'+modelPort.esc(t.title)+' · '+t.elements.map(d=>modelPort.esc(d.type)).join(', ')+'</div>').join('')+appPort.btn('Apply import','Apply import','primary')}
- catch(e){modelPort.$('#report').textContent=e.message+' — source retained above.'}
+ catch(e){modelPort.reportFailure(e,'import.dialog');modelPort.$('#report').textContent=e.message+' — source retained above.'}
  finally{
    const report=modelPort.$('#report')
    if(report?.textContent){
@@ -120,7 +122,7 @@ appPort.actions['Apply import']=async()=>{
  const button=modelPort.$('[data-cmd="Apply import"]',modal)
  if(button)button.disabled=true
  try{await applyImport(pending,mode,studioPort.importSettings())}
- catch(e){if(e.message.startsWith('Import canceled'))modelPort.notice(e.message);else alert(e.message)}
+ catch(e){modelPort.reportFailure(e,'import.dialog');if(['CANCELLED','STALE_REQUEST'].includes(e.diagnostic?.code))modelPort.notice(e.message);else alert(e.message)}
  finally{if(button)button.disabled=false}
 }
 for(let [i,name] of ['Circuit laws','Signals','Final exam'].entries())appPort.actions[name]=()=>importDialog(JSON.stringify(samplesPort.samples[i],null,2),true)

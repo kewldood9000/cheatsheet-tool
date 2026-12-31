@@ -1,5 +1,6 @@
+import {describeFailure} from '../../domain/shared/diagnostics.mjs'
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createModel({documentView,session,recoveryFailed}){
+export function createModel({documentView,session,recoveryFailed,diagnosticPort}){
 const $=(q,n=document)=>n.querySelector(q), all=(q,n=document)=>[...n.querySelectorAll(q)]
 const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;')
 function notice(v){$('#status').textContent=v;$('#status').title=v;$('#status').classList.toggle('bad',/failed|unavailable|could not/i.test(v))}
@@ -7,11 +8,13 @@ const copy=(...args)=>structuredClone(...args), sum=a=>a.reduce((x,y)=>x+y,0)
 // Workspace presentation state; the composed session owns the committed document.
 let selection=[],zoom=.85,heat=false,sensitivity=4,grid=false,snap=true
 const view=documentView
-const {types,base,layoutDefaults,validId,page,fresh,box,element,boxes,objects,find,parent,style,locked,safe,targetCount,excess,groupFor,layoutOf,siblings,importSchema,validateData,imported,checkLayout,checkProject,projectQueries,setPreset,defaultPreset,uid,parse,schema2,validateV2}=view
-function reportPersistence(result){if(result?.changed&&Object.hasOwn(result,'saved'))notice(result.saved?'Autosaved locally':'Autosave failed · Save a copy')}
-const projectSession=Object.freeze(Object.fromEntries(['snapshot','history','begin','isCurrent','cancel','commit','stage','apply','execute','step'].map(key=>[key,(...args)=>{
+const {types,base,layoutDefaults,validId,page,fresh,box,element,boxes,objects,find,parent,style,locked,safe,targetCount,excess,groupFor,layoutOf,siblings,importSchema,validateData,imported,checkLayout,checkProject,projectQueries,defaultPreset,uid,parse,schema2,validateV2}=view
+function reportOutcome(result){if(result?.diagnostic)diagnosticPort.report(result.diagnostic)}
+function reportFailure(error,operation){const record=describeFailure(error,operation);diagnosticPort.report(record);return record}
+function reportPersistence(result){reportOutcome(result);if(result?.changed&&Object.hasOwn(result,'saved'))notice(result.saved?'Autosaved locally':'Autosave failed · Save a copy')}
+const projectSession=Object.freeze(Object.fromEntries(['snapshot','history','execute','step'].map(key=>[key,(...args)=>{
  const result=session[key](...args)
- if(['commit','apply','execute','step'].includes(key))reportPersistence(result)
+ if(['execute','step'].includes(key))reportPersistence(result)
  return result
 }])))
 function selectionScope(){
@@ -65,13 +68,14 @@ const pageLabel=(p,project=currentProject())=>{const {targetCount}=projectQuerie
   projectQueries,
   projectSession,
   reportPersistence,
+  reportFailure,
+  reportOutcome,
   safe,
   schema2,
   selected,
   get selection(){return selection},set selection(value){selection=value},
   selectionScope,
   get sensitivity(){return sensitivity},set sensitivity(value){sensitivity=value},
-  setPreset,
   siblings,
   get snap(){return snap},set snap(value){snap=value},
   style,

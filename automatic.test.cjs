@@ -96,7 +96,7 @@ let pw;try{pw=require('playwright')}catch{pw=require(path.resolve(process.execPa
  const group=boxes()[0]
  choose(group);actions['Add topic']()
  const added=selected().id
- change(project=>insert(element('formula'),project))
+ document.querySelector('[data-cmd="add:formula"]').click()
  choose()
  await apply('fill',{boost:1})
  assert(find(added).elements.length===1,'Added equation lost')

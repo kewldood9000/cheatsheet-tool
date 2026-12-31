@@ -1,10 +1,10 @@
 import {dataFields} from '../../domain/document/content.mjs'
 import {documentKey as keyOf,revisionKey as revisionOf,checkRevision as guardRevision} from '../../domain/document/revision.mjs'
-import {exportSheet as encodeSheet,restoreSheet,fullChanges as editableChanges,revisionOperations as opFields} from '../../domain/document/editable-codec.mjs'
+import {exportSheet as encodeSheet} from '../../domain/document/editable-codec.mjs'
 
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createRevisions({appPort,dialogsPort,groupsPort,layoutPort,modelPort,renderPort,studioPort,typographyPort,exchangeOperations}){
-const revisionLayouts=['Fit affected topics','Preserve existing layout','Optimize affected pages','Auto-Cram','Auto-Fill']
+export function createRevisions({appPort,dialogsPort,groupsPort,layoutPort,modelPort,renderPort,studioPort,typographyPort,exchangeOperations,projectFiles}){
+const {revisionLayouts}=exchangeOperations
 function documentKey(){return keyOf(modelPort.currentProject())}
 function revisionKey(){return revisionOf(modelPort.currentProject())}
 function checkRevision(file){return guardRevision(modelPort.currentProject(),file)}
@@ -26,26 +26,33 @@ appPort.actions['Export Content']=()=>{
 }
 appPort.actions['Download export']=()=>{
  const v=dialogsPort.values(),full=v.kind==='AI Editable Document'
- if(v.kind==='Grouped layout (2.0)'){try{appPort.download(modelPort.currentProject().title+'.groups.json',groupsPort.groupExport())}catch(e){return alert(e.message)}}
+ if(v.kind==='Grouped layout (2.0)'){try{appPort.download(modelPort.currentProject().title+'.groups.json',groupsPort.groupExport())}catch(e){modelPort.reportFailure(e,'revision.dialog');return alert(e.message)}}
  else if(v.kind==='Full Project Backup')appPort.download(modelPort.currentProject().title+'.project.json',modelPort.currentProject())
  else appPort.download(modelPort.currentProject().title+(full?'.editable.json':'.cheatsheet.json'),exportSheet(full,v.embed))
  dialogsPort.modal.close()
 }
 function reviewRevision(file){
  const host=modelPort.$('#report')
- if(file.fileType==='editable'&&!modelPort.boxes().length&&file.documentId!==documentKey()){
- host.innerHTML='<p>Restore this exported sheet as a new project. The current document will be replaced.</p>'+appPort.btn('Restore document','Restore editable')
- appPort.actions['Restore editable']=()=>{try{const project=restoreSheet(file),{token}=modelPort.projectSession.begin('file-open');studioPort.acceptOpen(token,project);dialogsPort.modal.close()}catch(e){host.textContent=e.message}}
- return
+ const restore=projectFiles.previewRestore(file)
+ const source=modelPort.$('#raw').value
+ function cancelOnClose(review){
+  dialogsPort.modal.addEventListener('close',function cancelReview(){if(dialogsPort.modal.open&&host.isConnected)return;review.cancel();dialogsPort.modal.removeEventListener('close',cancelReview)})
  }
- checkRevision(file)
- const ops=file.fileType==='editable'?editableChanges(modelPort.currentProject(),file):file.operations
- modelPort.check(Array.isArray(ops)&&ops.length,'No changes found.')
+ if(restore){
+  cancelOnClose(restore)
+  host.innerHTML='<p>Restore this exported sheet as a new project. The current document will be replaced.</p>'+appPort.btn('Restore document','Restore editable')
+  appPort.actions['Restore editable']=()=>{try{
+   modelPort.check(modelPort.$('#raw')?.value===source,'Preview the restore again.')
+   if(studioPort.reportOpen(restore.apply()))dialogsPort.modal.close()
+  }catch(e){modelPort.reportFailure(e,'revision.dialog');host.textContent=e.message}}
+  return
+ }
+ const review=exchangeOperations.beginRevision(file),ops=review.operations
+ cancelOnClose(review)
  const target=modelPort.$('[data-key=target]',dialogsPort.modal)
  target.value='Apply Revision';target.onchange()
  const counts={},ids=new Set()
  const entries=ops.map((op,i)=>{
- modelPort.check(op&&Object.hasOwn(opFields,op.operation),'Unknown operation')
  const key=op.operation.replace(/([A-Z])/g,' $1')
  counts[key]=(counts[key]||0)+1
  const id=op.elementId||op.targetId||op.topicId||op.topic?.id
@@ -61,23 +68,23 @@ function reviewRevision(file){
  function changed(){preview.replaceChildren();status.textContent=checks.filter(n=>n.checked).length+' of '+ops.length+' selected'}
  host.onchange=changed;changed()
  for(const name of ['Select All','Deselect All'])appPort.actions[name]=()=>{checks.forEach(n=>n.checked=name==='Select All');changed()}
- const review=modelPort.projectSession.begin("revision")
- dialogsPort.modal.addEventListener('close',function cancelReview(){if(dialogsPort.modal.open&&host.isConnected)return;modelPort.projectSession.cancel(review.token);dialogsPort.modal.removeEventListener('close',cancelReview)})
  function run(commit){
- const chosen=ops.filter((_,i)=>checks[i].checked)
+ let applied=false
+ const indices=ops.flatMap((_,i)=>checks[i].checked?[i]:[]),chosen=indices.map(i=>ops[i])
  try{
- modelPort.check(modelPort.projectSession.isCurrent(review.token),"The document changed. Preview the revision again.");checkRevision(file);modelPort.check(chosen.length,'Select at least one change.')
+ review.checkCurrent()
+ modelPort.check(modelPort.$('#raw')?.value===source,'Preview the revision again.');modelPort.check(chosen.length,'Select at least one change.')
  if(commit&&chosen.some(op=>op.operation.startsWith('remove'))&&!confirm('Delete the selected items, including the contents of any removed topics?'))return
  modelPort.check(target.value==='Apply Revision','Choose Apply Revision.')
- const draft=exchangeOperations.applyRevision(chosen,dialogsPort.values().afterRevision,modelPort.copy(review.source))
+ const draft=review.prepare(indices,dialogsPort.values().afterRevision)
  renderPort.withRenderedCandidate(draft,()=>{
  const issues=layoutPort.validate(draft)
  status.textContent=chosen.length+' selected · '+issues.length+' layout warnings · '+typographyPort.typeSummary(draft)
  if(!commit){studioPort.miniatures(preview,300,false,draft);preview.scrollIntoView({block:'start'})}
- else if(!issues.length||confirm(status.textContent+'. Apply these changes?')){modelPort.projectSession.commit(review.token,draft);dialogsPort.modal.close();dialogsPort.rawSource=''}
+ else if(!issues.length||confirm(status.textContent+'. Apply these changes?')){modelPort.reportPersistence(review.apply());dialogsPort.modal.close();dialogsPort.rawSource='';applied=true}
  })
- if(commit&&!modelPort.projectSession.isCurrent(review.token))appPort.refresh()
- }catch(e){status.textContent=e.message}
+ if(applied)appPort.refresh()
+ }catch(e){modelPort.reportFailure(e,'revision.dialog');status.textContent=e.message}
  }
  appPort.actions['Show revision']=()=>run(false)
  appPort.actions['Commit revision']=()=>run(true)

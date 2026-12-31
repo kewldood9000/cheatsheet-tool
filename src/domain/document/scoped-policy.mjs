@@ -1,5 +1,7 @@
-import {check,isValidId} from './identity.mjs'
+import {isValidId} from './identity.mjs'
 import {contentDefaults,validateData} from './content.mjs'
+import {guard} from '../shared/diagnostics.mjs'
+const check=guard('scoped.validate')
 
 // The prompt and response validator use this same operation vocabulary.
 export const scopedFields=Object.freeze({
@@ -22,22 +24,22 @@ export function permittedAI(t){
  return keys
 }
 export function exactFields(v,names,where){
- check(v&&typeof v==='object'&&!Array.isArray(v),'Expected object for '+where)
+ check(v&&typeof v==='object'&&!Array.isArray(v),'INVALID_SCHEMA','Expected object for '+where)
  const fields=names.map(n=>n.replace(/\?$/,''))
- for(const k of Object.keys(v))check(fields.includes(k),'Unsupported '+where+' field '+k)
- for(const k of names)if(!k.endsWith('?'))check(Object.hasOwn(v,k),'Missing '+where+' field '+k)
+ for(const k of Object.keys(v))check(fields.includes(k),'INVALID_SCHEMA','Unsupported '+where+' field '+k)
+ for(const k of names)if(!k.endsWith('?'))check(Object.hasOwn(v,k),'INVALID_SCHEMA','Missing '+where+' field '+k)
 }
 export function nativeData(d){
  validateData(d)
  if(d.type==='table'){
   const count=d.headers?.length||d.rows[0]?.length
-  check(count&&d.rows.every(r=>r.length===count)&&(!d.widths?.length||d.widths.length===count&&d.widths.every(v=>v>=0)&&d.widths.reduce((x,y)=>x+y,0)<=100.01),'Use rectangular table rows and valid column percentages.')
+  check(count&&d.rows.every(r=>r.length===count)&&(!d.widths?.length||d.widths.length===count&&d.widths.every(v=>v>=0)&&d.widths.reduce((x,y)=>x+y,0)<=100.01),'INVALID_INPUT','Use rectangular table rows and valid column percentages.')
  }
- if(['image','diagram'].includes(d.type))check(d.src,'Supply actual embedded image data.')
- if(d.type==='formula')check(d.latex.trim(),'An equation cannot be empty.')
+ if(['image','diagram'].includes(d.type))check(d.src,'INVALID_SCHEMA','Supply actual embedded image data.')
+ if(d.type==='formula')check(d.latex.trim(),'INVALID_SCHEMA','An equation cannot be empty.')
 }
 export function validateNew(d){
  nativeData(d)
  exactFields(d,['type','id','name?',...Object.keys(contentDefaults(d.type)).map(k=>k+'?')],'new element')
- check(typeof d.id==='string'&&isValidId(d.id),'Give each added element a unique ID.')
+ check(typeof d.id==='string'&&isValidId(d.id),'INVALID_ID','Give each added element a unique ID.')
 }

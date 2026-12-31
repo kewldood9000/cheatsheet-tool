@@ -50,7 +50,8 @@ function pack(targets,pages,auto=true,spill=false,rebuild=false,project=modelPor
 }
 function validate(project=modelPort.currentProject()){
  renderPort.clearWarnings()
- const warnings=layoutApi.collectLayoutWarnings(project,{headingHeight:o=>renderPort.headingHeight(o,modelPort.zoom),elementMetrics:o=>renderPort.elementMetrics(o,modelPort.zoom),drawingObstacles:layoutDrawingObstacles})
+ const diagnostics=layoutApi.collectLayoutDiagnostics(project,{headingHeight:o=>renderPort.headingHeight(o,modelPort.zoom),elementMetrics:o=>renderPort.elementMetrics(o,modelPort.zoom),drawingObstacles:layoutDrawingObstacles})
+ const warnings=layoutApi.warningTuples(diagnostics)
  renderPort.highlightWarnings(warnings)
  return warnings
 }
@@ -61,6 +62,7 @@ async function fixAllOverflow(){
  const button=modelPort.$('#fixOverflow'),result=modelPort.$('#fixResult')
  button.disabled=true;result.textContent='Checking all pages.'
  const outcome=await repairAll()
+ modelPort.reportOutcome(outcome)
  if(outcome.kind==='readiness-failed'||outcome.kind==='stale'){
   result.textContent=outcome.kind==='stale'?'Document changed. Run repair again.':outcome.message
   button.disabled=false;return

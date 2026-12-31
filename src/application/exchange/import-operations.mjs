@@ -1,9 +1,10 @@
-import {check} from '../../domain/document/identity.mjs'
 import {page} from '../../domain/document/defaults.mjs'
 import {safe} from '../../domain/document/queries.mjs'
 import {normalizeProjectDraft} from '../../domain/document/validation.mjs'
 import {prepareLegacyImport,prepareGroupedImport,stageSupplement,reserveSupplement,assertSupplementPreserved} from '../../domain/document/import-commands.mjs'
 import {supplementAreas} from '../../domain/layout/import-placement.mjs'
+import {guard,failure} from '../../domain/shared/diagnostics.mjs'
+const check=guard('import.command')
 
 // One use case, one document transaction. The UI supplies target IDs, a
 // cancellation predicate and overflow consent; the actual import is detached.
@@ -25,23 +26,23 @@ export function createImportOperations({session,uid,placement,ready,measurements
   const incoming=reserveSupplement(project,staged,uid),areas=supplementAreas(project,fill)
   const waiting=[],measurementSession=measurements(true),ordered=fill?[...incoming].sort((b,c)=>c.w*c.h-b.w*b.h):incoming
   for(const b of ordered)if(!placement.seatSupplement(b,areas,fill,measurementSession,project))waiting.push(b)
-  if(waiting.length&&fill&&!approveOverflow({waiting:waiting.length,total:incoming.length}))throw Error('Import canceled. Your sheet is unchanged.')
+  if(waiting.length&&fill&&!approveOverflow({waiting:waiting.length,total:incoming.length}))throw failure('CANCELLED','import.command','Import canceled. Your sheet is unchanged.')
   const extra=new Map()
   for(const b of waiting){
    if(placement.seatSupplement(b,extra,false,measurementSession,project))continue
    const p=page(uid);project.targetPages??=project.pages.length;project.pages.push(p);extra.set(p,safe(project,p))
-   check(placement.seatSupplement(b,extra,false,measurementSession,project),'"'+b.title+'" is larger than the available page. Resize the incoming box and try again.')
+   check(placement.seatSupplement(b,extra,false,measurementSession,project),'LAYOUT_CONSTRAINT','"'+b.title+'" is larger than the available page. Resize the incoming box and try again.')
   }
   return {firstId:incoming[0].id,total:incoming.length,extra:extra.size}
  }
  async function apply(a,mode,opts={},interaction={}){
   if(mode==='Replace')mode='New document'
-  check(mode!=='Apply Revision','Preview a revision JSON first.')
+  check(mode!=='Apply Revision','REVIEW_REQUIRED','Preview a revision JSON first.')
   const {source,token,draft}=session.begin('import')
   let project=draft
   const commit=result=>{
-   check(interaction.isActive?.()!==false,'Import canceled. Your sheet is unchanged.')
-   check(session.isCurrent(token),'Import canceled. Your document changed while preparing the import.')
+   check(interaction.isActive?.()!==false,'CANCELLED','Import canceled. Your sheet is unchanged.')
+   check(session.isCurrent(token),'STALE_REQUEST','Import canceled. Your document changed while preparing the import.')
    const commitResult=session.commit(token,project)
    if(mode==='New document')clearFileAssociation()
    return {...result,commit:commitResult}
@@ -52,7 +53,7 @@ export function createImportOperations({session,uid,placement,ready,measurements
     const result=await supplemental(a,mode,opts,project,interaction.approveOverflow||(()=>false))
     normalizeProjectDraft(project);assertSupplementPreserved(source,project)
     const invalid=inspectCandidate(project).filter(w=>!before.has(JSON.stringify(w))&&!['Small heading','Below minimum font','Empty topic'].includes(w[1]))
-    check(!invalid.length,'Cannot safely place incoming content: '+invalid[0]?.[1]+'. Original sheet unchanged.')
+    check(!invalid.length,'LAYOUT_CONSTRAINT','Cannot safely place incoming content: '+invalid[0]?.[1]+'. Original sheet unchanged.',{targetIds:invalid.map(w=>w[0]),constraint:'incoming-placement'})
     return commit({kind:'supplemental',...result})
    }
    if(a.schemaVersion==='2.0'){

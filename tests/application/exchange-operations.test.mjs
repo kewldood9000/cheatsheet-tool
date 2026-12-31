@@ -5,6 +5,9 @@ import {autoScope,autoOptions} from '../../src/domain/layout/policy.mjs'
 import {createDocumentStore} from '../../src/application/session/document-store.mjs'
 import {createCandidateLayout} from '../../src/application/layout/candidate-operations.mjs'
 import {createExchangeOperations} from '../../src/application/exchange/exchange-operations.mjs'
+import {createScopedTicketRegistry} from '../../src/application/session/scoped-tickets.mjs'
+import {documentKey,revisionKey} from '../../src/domain/document/revision.mjs'
+import {exportSheet} from '../../src/domain/document/editable-codec.mjs'
 
 function fixture({warning=()=>[],onReflow=()=>{},onSearch=()=>{},onSolve=()=>{}}={}){
  let n=0;const uid=()=>`id${++n}`
@@ -18,11 +21,74 @@ function fixture({warning=()=>[],onReflow=()=>{},onSearch=()=>{},onSolve=()=>{}}
   solveElements:function*(scope,opts,measure,warnings,p){calls.push(['elements',scope.roots.map(o=>o.id)]);onSolve(p);yield 'measuring'},
   contractFor:()=>({assert:()=>calls.push(['contract'])}),readRenderedWarnings:warning,inspectCandidate:warning
  })
- const exchange=createExchangeOperations({geometry,layout})
- return {session,calls,exchange,layout,first,second,a,b,e,f}
+ const registry=createScopedTicketRegistry({snapshot:session.snapshot,generation:()=>session.history().generation,tabStorage:{getItem:()=>null,setItem:()=>{}},randomBytes:n=>new Uint8Array(n)})
+ const exchange=createExchangeOperations({geometry,layout,session,ticketRegistry:registry})
+ return {session,calls,exchange,layout,first,second,a,b,e,f,registry}
 }
 const update=(e,text='Edited')=>({operation:'updateElement',elementId:e.id,changes:{text}})
 const envelope=operations=>({fileType:'scoped',schemaVersion:'1.0',documentId:'d',baseRevision:'r',targetIds:[],requestId:'q',operations})
+const revision=(session,operations)=>({fileType:'revision',schemaVersion:'1.0',documentId:documentKey(session.snapshot()),baseRevision:revisionKey(session.snapshot()),operations})
+function scoped({session,registry,a,e},operations){
+ const file={...revision(session,operations),fileType:'scoped',requestId:'request',targetIds:[a.id]}
+ registry.rememberAI({...file,session:registry.aiSession,generation:session.history().generation,kind:'topic',task:'edit',method:'Edit in place',fit:false})
+ return file
+}
+
+test('revision review owns selection, immutable prepared candidate and atomic undo',()=>{
+ const {session,exchange,e,f}=fixture(),original=session.snapshot(),file=revision(session,[update(e),update(f,'Other')])
+ const review=exchange.beginRevision(file)
+ file.operations[0].changes.text='External mutation';review.operations[0].changes.text='View mutation'
+ assert.throws(()=>review.apply(),/Preview the revision again/)
+ const preview=review.prepare([0],'Preserve existing layout')
+ preview.pages[0].boxes[0].elements[0].data.text='Preview mutation'
+ assert.equal(session.snapshot(),original);assert.equal(session.history().undo,0)
+ assert.equal(review.apply().changed,true)
+ assert.equal(session.snapshot().pages[0].boxes[0].elements[0].data.text,'Edited')
+ assert.deepEqual(session.snapshot().pages[1],original.pages[1])
+ assert.throws(()=>review.apply(),/document changed/);session.step('undo');assert.deepEqual(session.snapshot(),original)
+})
+test('invalid selection, operation, cancellation and superseded revision cannot commit',()=>{
+ const {session,exchange,e}=fixture(),original=session.snapshot(),file=revision(session,[update(e)])
+ assert.throws(()=>exchange.beginRevision({...file,operations:[{operation:'invalid'}]}),/Unknown operation/)
+ assert.throws(()=>exchange.beginRevision({...file,baseRevision:'wrong'}),/out of date/)
+ const review=exchange.beginRevision(file)
+ review.prepare([0],'Preserve existing layout')
+ assert.throws(()=>review.prepare([1],'Preserve existing layout'),/Invalid selected/)
+ assert.throws(()=>review.apply(),/Preview the revision again/)
+ assert.throws(()=>review.prepare([0],'made up'),/Unknown revision layout/)
+ const next=exchange.beginRevision(file);assert.throws(()=>review.prepare([0],'Preserve existing layout'),/document changed/)
+ next.prepare([0],'Preserve existing layout');next.cancel();assert.throws(()=>next.apply(),/document changed/)
+ assert.equal(session.snapshot(),original);assert.equal(session.history().undo,0)
+})
+test('editable revisions use selected changes; no-op review creates no history',()=>{
+ const {session,exchange,e}=fixture(),file=exportSheet(session.snapshot(),{embed:true})
+ file.topics[0].elements[0].text='Editable update'
+ const review=exchange.beginRevision(file)
+ assert.equal(review.operations.length,1)
+ review.prepare([0],'Preserve existing layout');review.apply()
+ assert.equal(session.snapshot().pages[0].boxes[0].elements[0].data.text,'Editable update')
+ const same=exchange.beginRevision(revision(session,[update(e,'Editable update')]))
+ same.prepare([0],'Preserve existing layout');assert.equal(same.apply().changed,false);assert.equal(session.history().undo,1)
+})
+test('scoped review uses the issued ticket and commits only its exact staged candidate',()=>{
+ const f=fixture(),{session,exchange,e}=f,original=session.snapshot(),file=scoped(f,[update(e)])
+ assert.throws(()=>exchange.beginScoped({...file,requestId:'forged'},new Set()),/Unknown or expired/)
+ const review=exchange.beginScoped(file,new Set())
+ review.draft.pages[0].boxes[0].elements[0].data.text='Tampered'
+ review.ticket.targetIds.push('forged');file.operations[0].changes.text='Other'
+ assert.equal(session.snapshot(),original);assert.equal(session.history().undo,0)
+ assert.equal(review.apply().changed,true);assert.equal(session.snapshot().pages[0].boxes[0].elements[0].data.text,'Edited')
+ session.step('undo');assert.throws(()=>review.apply(),/out of date/);assert.deepEqual(session.snapshot(),original)
+})
+test('cancelled and rejected scoped reviews leave the committed snapshot unchanged',()=>{
+ let warn=false
+ const f=fixture({warning:()=>warn?[[f.b.id,'Overlap']]:[]}),{session,exchange,e}=f,original=session.snapshot()
+ const file=scoped(f,[update(e)]),review=exchange.beginScoped(file,new Set())
+ review.cancel();assert.throws(()=>review.apply(),/canceled/)
+ warn=true;assert.throws(()=>exchange.beginScoped(file,new Set()),/Cannot fit this update safely/)
+ warn=false;assert.throws(()=>exchange.beginScoped(scoped(f,[update(e,'Text')]),new Set()),/makes no changes/)
+ assert.equal(session.snapshot(),original);assert.equal(session.history().undo,0)
+})
 
 test('revision fit mutates an isolated draft, reflows only the affected topic and commits one undo',()=>{
  const {session,exchange,calls,a,b,e}=fixture(),original=session.snapshot(),{token,draft}=session.begin('revision')

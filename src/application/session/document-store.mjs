@@ -1,5 +1,6 @@
 import {normalizeProjectDraft} from '../../domain/document/validation.mjs'
 import {applyStructuralCommand} from '../../domain/document/commands.mjs'
+import {failure,diagnostic,describeFailure} from '../../domain/shared/diagnostics.mjs'
 
 const clone=structuredClone
 const serial=JSON.stringify
@@ -13,7 +14,7 @@ function freeze(value){
 
 // One owned, immutable committed reference. Callers receive a frozen read view
 // or an isolated mutable draft, never authority to replace committed state.
-export function createDocumentStore({initial,persist=()=>{},historyLimit=55,initialGeneration=0,onGeneration=()=>{}}){
+export function createDocumentStore({initial,persist=()=>{},historyLimit=55,initialGeneration=0,onGeneration=()=>{},reportDiagnostic=()=>{}}){
  let current=freeze(normalizeProjectDraft(clone(initial)))
  let generation=initialGeneration,sequence=0,dirty=false
  const past=[],future=[],tickets=new WeakMap(),latest=new Map()
@@ -41,12 +42,12 @@ export function createDocumentStore({initial,persist=()=>{},historyLimit=55,init
   tickets.delete(token);return true
  }
  function requireCurrent(token){
-  if(!isCurrent(token)){cancel(token);throw Error('The document changed or the request was canceled. Run the operation again.')}
+  if(!isCurrent(token)){cancel(token);throw failure('STALE_REQUEST','session.transaction','The document changed or the request was canceled. Run the operation again.')}
   return get(token)
  }
  function invalidate(){
   generation++
-  try{onGeneration(generation)}catch{}
+  try{onGeneration(generation)}catch(error){try{reportDiagnostic(describeFailure(error,'session.generation','STORAGE_FAILURE'))}catch{}}
   for(const token of latest.values())tickets.delete(token)
   latest.clear()
  }
@@ -54,12 +55,12 @@ export function createDocumentStore({initial,persist=()=>{},historyLimit=55,init
   dirty=true
   try{
    const result=persist(clone(current))
-   if(result===false)return {saved:false}
+   if(result===false)return {saved:false,diagnostic:diagnostic('STORAGE_FAILURE','session.persist')}
    dirty=false;return {saved:true}
-  }catch(error){return {saved:false,saveError:error?.message||String(error)}}
+  }catch(error){return {saved:false,saveError:error?.message||String(error),diagnostic:describeFailure(error,'session.persist','STORAGE_FAILURE')}}
  }
  function accept(before,candidate){
-  if(serial(before)===serial(candidate))return {changed:false,...history()}
+  if(serial(before)===serial(candidate))return {changed:false,...history(),diagnostic:diagnostic('NO_CHANGES','session.commit')}
   current=freeze(candidate)
   past.push(before);if(past.length>historyLimit)past.shift()
   future.length=0;invalidate()
@@ -82,7 +83,7 @@ export function createDocumentStore({initial,persist=()=>{},historyLimit=55,init
  }
  function apply(token){
   const t=requireCurrent(token)
-  if(!t.candidate)throw Error('No reviewed proposal to apply.')
+  if(!t.candidate)throw failure('REVIEW_REQUIRED','session.transaction','No reviewed proposal to apply.')
   return commit(token,t.candidate)
  }
  function execute(command){
@@ -94,9 +95,9 @@ export function createDocumentStore({initial,persist=()=>{},historyLimit=55,init
   }catch(error){cancel(token);throw error}
  }
  function step(direction){
-  if(direction!=='undo'&&direction!=='redo')throw Error('Unknown history direction.')
+  if(direction!=='undo'&&direction!=='redo')throw failure('INVALID_OPERATION','session.transaction','Unknown history direction.')
   const from=direction==='undo'?past:future,to=direction==='undo'?future:past
-  if(!from.length)return freeze({changed:false,...history()})
+  if(!from.length)return freeze({changed:false,...history(),diagnostic:diagnostic('NO_CHANGES','session.history')})
   const before=current,next=from.pop()
   current=next;to.push(before);invalidate()
   return freeze({changed:true,documentChanged:before.pages[0]?.id!==next.pages[0]?.id,...save(),...history()})

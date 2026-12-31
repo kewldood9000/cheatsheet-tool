@@ -64,9 +64,25 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run test:application
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          node tools/architecture/check.mjs --completed-phase=5
+          node tools/architecture/check.mjs --completed-phase=6 --require-complete
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Install Chrome for hosted smoke test
         run: npx playwright install chrome
       - name: Hosted entry smoke test
         run: npm run test:hosted
+      - name: Stage and smoke test clean runtime
+        shell: pwsh
+        run: |
+          $env:DDD_RELEASE_DIR = Join-Path $env:RUNNER_TEMP "ddd-phase6-static"
+          npm run stage:release -- $env:DDD_RELEASE_DIR
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run test:release-smoke
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run test:edit-smoke
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run test:gesture-smoke
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run test:format-smoke
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          npm run test:exchange-smoke
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

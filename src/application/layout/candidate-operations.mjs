@@ -1,9 +1,10 @@
-import {check} from '../../domain/document/identity.mjs'
 import {boxes,find as findIn,locked as isLocked,siblings as siblingsOf} from '../../domain/document/queries.mjs'
 import {normalizeProjectDraft} from '../../domain/document/validation.mjs'
 import {layoutHit} from '../../domain/geometry/rectangles.mjs'
 import {layoutIndex,autoOptions,autoScope,problems,anchored,pinned} from '../../domain/layout/policy.mjs'
 import {layoutTypeChannels} from '../../domain/typography/points.mjs'
+import {guard} from '../../domain/shared/diagnostics.mjs'
+const check=guard('layout.validate-candidate')
 
 // Application orchestration over explicit draft/source records. Only the narrow
 // measurement, rendered-warning and solver ports may access browser adapters.
@@ -21,8 +22,8 @@ function validateAutomatic(scope,mode,opts,contract,beforeWarnings,project,readW
  const moved=find(t.id)
  if(siblings(moved).some(u=>u!==moved&&layoutHit(moved,u)))failures.push([t.id,'Overlap'])
  }
- check(!failures.length,'Cannot apply this layout: '+failures[0]?.[1]+'. Check available space and locked content.')
- if(mode==='cram')check([...layoutIndex(project)].every(([id,r])=>!scope.idsInScope.has(id)||layoutTypeChannels(r,project).every(ch=>ch.points>=opts.minimum-.001)),'The rendered type would fall below the selected minimum.')
+ check(!failures.length,'LAYOUT_CONSTRAINT','Cannot apply this layout: '+failures[0]?.[1]+'. Check available space and locked content.',{targetIds:failures.map(w=>w[0]),constraint:'layout-warnings'})
+ if(mode==='cram')check([...layoutIndex(project)].every(([id,r])=>!scope.idsInScope.has(id)||layoutTypeChannels(r,project).every(ch=>ch.points>=opts.minimum-.001)),'TYPE_MINIMUM','The rendered type would fall below the selected minimum.',{constraint:'minimum-points'})
  return warnings
 }
 // Build on an explicit project, including revision candidates. A revision
@@ -93,7 +94,7 @@ function fitScoped(t,state,before,project){
  }
  }
  }
- check(!issues.length,'Cannot fit this update safely. '+issues.slice(0,3).map(([id,m])=>id+' · '+m).join(', ')+'. Request less material, allow reflow or choose a wider target.')
+ check(!issues.length,'LAYOUT_CONSTRAINT','Cannot fit this update safely. '+issues.slice(0,3).map(([id,m])=>id+' · '+m).join(', ')+'. Request less material, allow reflow or choose a wider target.',{targetIds:issues.map(w=>w[0]),constraint:'scoped-layout-warnings'})
  normalizeProjectDraft(project)
 }
  return Object.freeze({validateAutomatic,documentLayoutCandidate,reflowRevision,fitScoped})

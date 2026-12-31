@@ -11,13 +11,13 @@ import {createScopedTicketRegistry} from './application/session/scoped-tickets.m
 import {createProjectFiles} from './application/session/project-files.mjs'
 import {createPresetOperations} from './application/session/preset-operations.mjs'
 
+const browserPorts=createBrowserWorkspacePorts()
 const projectStorage=createBrowserProjectStorage()
-const {session,recoveryFailed}=openDocumentSession({uid:browserDocumentId,storage:projectStorage})
+const {session,recoveryFailed}=openDocumentSession({uid:browserDocumentId,storage:projectStorage,reportDiagnostic:browserPorts.diagnosticPort.report})
 const documentView=createDocumentView({session,uid:browserDocumentId,readDefaultPreset:projectStorage.readDefaultPreset})
 const layoutApi=createLayoutOperations({createBrowserMeasurements,createLayoutMeasurements,layoutMeasurementKey,layoutRenderedRects})
-const browserPorts=createBrowserWorkspacePorts()
-const projectFiles=createProjectFiles({session,files:browserPorts.projectFilePort})
-const presetOperations=createPresetOperations({storage:browserPorts.preferencesPort,writeDefaultPreset:projectStorage.writeDefaultPreset})
-const ticketRegistry=createScopedTicketRegistry({snapshot:session.snapshot,generation:()=>session.history().generation,tabStorage:browserPorts.tabPort,randomBytes:browserPorts.randomPort.bytes})
+const projectFiles=createProjectFiles({session,files:browserPorts.projectFilePort,uid:browserDocumentId})
+const presetOperations=createPresetOperations({storage:browserPorts.preferencesPort,writeDefaultPreset:projectStorage.writeDefaultPreset,reportDiagnostic:browserPorts.diagnosticPort.report})
+const ticketRegistry=createScopedTicketRegistry({snapshot:session.snapshot,generation:()=>session.history().generation,tabStorage:browserPorts.tabPort,randomBytes:browserPorts.randomPort.bytes,reportDiagnostic:browserPorts.diagnosticPort.report})
 const workspace=createWorkspace({session,recoveryFailed,documentView,layoutApi,createBrowserRenderer,...browserPorts,ticketRegistry,projectFiles,presetOperations,resultMemory:createLayoutResultMemory(),candidateReadiness:(_project,rendered)=>rendered})
 workspace.start()

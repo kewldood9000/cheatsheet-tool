@@ -14,7 +14,15 @@
     "test:application": "node --test tests/application/*.test.mjs",
     "check:phase2": "node tools/architecture/check.mjs --completed-phase=2",
     "check:phase3": "node tools/architecture/check.mjs --completed-phase=3",
-    "check:phase4": "node tools/architecture/check.mjs --completed-phase=4"
+    "check:phase4": "node tools/architecture/check.mjs --completed-phase=4",
+    "check:phase5": "node tools/architecture/check.mjs --completed-phase=5",
+    "check:phase6": "node tools/architecture/check.mjs --completed-phase=6",
+    "test:release-smoke": "node tests/browser/release-smoke.cjs",
+    "test:edit-smoke": "node tests/browser/edit-smoke.cjs",
+    "stage:release": "node tools/architecture/stage-release.cjs",
+    "test:gesture-smoke": "node tests/browser/gesture-smoke.cjs",
+    "test:format-smoke": "node tests/browser/format-smoke.cjs",
+    "test:exchange-smoke": "node tests/browser/exchange-smoke.cjs"
   },
   "devDependencies": {
     "@babel/parser": "7.29.15",

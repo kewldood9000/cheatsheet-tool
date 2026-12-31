@@ -1,8 +1,9 @@
-import {check} from '../document/identity.mjs'
 import {layoutHit as hit,layoutFits} from '../geometry/rectangles.mjs'
 import {layoutIndex,anchored,problems,sum,tableChoices} from './policy.mjs'
 import {layoutTypeChannels} from '../typography/points.mjs'
 import {packMedia,packCompare} from './pack.mjs'
+import {guard,failure} from '../shared/diagnostics.mjs'
+const check=guard('layout.cram')
 const cramLoss=plan=>[sum(plan),Math.max(0,...plan),plan.filter(Boolean).length]
 
 
@@ -18,7 +19,7 @@ function cramModel(scope,opts,warnings){
    if(r.kind==='page'||!scope.idsInScope.has(id))continue
    const list=layoutTypeChannels(r,source)
    for(const ch of list){
-     check(ch.points>=opts.minimum-.001,'Existing '+ch.category+' type is below the chosen '+opts.minimum+' pt minimum. Raise that size or choose a lower minimum before Cram. No changes applied.')
+     check(ch.points>=opts.minimum-.001,'TYPE_MINIMUM','Existing '+ch.category+' type is below the chosen '+opts.minimum+' pt minimum. Raise that size or choose a lower minimum before Cram. No changes applied.',{targetIds:[id],constraint:'minimum-points'})
      if(!eligible.has(id)||r.o.frozenType||!opts[ch.category])continue
      const scale=r.kind==='element'?r.s.scale:1,offset=adjustment(source)[ch.category]
      const bonus=r.kind==='box'&&r.o.foundation&&ch.key==='heading'?1.5:0
@@ -112,15 +113,15 @@ function* cramArrangement(m,choices,thorough,reduced){
 function* optimizeCram(scope,opts,warnings,session){
  const {global,pages,mutable,topics,items}=scope,target=global?opts.target:pages.length
  const overflow=global?pages.slice(target):[],invalid=problems(scope,warnings)
- check(!overflow.some(p=>p.locked||p.ink?.length||p.boxes.some(anchored)),'Locked content or drawings are outside the requested pages. Keep those pages or move the content first. No changes applied.')
- check(!global||Number.isInteger(target)&&target>=1&&target<=pages.length,'Choose a whole page count within the existing document.')
+ check(!overflow.some(p=>p.locked||p.ink?.length||p.boxes.some(anchored)),'LOCKED_TARGET','Locked content or drawings are outside the requested pages. Keep those pages or move the content first. No changes applied.')
+ check(!global||Number.isInteger(target)&&target>=1&&target<=pages.length,'INVALID_INPUT','Choose a whole page count within the existing document.',{constraint:'page-allocation'})
  // The saved draft and its original records stay intact during trials. Only
  // the temporary typography offsets and page-number allocation are varied.
  if(global)project.targetPages=target
  const m=cramModel(scope,opts,warnings),zero=m.zero
  const fixed=global?pages.flatMap(p=>p.boxes.filter(b=>!mutable.includes(b))):topics.filter(b=>!mutable.includes(b))
  const fixedIds=new Set(fixed.flatMap(b=>[b.id,...b.elements.map(e=>e.id)]))
- check(!invalid.some(([id,msg])=>fixedIds.has(id)&&!(msg==='Overlap'&&fixed.some(b=>b.id===id&&mutable.some(t=>t.elements&&parent(t)===parent(b)&&hit(b,t))))),'Locked or manually positioned content has an existing layout issue. Resolve it before Cram. No changes applied.')
+ check(!invalid.some(([id,msg])=>fixedIds.has(id)&&!(msg==='Overlap'&&fixed.some(b=>b.id===id&&mutable.some(t=>t.elements&&parent(t)===parent(b)&&hit(b,t))))),'LOCKED_TARGET','Locked or manually positioned content has an existing layout issue. Resolve it before Cram. No changes applied.')
  // Scoped elements can overlap an unselected sibling, even if validation
  // attached the warning only to that sibling rather than the selection.
  const collision=scope.roots.some(t=>!t.boxes&&siblings(t).some(u=>u!==t&&hit(t,u)))
@@ -132,7 +133,7 @@ function* optimizeCram(scope,opts,warnings,session){
    if(global){project.pages.length=target;delete project.targetPages}
  }
  if(already){commit();return 'Already fits the requested bounds. No compression needed.'}
- check(mutable.length,'No movable content here. Check locks and manual layout. No changes applied.')
+ check(mutable.length,'LOCKED_TARGET','No movable content here. Check locks and manual layout. No changes applied.')
  let best,zeroChoices
  const memo=new Map()
  function* trial(plan,compact=true,thorough=false){
@@ -226,7 +227,7 @@ function* optimizeCram(scope,opts,warnings,session){
  }
  cramSetShift(m,{text:0,formula:0})
  const reason=!max?'No eligible text or formulas can decrease at these limits.':'Available space is insufficient at the enabled type minimums.'
- throw Error('No safe fit found within '+(global?target+' pages':'this selection')+' at the '+opts.minimum+' pt minimum. '+reason+' Check wide equations, locked/media objects and column restrictions. No changes applied.')
+ throw failure('LAYOUT_CONSTRAINT','layout.cram','No safe fit found within '+(global?target+' pages':'this selection')+' at the '+opts.minimum+' pt minimum. '+reason+' Check wide equations, locked/media objects and column restrictions. No changes applied.')
 }
 
  return optimizeCram

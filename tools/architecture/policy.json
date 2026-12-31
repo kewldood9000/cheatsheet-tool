@@ -29,18 +29,30 @@
       ]
     },
     "src/domain/document/identity.mjs": {
-      "domain": [
-        "check"
-      ],
       "presentation": [
         "identifierPattern",
         "isValidId"
+      ]
+    },
+    "src/domain/shared/diagnostics.mjs": {
+      "domain": [
+        "guard",
+        "failure",
+        "diagnostic"
       ],
       "application": [
-        "check"
+        "guard",
+        "failure",
+        "diagnostic",
+        "describeFailure"
+      ],
+      "presentation": [
+        "diagnostic",
+        "describeFailure"
       ],
       "infrastructure": [
-        "check"
+        "guard",
+        "diagnosticLogRecord"
       ]
     },
     "src/domain/document/content.mjs": {
@@ -64,7 +76,8 @@
       ],
       "application": [
         "fresh",
-        "page"
+        "page",
+        "box"
       ],
       "domain": [
         "page"
@@ -84,7 +97,8 @@
         "locked",
         "layoutOf",
         "siblings",
-        "find"
+        "find",
+        "boxes"
       ],
       "presentation": [
         "boxes",
@@ -108,7 +122,9 @@
         "locked",
         "siblings",
         "safe",
-        "parent"
+        "parent",
+        "targetCount",
+        "style"
       ],
       "infrastructure": [
         "safe",
@@ -131,6 +147,17 @@
         "applyStructuralCommand"
       ]
     },
+    "src/domain/document/editing.mjs": {
+      "application": [
+        "insertRecord",
+        "copiedRecord",
+        "relocateRecord",
+        "editField",
+        "setImageContent",
+        "pageSetupProblem",
+        "configurePageSetup"
+      ]
+    },
     "src/domain/layout/policy.mjs": {
       "infrastructure": [
         "layoutKey",
@@ -151,6 +178,7 @@
         "fillDefaults",
         "autoOptions",
         "autoScope",
+        "automaticLimitProblem",
         "tableChoices",
         "problems"
       ],
@@ -251,9 +279,6 @@
       "application": [
         "applyPreset",
         "builtInLayoutPresets"
-      ],
-      "presentation": [
-        "applyPreset"
       ]
     },
     "src/application/session/open-session.mjs": {
@@ -318,7 +343,9 @@
     },
     "src/domain/document/editable-codec.mjs": {
       "presentation": [
-        "exportSheet",
+        "exportSheet"
+      ],
+      "application": [
         "restoreSheet",
         "fullChanges",
         "revisionOperations"
@@ -348,6 +375,16 @@
     "src/application/layout/candidate-operations.mjs": {
       "presentation": [
         "createCandidateLayout"
+      ]
+    },
+    "src/application/layout/layout-commands.mjs": {
+      "presentation": [
+        "createLayoutCommands"
+      ]
+    },
+    "src/application/document/edit-commands.mjs": {
+      "presentation": [
+        "createEditCommands"
       ]
     },
     "src/application/exchange/exchange-operations.mjs": {
@@ -399,7 +436,8 @@
     },
     "src/domain/layout/warnings.mjs": {
       "application": [
-        "collectLayoutWarnings"
+        "collectLayoutDiagnostics",
+        "warningTuples"
       ]
     },
     "src/infrastructure/rendering/browser.mjs": {
@@ -410,6 +448,75 @@
     "src/application/layout/overflow-operations.mjs": {
       "presentation": [
         "createOverflowOperations"
+      ]
+    },
+    "src/domain/layout/manual-geometry.mjs": {
+      "presentation": [
+        "createManualGeometry"
+      ]
+    },
+    "src/application/layout/gesture-commands.mjs": {
+      "presentation": [
+        "createGestureCommands"
+      ]
+    },
+    "src/domain/document/drawing.mjs": {
+      "presentation": [
+        "numberingDefaults",
+        "inkDefaults"
+      ],
+      "application": [
+        "configureNumbering",
+        "editDrawing",
+        "beginDrawing",
+        "updateDrawing",
+        "validateInkOptions",
+        "validateNumbering"
+      ]
+    },
+    "src/application/document/paper-commands.mjs": {
+      "presentation": [
+        "createPaperCommands"
+      ]
+    },
+    "src/domain/document/formatting.mjs": {
+      "presentation": [
+        "imageDimensions",
+        "frameDefaults"
+      ],
+      "application": [
+        "selectionForFormatting",
+        "applyInspectorFields",
+        "validateImageDimensions",
+        "applyGlobalStyle",
+        "applyFrameField",
+        "applyFrameCommand"
+      ]
+    },
+    "src/domain/document/matrix.mjs": {
+      "presentation": [
+        "matrixColumns"
+      ],
+      "application": [
+        "editMatrix"
+      ]
+    },
+    "src/domain/typography/manual.mjs": {
+      "presentation": [
+        "tenth"
+      ],
+      "application": [
+        "tenth",
+        "adjustmentProblem",
+        "adjustmentBelowMinimum",
+        "setAdjustment",
+        "selectedSizeValues",
+        "applySelectedSize"
+      ]
+    },
+    "src/application/document/format-commands.mjs": {
+      "presentation": [
+        "createFormatCommands"
       ]
     }
   },

@@ -1,4 +1,3 @@
-import {check} from '../../domain/document/identity.mjs'
 import {graphExpression} from '../../domain/document/graph.mjs'
 import {safe as safeOf,style,targetCount,find} from '../../domain/document/queries.mjs'
 import {groupDividerDefaults} from '../../domain/document/defaults.mjs'
@@ -6,6 +5,8 @@ import {groupLabel} from '../../domain/layout/policy.mjs'
 import {folio} from '../../domain/layout/space.mjs'
 import {bounds} from '../../domain/layout/frame-sizing.mjs'
 import {printedStyle} from '../../domain/typography/points.mjs'
+import {guard} from '../../domain/shared/diagnostics.mjs'
+const check=guard('render.graph')
 
 // Browser renderer shared by live pages, document candidates and measurement.
 // All document inputs are explicit. The caller supplies presentation handles
@@ -14,7 +15,7 @@ export function createBrowserRenderer({root,paperNode,formulaPort,esc}){
 const document=root.ownerDocument,all=(q,n)=>[...n.querySelectorAll(q)]
 function graph(d,s,w){
  let W=w,H=W/d.ratio,L=24,R=W-10,T=14,B=H-18
- check(d.xMax>d.xMin&&d.yMax>d.yMin&&B>T,'Check graph range or size')
+ check(d.xMax>d.xMin&&d.yMax>d.yMin&&B>T,'INVALID_GEOMETRY','Check graph range or size')
  let X=x=>L+(R-L)*(x-d.xMin)/(d.xMax-d.xMin),Y=y=>B-(B-T)*(y-d.yMin)/(d.yMax-d.yMin)
  let path=(a,color='#8896a2')=>'<path d="'+a+'" fill="none" stroke="'+color+'"/>'
  let out='',label=(x,y,v)=>'<text x="'+x+'" y="'+y+'">'+esc(v)+'</text>'

@@ -1,5 +1,6 @@
+import {matrixColumns} from '../../domain/document/matrix.mjs'
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createControls({appPort,layoutPort,modelPort,renderPort,writingPort}){
+export function createControls({appPort,modelPort,renderPort,editCommands}){
 function control(root,label,fn,title=label){
  const b=document.createElement('button')
  b.type='button';b.textContent=label;b.title=title;b.setAttribute('aria-label',title)
@@ -7,14 +8,10 @@ function control(root,label,fn,title=label){
 }
 function matrixEditor(o){
  const host=modelPort.$('#matrixEditor'),d=o.data,table=d.type==='table'
- const rows=table?d.rows:d.points
- const cols=table?Math.max(1,d.headers.length,d.widths.length,...rows.map(r=>r.length)):2
+ const rows=table?d.rows:d.points,cols=matrixColumns(d)
  const range=Array.from({length:cols},(_,i)=>i)
- function mutate(fn){
- appPort.finish()
- appPort.change(project=>{const target=modelPort.projectQueries(project).find(o.id);fn(target.data);modelPort.validateData(target.data);writingPort.remeasure(target,project)})
- }
- function fieldCell(root,title,value,write,numeric=false){
+ function mutate(command){appPort.runEdit(()=>editCommands.updateMatrix(o.id,command))}
+ function fieldCell(root,title,value,command,numeric=false){
  const input=document.createElement('input')
  input.type=numeric?'number':'text';input.step='any';input.value=value
  input.setAttribute('aria-label',title);input.title=title
@@ -23,13 +20,8 @@ function matrixEditor(o){
  e.stopPropagation()
  if(numeric&&!input.value&&input.placeholder!=='Auto')return
  if(!input.validity.valid)return
- try{
- const project=appPort.liveCandidate(o.id),target=modelPort.projectQueries(project).find(o.id)
- write(target.data,numeric?Number(input.value):input.value)
- if(input.closest('#widths')){if(!target.sizeLock)target.h=layoutPort.measure(target,modelPort.style(target,project),project).h}
- else writingPort.remeasure(target,project)
- renderPort.draw(project);appPort.previewLive(project,160)
- }catch(error){modelPort.notice(error.message)}
+ try{appPort.editMatrix(o.id,{...command,value:numeric?Number(input.value):input.value})}
+ catch(error){modelPort.reportFailure(error,'matrix.input');modelPort.notice(error.message)}
  }
  input.onblur=()=>{if(!input.validity.valid||numeric&&!input.value&&input.placeholder!=='Auto')input.value=input.defaultValue;appPort.finish()}
  input.defaultValue=value
@@ -40,14 +32,9 @@ function matrixEditor(o){
  const n=document.createElement(tag);root.append(n);return n
  }
  const tools=line();tools.className='row'
- control(tools,table?'+ Row':'+ Point',()=>mutate(data=>(table?data.rows:data.points).push(range.map(()=>table?'':0))))
- if(table)control(tools,d.headers.length?'Remove headers':'Add headers',()=>mutate(data=>{data.headers=data.headers.length?[]:Array(cols).fill('')}))
- if(table)control(tools,'+ Column',()=>mutate(data=>{
- const rows=data.rows
- for(let r of [...(data.headers.length?[data.headers]:[]),...rows]){while(r.length<cols)r.push('');r.push('')}
- if(!rows.length&&!data.headers.length)data.headers=Array(cols+1).fill('')
- if(data.widths.reduce((a,b)=>a+b,0)>=100)data.widths=data.widths.map(v=>+(v*cols/(cols+1)).toFixed(3))
- }))
+ control(tools,table?'+ Row':'+ Point',()=>mutate({type:'add-row'}))
+ if(table)control(tools,d.headers.length?'Remove headers':'Add headers',()=>mutate({type:'toggle-headers'}))
+ if(table)control(tools,'+ Column',()=>mutate({type:'add-column'}))
  line('p').textContent=table?rows.length+' rows × '+cols+' columns':'Coordinates'
  const scroller=line();scroller.className='matrixScroll'
  scroller.tabIndex=0
@@ -59,35 +46,28 @@ function matrixEditor(o){
  for(let j of range)render(line('td',tr),j)
  return th
  }
- function put(r,j,v){while(r.length<=j)r.push('');r[j]=v}
  if(table){
- row('',(td,j)=>control(td,'− Col '+(j+1),()=>mutate(data=>{
- for(let r of [data.headers,...data.rows])r.splice(j,1)
- data.widths.splice(j,1)
- }),'Remove column '+(j+1)).disabled=cols===1)
+ row('',(td,j)=>control(td,'− Col '+(j+1),()=>mutate({type:'remove-column',index:j}),'Remove column '+(j+1)).disabled=cols===1)
  const widths=modelPort.$('#widths');widths.innerHTML='<h3>Column widths (%)</h3>'
  range.forEach(j=>{
  const td=line('label',widths);td.textContent='Column '+(j+1)
- let input=fieldCell(td,'Column '+(j+1)+' width',d.widths[j]||'',(data,v)=>{
- while(data.widths.length<=j)data.widths.push(0)
- data.widths[j]=v
- },true)
+ let input=fieldCell(td,'Column '+(j+1)+' width',d.widths[j]||'',{type:'width',column:j},true)
  input.placeholder='Auto';input.min=0;input.max=100
  })
- if(d.headers.length)row('H',(td,j)=>fieldCell(td,'Header '+(j+1),d.headers[j]??'',(data,v)=>put(data.headers,j,v)))
+ if(d.headers.length)row('H',(td,j)=>fieldCell(td,'Header '+(j+1),d.headers[j]??'',{type:'header',column:j}))
  }else row('',(td,j)=>td.textContent=j?'Y':'X')
  rows.forEach((r,i)=>{
- let th=row('',(td,j)=>fieldCell(td,(table?'Row ':'Point ')+(i+1)+' '+(table?'column '+(j+1):j?'Y':'X'),r[j]??'',(data,v)=>put((table?data.rows:data.points)[i],j,v),!table))
- control(th,'− '+(i+1),()=>mutate(data=>(table?data.rows:data.points).splice(i,1)),'Remove '+(table?'row ':'point ')+(i+1)).disabled=!table&&!d.curves.length&&rows.length===1
+ let th=row('',(td,j)=>fieldCell(td,(table?'Row ':'Point ')+(i+1)+' '+(table?'column '+(j+1):j?'Y':'X'),r[j]??'',{type:'cell',row:i,column:j},!table))
+ control(th,'− '+(i+1),()=>mutate({type:'remove-row',index:i}),'Remove '+(table?'row ':'point ')+(i+1)).disabled=!table&&!d.curves.length&&rows.length===1
  })
  if(!table){
  line('p').textContent='Curves · y = f(x)'
  d.curves.forEach((expr,i)=>{
  const entry=line();entry.className='curveEntry'
- fieldCell(entry,'Curve '+(i+1),expr,(data,v)=>data.curves[i]=v)
- control(entry,'−',()=>mutate(data=>data.curves.splice(i,1)),'Remove curve '+(i+1)).disabled=!rows.length&&d.curves.length===1
+ fieldCell(entry,'Curve '+(i+1),expr,{type:'curve',index:i})
+ control(entry,'−',()=>mutate({type:'remove-curve',index:i}),'Remove curve '+(i+1)).disabled=!rows.length&&d.curves.length===1
  })
- control(host,'+ Curve',()=>mutate(data=>data.curves.push('x')))
+ control(host,'+ Curve',()=>mutate({type:'add-curve'}))
  }
 }
 function equationTools(area,preview,wrap){

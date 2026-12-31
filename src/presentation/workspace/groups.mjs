@@ -1,7 +1,7 @@
 import {exportGrouped} from '../../domain/document/grouped-codec.mjs'
 import {groupDividerDefaults} from '../../domain/document/defaults.mjs'
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createGroups({appPort,dialogsPort,layoutPort,modelPort,studioPort}){
+export function createGroups({appPort,dialogsPort,layoutPort,modelPort,studioPort,editCommands}){
 const groupExport=()=>exportGrouped(modelPort.currentProject(),modelPort.uid)
 const engineeringExample={schemaVersion:'2.0',document:{title:'Operational amplifiers',subject:'Circuits',requestedPages:1,importMode:'new',width:8.5,height:11,margins:[.1,.1,.1,.1],layout:{columnGap:0}},
  groups:[{id:'amplifiers',title:'Op-Amps',reference:'A',order:1,preferredPage:1,divider:{visible:true,weight:4,color:'#24566b',outline:true},boxes:[
@@ -32,12 +32,7 @@ function editGroup(create){
   appPort.change({type:'set-group',id:g?.id||modelPort.uid(),create,ids:selectedBoxes.map(t=>t.id),title,reference,order,inside:+inside,divider})
   dialogsPort.modal.close();return
  }
- appPort.change(project=>{
- const item={id:modelPort.uid()}
- Object.assign(item,{title,reference,order,layout:{...item.layout,inside:+inside},divider})
- ;(project.groups??=[]).push(item)
- appPort.insert({...modelPort.box(),title,groupId:item.id,foundation:true},project)
- })
+ appPort.runEdit(()=>editCommands.createGroupFoundation({title,reference,order,inside:+inside,divider},modelPort.selection[0]))
  dialogsPort.modal.close()
  }
 }
@@ -46,7 +41,7 @@ appPort.actions['Edit group']=()=>editGroup(false)
 appPort.actions['Select group']=()=>{
  const b=modelPort.currentBox();modelPort.selection=modelPort.parent(b).boxes.filter(t=>t.groupId===b.groupId).map(t=>t.id);appPort.refresh()
 }
-appPort.actions['Add sub-box']=()=>appPort.change(project=>appPort.insert({...modelPort.box(),groupId:modelPort.currentBox(project).groupId,title:'New sub-box'},project))
+ appPort.actions['Add sub-box']=()=>appPort.runEdit(()=>editCommands.addSubBox(modelPort.selection[0]))
 appPort.actions['Box settings']=()=>{
  const b=modelPort.currentBox(),groups=modelPort.currentProject().groups||[]
  dialogsPort.show('Box settings',appPort.field('Visible label',b.label||'','label')+'<label>Topic group<select data-key=groupId><option value="">Ungrouped</option>'+groups.map(g=>'<option value="'+modelPort.esc(g.id)+'" '+(b.groupId===g.id?'selected':'')+'>'+modelPort.esc(g.title)+'</option>').join('')+'</select></label>'+appPort.field('Foundation',!!b.foundation,'foundation')+appPort.btn('Apply box','Apply box','primary'))

@@ -1,28 +1,14 @@
+import {frameDefaults} from '../../domain/document/formatting.mjs'
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createWriting({appPort,controlsPort,dialogsPort,layoutPort,modelPort,renderPort}){
+export function createWriting({appPort,controlsPort,dialogsPort,modelPort,renderPort,editCommands}){
 const tags=['b','i','u','s','sub','sup','mark']
 function frameControls(o){
- let f=o.frame||{side:'all',weight:1,line:'solid',color:'#111111',pad:2}
+ let f=o.frame||frameDefaults
  return '<div class=row>'+appPort.btn(o.frame?'Remove border':'▣ Border','Frame')+(o.data.type==='formula'?appPort.btn(o.boxed?'Unbox equation':'Box equation','Box math'):'')+'</div>'+(o.frame?'<details open id=frame><summary>Border & fill</summary>'+appPort.field('Placement',f.side,'side',['all','top','bottom','left','right'])+appPort.field('Stroke width',f.weight,'weight')+appPort.field('Line',f.line,'line',['solid','dotted','dashed','double'])+appPort.field('Padding',f.pad,'pad')+'<label>Stroke<input type=color value="'+modelPort.esc(f.color)+'" data-key=color></label><label>Fill<input type=color value="'+modelPort.esc(f.fill||'#ffffff')+'" data-key=fill></label>'+appPort.btn('Transparent','Clear fill')+'</details>':'')
 }
-function remeasure(o,project=modelPort.currentProject()){
- const {parent,safe,style}=modelPort.projectQueries(project)
- const b=parent(o),s=style(b),before=o.h
- o.h=layoutPort.measure(o,style(o),project).h
- if(o.h<=before)return
- const moved=[o]
- for(let next of b.elements.filter(e=>e!==o&&!e.locked&&e.y>=o.y+before-.5).sort((a,b)=>a.y-b.y)){
- let y=next.y
- for(let prev of moved)if(prev.x<next.x+next.w&&next.x<prev.x+prev.w)y=Math.max(y,prev.y+prev.h+s.spacing)
- if(y>next.y){next.y=y;moved.push(next)}
- }
- const inner=layoutPort.room(b,project),needed=inner.extra+Math.max(...b.elements.map(e=>e.y+e.h))
- const p=parent(b),r=safe(p)
- if(needed>b.h&&b.y+needed<=r.y+r.h&&!layoutPort.layoutPageObstacles(p,p.boxes.filter(t=>t!==b),project).some(t=>layoutPort.hit({...b,h:needed},t)))b.h=needed
-}
-appPort.actions.Frame=()=>appPort.change(project=>{let o=modelPort.selected(project);o.frame=o.frame?null:{side:'all',weight:1,line:'solid',color:'#111111',pad:2};if(!o.sizeLock)o.h=layoutPort.measure(o,modelPort.style(o,project),project).h})
-appPort.actions['Clear fill']=()=>appPort.change(project=>{let o=modelPort.selected(project);delete o.frame.fill;if(!o.sizeLock)o.h=layoutPort.measure(o,modelPort.style(o,project),project).h})
-appPort.actions['Box math']=()=>appPort.change(project=>{let o=modelPort.selected(project);o.boxed=!o.boxed;if(!o.sizeLock)o.h=layoutPort.measure(o,modelPort.style(o,project),project).h})
+appPort.actions.Frame=()=>appPort.runEdit(()=>editCommands.frame(modelPort.selection[0],'toggle-frame'))
+appPort.actions['Clear fill']=()=>appPort.runEdit(()=>editCommands.frame(modelPort.selection[0],'clear-fill'))
+appPort.actions['Box math']=()=>appPort.runEdit(()=>editCommands.frame(modelPort.selection[0],'toggle-boxed'))
 const symbols='→ right arrow|← left arrow|↑ up arrow|↓ down arrow|↔ both|⇒ implies|⇐ implied|⇔ equivalent|↦ maps|↗ diagonal|↘ diagonal|π pi|ω omega|Ω Omega ohm|θ theta|φ phi|Δ delta|Σ sigma|μ micro mu|λ lambda|τ tau|∞ infinity|≈ approximately|≠ unequal|≤ less|≥ greater|± plus minus|× multiply|÷ divide|∠ angle|√ root|∫ integral|∂ partial|∇ nabla|α alpha|β beta'.split('|')
 const templates={Fraction:'\\frac{a}{b}',Integral:'\\int_{a}^{b} f(x)\\,dx',Sum:'\\sum_{n=0}^{N-1} x[n]',Matrix:'\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}',Piecewise:'\\begin{cases}x&x>0\\\\0&x\\le0\\end{cases}'}
 function serializeRich(root){
@@ -47,8 +33,7 @@ function writingTools(o){
  let frame=modelPort.$('#frame')
  if(frame)frame.oninput=e=>{
  e.stopPropagation();let n=e.target
- const project=appPort.liveCandidate(o.id),target=modelPort.projectQueries(project).find(o.id)
- target.frame[n.dataset.key]=appPort.val(n);remeasure(target,project);renderPort.draw(project);appPort.previewLive(project)
+ appPort.editFrame(o.id,n.dataset.key,appPort.val(n))
  }
  for(let area of modelPort.all('#editor textarea')){
  let key=area.dataset.key.slice(5)
@@ -156,7 +141,6 @@ function openInline(o){
   doublePress,
   frameControls,
   openInline,
-  remeasure,
   writingTools
  })
 }

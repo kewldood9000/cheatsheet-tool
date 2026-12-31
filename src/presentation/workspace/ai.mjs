@@ -304,7 +304,7 @@ function refreshAI(){
  const large=result.context&&JSON.stringify(result.context).length>24000
  modelPort.$('#feedback').textContent=large?'Attach Selected-context.json with this prompt.':'Attach any external materials in the AI chat.'
  modelPort.$('#prompt').oncopy=()=>{if(result.ticket)scopedPort.rememberAI(result.ticket)}
- }catch(e){modelPort.$('#feedback').textContent=e.message;modelPort.$('#prompt').value=''}
+ }catch(e){modelPort.reportFailure(e,'ai.prompt');modelPort.$('#feedback').textContent=e.message;modelPort.$('#prompt').value=''}
  for(const n of modelPort.all('#promptBody section:last-child button')){n.disabled=!state.result;if(['Preview Schema','Preview Example','Import Generated File'].includes(n.dataset.cmd))n.hidden=state.task==='audit'}
  modelPort.$('[data-cmd="AI context"]',dialogsPort.modal).hidden=!state.result?.context
 }

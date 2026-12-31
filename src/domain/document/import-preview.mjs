@@ -1,5 +1,6 @@
-import {check} from './identity.mjs'
 import {boxes,targetCount} from './queries.mjs'
+import {guard,failure} from '../shared/diagnostics.mjs'
+const check=guard('import.preview')
 
 const hasInk=project=>project.pages.some(p=>p.ink?.length)
 export const defaultImportMode=project=>boxes(project).length||hasInk(project)||targetCount(project)>1?'Append':'New document'
@@ -8,9 +9,10 @@ export const defaultImportMode=project=>boxes(project).length||hasInk(project)||
 // selected input control. Validation/authorization of each envelope follows
 // through its existing codec or scoped/revision service.
 export function routeImportPreview(project,raw,expected,mode,chosen){
- const incoming=raw.trim().startsWith('{')?JSON.parse(raw):null
- if(expected==='full')check(incoming?.schemaVersion==='2.0','Expected a complete grouped 2.0 sheet. Use Import for other file types.')
- else if(expected)check(incoming?.fileType==='scoped'&&incoming.requestId===expected,'This response does not match the active AI request. Return the requested scoped JSON.')
+ let incoming
+ try{incoming=raw.trim().startsWith('{')?JSON.parse(raw):null}catch(error){if(error instanceof SyntaxError)throw failure('INVALID_SCHEMA','import.preview',error.message);throw error}
+ if(expected==='full')check(incoming?.schemaVersion==='2.0','INVALID_SCHEMA','Expected a complete grouped 2.0 sheet. Use Import for other file types.')
+ else if(expected)check(incoming?.fileType==='scoped'&&incoming.requestId===expected,'UNAUTHORIZED_SCOPE','This response does not match the active AI request. Return the requested scoped JSON.')
  if(incoming?.fileType==='scoped'||incoming?.requestId||incoming?.targetIds)return {kind:'scoped',incoming,mode}
  if(!chosen){
   const hint=incoming?.document?.importMode

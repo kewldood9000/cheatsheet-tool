@@ -1,4 +1,5 @@
-import {check} from './identity.mjs'
+import {guard} from '../shared/diagnostics.mjs'
+const check=guard('graph.parse')
 const functions=Object.freeze({sin:Math.sin,cos:Math.cos,tan:Math.tan,abs:Math.abs,sqrt:Math.sqrt,log:Math.log,exp:Math.exp,floor:Math.floor,ceil:Math.ceil,atan:Math.atan})
 
 // The deliberately restricted graph expression language, not eval/Function.
@@ -13,8 +14,8 @@ export function graphExpression(s){
   else if(t==='-'){let a=read(3);f=x=>-a(x)}
   else if(Number.isFinite(+t))f=()=>+t
   else{
-   check(t==='('||(Object.hasOwn(functions,t)&&tokens[i++]==='('),'Check function')
-   let g=read();check(tokens[i++]===')','Missing )');f=t==='('?g:x=>functions[t](g(x))
+   check(t==='('||(Object.hasOwn(functions,t)&&tokens[i++]==='('),'INVALID_SCHEMA','Check function')
+   let g=read();check(tokens[i++]===')','INVALID_SCHEMA','Missing )');f=t==='('?g:x=>functions[t](g(x))
   }
   while(true){
    let op=tokens[i],p={'+':1,'-':1,'*':2,'/':2,'^':3}[op]
@@ -23,5 +24,5 @@ export function graphExpression(s){
   }
   return f
  }
- let f=read();check(i===tokens.length,'Unexpected term');return f
+ let f=read();check(i===tokens.length,'INVALID_SCHEMA','Unexpected term');return f
 }

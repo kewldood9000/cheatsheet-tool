@@ -1,4 +1,5 @@
-import {check} from './identity.mjs'
+import {guard} from '../shared/diagnostics.mjs'
+const check=guard('revision.verify')
 
 // The fingerprint is part of the existing editable/scoped exchange protocol.
 // Sort object keys, retain array order and ignore redundant nested element IDs.
@@ -15,7 +16,7 @@ export function revisionKey(project){
  return 'r'+(a>>>0).toString(16)+'-'+(b>>>0).toString(16)
 }
 export function checkRevision(project,file){
- check(file.schemaVersion==='1.0','Unsupported revision schema')
- check(file.documentId===documentKey(project),'Different document. Open the original project before applying revisions.')
- check(file.baseRevision===revisionKey(project),'This revision is out of date. Export the current document and regenerate the changes.')
+ check(file.schemaVersion==='1.0','INVALID_SCHEMA','Unsupported revision schema')
+ check(file.documentId===documentKey(project),'WRONG_DOCUMENT','Different document. Open the original project before applying revisions.',{constraint:'document-identity'})
+ check(file.baseRevision===revisionKey(project),'STALE_REQUEST','This revision is out of date. Export the current document and regenerate the changes.',{constraint:'base-revision'})
 }

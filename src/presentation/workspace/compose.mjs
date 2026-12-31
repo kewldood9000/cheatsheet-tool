@@ -1,4 +1,10 @@
+import {createFormatCommands} from '../../application/document/format-commands.mjs'
+import {createPaperCommands} from '../../application/document/paper-commands.mjs'
+import {createManualGeometry} from '../../domain/layout/manual-geometry.mjs'
+import {createGestureCommands} from '../../application/layout/gesture-commands.mjs'
 import {createCandidateLayout} from '../../application/layout/candidate-operations.mjs'
+import {createLayoutCommands} from '../../application/layout/layout-commands.mjs'
+import {createEditCommands} from '../../application/document/edit-commands.mjs'
 import {createExchangeOperations} from '../../application/exchange/exchange-operations.mjs'
 import {createImportOperations} from '../../application/exchange/import-operations.mjs'
 import {createOverflowOperations} from '../../application/layout/overflow-operations.mjs'
@@ -27,7 +33,7 @@ import {createScoped} from './scoped.mjs'
 import {createAiExplorer} from './ai-explorer.mjs'
 import {createAi} from './ai.mjs'
 
-export function createWorkspace({documentView,session,recoveryFailed,layoutApi,createBrowserRenderer,filesPort,candidateReadiness,monitorPort,preferencesPort,formulaPort,ticketRegistry,projectFiles,presetOperations,clipboardPort,timerPort,resultMemory}){
+export function createWorkspace({documentView,session,recoveryFailed,layoutApi,createBrowserRenderer,filesPort,candidateReadiness,monitorPort,preferencesPort,formulaPort,ticketRegistry,projectFiles,presetOperations,clipboardPort,timerPort,resultMemory,diagnosticPort}){
  let model,render,layout,app,samples,preview,workspace,toolbar,studio,writing,controls,paper,settings,inspector,interactions,typography,revisions,groups,surfaces,dialogs,automatic,scoped,aiExplorer,ai
  const modelPort=Object.freeze({
   get $(){return model.$},
@@ -65,13 +71,14 @@ export function createWorkspace({documentView,session,recoveryFailed,layoutApi,c
   get projectQueries(){return model.projectQueries},
   get projectSession(){return model.projectSession},
   get reportPersistence(){return model.reportPersistence},
+  get reportFailure(){return model.reportFailure},
+  get reportOutcome(){return model.reportOutcome},
   get safe(){return model.safe},
   get schema2(){return model.schema2},
   get selected(){return model.selected},
   get selection(){return model.selection},set selection(value){model.selection=value},
   get selectionScope(){return model.selectionScope},
   get sensitivity(){return model.sensitivity},set sensitivity(value){model.sensitivity=value},
-  get setPreset(){return model.setPreset},
   get snap(){return model.snap},set snap(value){model.snap=value},
   get style(){return model.style},
   get sum(){return model.sum},
@@ -152,14 +159,13 @@ export function createWorkspace({documentView,session,recoveryFailed,layoutApi,c
   get edit(){return app.edit},
   get field(){return app.field},
   get finish(){return app.finish},
+  get runEdit(){return app.runEdit},
   get fold(){return app.fold},
-  get insert(){return app.insert},
   get inspect(){return app.inspect},
-  get liveCandidate(){return app.liveCandidate},
-  get previewLive(){return app.previewLive},
+  get editMatrix(){return app.editMatrix},
+  get editFrame(){return app.editFrame},
   get ready(){return app.ready},
   get refresh(){return app.refresh},
-  get resize(){return app.resize},
   get scale(){return app.scale},
   get styleFields(){return app.styleFields},
   get styleOpts(){return app.styleOpts},
@@ -190,8 +196,7 @@ export function createWorkspace({documentView,session,recoveryFailed,layoutApi,c
   get toolIcon(){return toolbar.toolIcon}
  })
  const studioPort=Object.freeze({
-  get acceptOpen(){return studio.acceptOpen},
-  get alignGuide(){return studio.alignGuide},
+  get reportOpen(){return studio.reportOpen},
   get cancelLayoutProposal(){return studio.cancelLayoutProposal},
   get duplicates(){return studio.duplicates},
   get clearFileAssociation(){return studio.clearFileAssociation},
@@ -201,7 +206,8 @@ export function createWorkspace({documentView,session,recoveryFailed,layoutApi,c
   get layoutMetrics(){return studio.layoutMetrics},
   get miniatures(){return studio.miniatures},
   get navigate(){return studio.navigate},
-  get proposal(){return studio.proposal},set proposal(value){studio.proposal=value},
+  get proposal(){return studio.proposal},
+  get cancelLayoutProposal(){return studio.cancelLayoutProposal},
   get propose(){return studio.propose},
   get reveal(){return studio.reveal},
   get sectionKey(){return studio.sectionKey},
@@ -214,7 +220,6 @@ export function createWorkspace({documentView,session,recoveryFailed,layoutApi,c
   get doublePress(){return writing.doublePress},
   get frameControls(){return writing.frameControls},
   get openInline(){return writing.openInline},
-  get remeasure(){return writing.remeasure},
   get writingTools(){return writing.writingTools}
  })
  const controlsPort=Object.freeze({
@@ -237,7 +242,6 @@ export function createWorkspace({documentView,session,recoveryFailed,layoutApi,c
  })
  const inspectorPort=Object.freeze({
   get bindInspector(){return inspector.bindInspector},
-  get dragImage(){return inspector.dragImage},
   get expandImage(){return inspector.expandImage},
   get fieldNames(){return inspector.fieldNames},
   get imageHandles(){return inspector.imageHandles},
@@ -247,20 +251,14 @@ export function createWorkspace({documentView,session,recoveryFailed,layoutApi,c
   get naturalSize(){return inspector.naturalSize}
  })
  const interactionsPort=Object.freeze({
-  get applyPush(){return interactions.applyPush},
   get cancelMove(){return interactions.cancelMove},
   get columnDrag(){return interactions.columnDrag},
-  get constrainTopic(){return interactions.constrainTopic},
-  get dropTopic(){return interactions.dropTopic},
   get moveTopic(){return interactions.moveTopic},
   get previewPush(){return interactions.previewPush},
-  get pushPlan(){return interactions.pushPlan},
   get resizeWithPush(){return interactions.resizeWithPush},
   get startTopicMove(){return interactions.startTopicMove}
  })
  const typographyPort=Object.freeze({
-  get remeasureAll(){return typography.remeasureAll},
-  get setAdjust(){return typography.setAdjust},
   get smallestType(){return typography.smallestType},
   get tenth(){return typography.tenth},
   get typeSummary(){return typography.typeSummary}
@@ -296,9 +294,6 @@ export function createWorkspace({documentView,session,recoveryFailed,layoutApi,c
   get sources(){return dialogs.sources},
   get values(){return dialogs.values}
  })
- const automaticPort=Object.freeze({
-  get validateAutomatic(){return automatic.validateAutomatic}
- })
  const scopedPort=Object.freeze({
   get aiSession(){return scoped.aiSession},
   get permittedAI(){return scoped.permittedAI},
@@ -323,32 +318,37 @@ export function createWorkspace({documentView,session,recoveryFailed,layoutApi,c
   get currentAI(){return ai.currentAI},
   get syncAI(){return ai.syncAI}
  })
- model=createModel({documentView,session,recoveryFailed})
+ model=createModel({documentView,session,recoveryFailed,diagnosticPort})
  render=createRender({inspectorPort,modelPort,formulaPort,createBrowserRenderer})
  layout=createLayout({appPort,modelPort,renderPort,layoutApi,repairAll:()=>overflowOperations.repairAll()})
  // Narrow, explicit browser-facing ports for native candidate use cases.
  const overflowOperations=createOverflowOperations({session,ready:()=>app.ready(),readWarnings:layout.validate,inspectCandidate:project=>render.withRenderedCandidate(project,()=>layout.validate(project)),contractFor:layout.layoutContract,measurements:layout.createLayoutMeasurements,repairTopic:layout.repairTopic})
  const candidateLayout=createCandidateLayout({measurements:layout.createLayoutMeasurements,reflow:layout.reflowAffectedTopic,search:layout.searchLayout,solveElements:layout.solvePackElements,contractFor:layout.layoutContract,readRenderedWarnings:layout.validate,inspectCandidate:project=>render.withRenderedCandidate(project,()=>layout.validate(project))})
- const exchangeOperations=createExchangeOperations({geometry:{uid:model.uid,room:layout.room,measure:layout.measure,pageObstacles:layout.layoutPageObstacles,clamp:layout.clamp},layout:candidateLayout})
+ const layoutCommands=createLayoutCommands({session,resultMemory,candidateLayout,contractFor:layout.layoutContract,search:layout.searchLayout,readWarnings:layout.validate,renderCandidate:render.withRenderedCandidate,pack:layout.pack})
+ const manual=createManualGeometry({room:layout.room,measure:layout.measure,fit:layout.fit,fixedGeometry:layout.fixedGeometry,outside:layout.outside,hit:layout.hit,layoutPageObstacles:layout.layoutPageObstacles,area:layout.area,clamp:layout.clamp})
+ const gestures=createGestureCommands({session,geometry:{clamp:layout.clamp,hit:layout.hit},manual})
+ const editCommands=createEditCommands({session,uid:model.uid,geometry:{area:layout.area,measure:layout.measure,place:layout.place,clamp:layout.clamp,fitTopic:(topic,project)=>layout.fit(topic,undefined,false,undefined,undefined,project),constrainTopic:manual.constrainTopic,remeasure:manual.remeasure},decodeImage:file=>new Promise((resolve,reject)=>filesPort.readImage(file,resolve,reject))})
+ const formatCommands=createFormatCommands({session,geometry:{measure:layout.measure,room:layout.room,fitTopic:(topic,project)=>layout.fit(topic,undefined,false,undefined,undefined,project),packPage:(page,project)=>layout.pack(page.boxes,[page],true,false,true,project)},manual,resize:editCommands.resize})
+ const exchangeOperations=createExchangeOperations({geometry:{uid:model.uid,room:layout.room,measure:layout.measure,pageObstacles:layout.layoutPageObstacles,clamp:layout.clamp},layout:candidateLayout,session,ticketRegistry})
  const importOperations=createImportOperations({session,uid:model.uid,placement:{...layout.importPlacement,pack:layout.pack,room:layout.room,measure:layout.measure,fit:layout.fit},ready:project=>app.readyCandidate(project),measurements:layout.createLayoutMeasurements,readWarnings:layout.validate,inspectCandidate:project=>render.withRenderedCandidate(project,()=>layout.validate(project)),clearFileAssociation:projectFiles.clearAssociation})
- app=createApp({aiPort,controlsPort,groupsPort,inspectorPort,interactionsPort,layoutPort,modelPort,paperPort,previewPort,renderPort,studioPort,toolbarPort,workspacePort,writingPort,filesPort,candidateReadiness})
+ app=createApp({aiPort,controlsPort,groupsPort,inspectorPort,interactionsPort,layoutPort,modelPort,paperPort,previewPort,renderPort,studioPort,toolbarPort,workspacePort,writingPort,filesPort,candidateReadiness,editCommands,gestures})
  samples=createSamples({modelPort})
  preview=createPreview({dialogsPort,modelPort,monitorPort,preferencesPort})
  workspace=createWorkspacePanels({appPort,dialogsPort,layoutPort,modelPort,toolbarPort,preferencesPort})
- toolbar=createToolbar({appPort,inspectorPort,layoutPort,modelPort,renderPort,revisionsPort,settingsPort,typographyPort,workspacePort,writingPort})
- studio=createStudio({appPort,automaticPort,dialogsPort,groupsPort,layoutPort,modelPort,paperPort,renderPort,settingsPort,surfacesPort,typographyPort,workspacePort,projectFiles,preferencesPort})
- writing=createWriting({appPort,controlsPort,dialogsPort,layoutPort,modelPort,renderPort})
- controls=createControls({appPort,layoutPort,modelPort,renderPort,writingPort})
- paper=createPaper({appPort,dialogsPort,layoutPort,modelPort,renderPort,writingPort})
- settings=createSettings({appPort,dialogsPort,layoutPort,modelPort,paperPort,studioPort,presetOperations})
- inspector=createInspector({appPort,dialogsPort,interactionsPort,layoutPort,modelPort,renderPort,settingsPort,surfacesPort})
- interactions=createInteractions({appPort,layoutPort,modelPort,renderPort,studioPort})
- typography=createTypography({appPort,controlsPort,dialogsPort,layoutPort,modelPort,renderPort,writingPort})
- revisions=createRevisions({appPort,dialogsPort,groupsPort,layoutPort,modelPort,renderPort,studioPort,typographyPort,exchangeOperations})
- groups=createGroups({appPort,dialogsPort,layoutPort,modelPort,studioPort})
+ toolbar=createToolbar({appPort,inspectorPort,layoutPort,modelPort,renderPort,revisionsPort,settingsPort,typographyPort,workspacePort,writingPort,formatCommands})
+ studio=createStudio({appPort,dialogsPort,groupsPort,layoutPort,modelPort,paperPort,renderPort,settingsPort,surfacesPort,typographyPort,workspacePort,projectFiles,preferencesPort})
+ writing=createWriting({appPort,controlsPort,dialogsPort,modelPort,renderPort,editCommands})
+ controls=createControls({appPort,modelPort,renderPort,editCommands})
+ paper=createPaper({appPort,dialogsPort,layoutPort,modelPort,renderPort,writingPort,paperCommands:createPaperCommands({session,uid:model.uid})})
+ settings=createSettings({appPort,dialogsPort,layoutPort,modelPort,paperPort,studioPort,presetOperations,layoutCommands,editCommands})
+ inspector=createInspector({appPort,dialogsPort,layoutPort,modelPort,renderPort,settingsPort,surfacesPort,formatCommands})
+ interactions=createInteractions({appPort,layoutPort,modelPort,renderPort,gestures})
+ typography=createTypography({appPort,controlsPort,dialogsPort,layoutPort,modelPort,renderPort,formatCommands})
+ revisions=createRevisions({appPort,dialogsPort,groupsPort,layoutPort,modelPort,renderPort,studioPort,typographyPort,exchangeOperations,projectFiles})
+ groups=createGroups({appPort,dialogsPort,layoutPort,modelPort,studioPort,editCommands})
  surfaces=createSurfaces({appPort,dialogsPort,modelPort,workspacePort})
- dialogs=createDialogs({aiPort,appPort,modelPort,renderPort,revisionsPort,samplesPort,scopedPort,settingsPort,studioPort,surfacesPort,toolbarPort,presetOperations,importOperations,readText:filesPort.readText})
- automatic=createAutomatic({appPort,dialogsPort,layoutPort,modelPort,renderPort,revisionsPort,studioPort,timerPort,resultMemory,candidateLayout})
+ dialogs=createDialogs({aiPort,appPort,modelPort,renderPort,revisionsPort,samplesPort,scopedPort,settingsPort,studioPort,surfacesPort,toolbarPort,presetOperations,importOperations,readText:filesPort.readText,formatCommands,projectFiles})
+ automatic=createAutomatic({appPort,dialogsPort,modelPort,renderPort,studioPort,timerPort,candidateLayout,layoutCommands})
  scoped=createScoped({appPort,dialogsPort,layoutPort,modelPort,renderPort,studioPort,ticketRegistry,exchangeOperations})
  aiExplorer=createAiExplorer({aiPort,appPort,dialogsPort,modelPort,revisionsPort,workspacePort})
  ai=createAi({aiExplorerPort,appPort,dialogsPort,groupsPort,layoutPort,modelPort,revisionsPort,scopedPort,surfacesPort,toolbarPort,clipboardPort})

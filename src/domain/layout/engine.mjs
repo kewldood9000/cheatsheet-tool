@@ -1,4 +1,3 @@
-import {check} from '../document/identity.mjs'
 import {layoutFits,layoutHit as hit,layoutOutside as outside} from '../geometry/rectangles.mjs'
 import {createLayoutContext} from './context.mjs'
 import {createPackSearch,packMedia} from './pack.mjs'
@@ -9,6 +8,8 @@ import {createFrameSizing} from './frame-sizing.mjs'
 import {createOverflowRepair} from './repair.mjs'
 import {createFitSearch} from './fit.mjs'
 import {layoutKey,place,problems,tableChoices} from './policy.mjs'
+import {guard} from '../shared/diagnostics.mjs'
+const check=guard('layout.search')
 
 // Owns one isolated draft; the application alone decides whether to commit it.
 export function createLayoutEngine(project,measurement){
@@ -49,8 +50,8 @@ function* searchLayout(scope,mode,opts,warnings,session){
  if(mode==='cram')return yield* optimizeCram(scope,opts,warnings,session)
  if(mode==='fill')return yield* optimizeFill(scope,opts,warnings,session)
  if(mode==='fit')return yield* optimizeFit(scope,opts,warnings,session)
- check(mode==='pack','Unknown automatic layout mode.')
- check(mutable.length,'No movable content here. Check locks and manual layout.')
+ check(mode==='pack','INVALID_OPERATION','Unknown automatic layout mode.')
+ check(mutable.length,'LOCKED_TARGET','No movable content here. Check locks and manual layout.')
  const initial=pages.map(p=>p.boxes),invalid=problems(scope,warnings)
  for(const t of scope.roots)if(!t.boxes&&siblings(t).some(u=>u!==t&&hit(t,u)))invalid.push([t.id,'Overlap'])
  if(items.length){
@@ -63,7 +64,7 @@ function* searchLayout(scope,mode,opts,warnings,session){
      if(changed){bins.forEach((list,i)=>pages[i].boxes=list);return (after<before?'Consolidated '+before+' occupied pages into '+after+'. ':'Packed within the selection. ')+'Type sizes preserved.'}
    }
  }
- check(!invalid.length,'No collision-free arrangement at the current type size. Check wide equations, column settings and fixed objects.')
+ check(!invalid.length,'LAYOUT_CONSTRAINT','No collision-free arrangement at the current type size. Check wide equations, column settings and fixed objects.')
  return 'No smaller safe arrangement found at these type sizes.'
 }
 

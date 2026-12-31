@@ -1,6 +1,7 @@
-import {check} from '../document/identity.mjs'
 import {layoutHit as hit,layoutOutside as outside} from '../geometry/rectangles.mjs'
 import {automaticColumns,fixedGeometry,place} from './policy.mjs'
+import {guard,failure} from '../shared/diagnostics.mjs'
+const check=guard('layout.frame')
 
 export function bounds(list){
  const x=Math.min(...list.map(b=>b.x)),y=Math.min(...list.map(b=>b.y))
@@ -55,7 +56,7 @@ function fit(b,how='pack',ids=null,maxW,exactWidth=false){
  candidates.push({w,h,list,score:penalty+(b.groupId?h*w/Math.max(1,b.w):h)+cols*2})
  }}
  let best=candidates.sort((a,b)=>a.score-b.score)[0]
- if(!best)throw Error('Columns are too narrow. Reduce padding or the column count.')
+ if(!best)throw failure('LAYOUT_CONSTRAINT','layout.frame','Columns are too narrow. Reduce padding or the column count.')
  b.elements=best.list;b.w=best.w
  if(!ids&&how!=='reflow')b.h=Math.min(best.h,a.h)
  clamp(b)
@@ -63,7 +64,7 @@ function fit(b,how='pack',ids=null,maxW,exactWidth=false){
 function columnWidth(b,p){
  const cfg=layoutOf(b),n=cfg.columns||automaticColumns[project.mode]||2
  const w=(safe(p).w-(n-1)*cfg.columnGap)/n
- check(w>2*(style(b).padding+style(b).border)+4,'Columns are too narrow. Reduce the column count or gaps.')
+ check(w>2*(style(b).padding+style(b).border)+4,'LAYOUT_CONSTRAINT','Columns are too narrow. Reduce the column count or gaps.')
  return w
 }
 // The manual sizing policy preserves the existing rendered line count.

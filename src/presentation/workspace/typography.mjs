@@ -1,37 +1,18 @@
+import {tenth} from '../../domain/typography/manual.mjs'
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createTypography({appPort,controlsPort,dialogsPort,layoutPort,modelPort,renderPort,writingPort}){
-const tenth=n=>Math.round(n*10)/10
+export function createTypography({appPort,controlsPort,dialogsPort,layoutPort,modelPort,renderPort,formatCommands}){
 const signed=n=>(n>=0?'+':'')+n.toFixed(1)
 function typeSummary(d=modelPort.currentProject()){
  const a=layoutPort.adjustment(d)
  return 'Text '+signed(a.text)+' pt · Math '+signed(a.formula)+' pt'
 }
-function shiftType(delta,text=true,formula=true){
- const a=layoutPort.adjustment()
- return {text:tenth(a.text+(text?delta:0)),formula:tenth(a.formula+(formula?delta:0))}
-}
-function setAdjust(a,includeLocked=false,project=modelPort.currentProject()){
- const {boxes,parent}=modelPort.projectQueries(project)
- for(const b of boxes())for(const o of [b,...b.elements]){
- if(!includeLocked&&(b.locked||parent(b).locked||o.locked))o.frozenType??={...layoutPort.adjustment(project)}
- else delete o.frozenType
- }
- project.adjustments={...a}
-}
+function setAdjust(a,includeLocked=false,project=modelPort.currentProject()){formatCommands.setAdjustment(project,a,includeLocked)}
 // The stored project style is always the baseline. Apply point offsets once at render time.
 function smallestType(e,project=modelPort.currentProject()){
  return layoutPort.smallestType(e,project)
 }
-function remeasureAll(project=modelPort.currentProject()){
- const {boxes,locked}=modelPort.projectQueries(project)
- for(const b of boxes())if(!locked(b)){
- for(const e of b.elements)if(!e.locked)writingPort.remeasure(e,project)
- const r=layoutPort.room(b,project)
- b.h=Math.max(b.h,r.extra+Math.max(0,...b.elements.map(e=>e.y+e.h)))
- }
-}
 appPort.actions['Text and formula sizes']=()=>{
- const current=layoutPort.adjustment(),keys=['text','formula'],review=modelPort.projectSession.begin('type-adjustment')
+ const current=layoutPort.adjustment(),keys=['text','formula'],review=formatCommands.beginType()
  dialogsPort.show('Text and formula sizes','<p>Adjustments in points from the saved baseline. Headings follow text. Inline equations follow formulas.</p><div id=typeRows></div>'+
  appPort.field('Link adjustments',false,'linked')+appPort.field('Include locked content',false,'includeLocked')+
  '<div id=typePreview></div><p>Arrows change by 0.5 pt. Shift changes by 1 pt and Ctrl by 0.1 pt.</p><p id=sizeMessage role=status></p><div class=row>'+appPort.btn('Apply','Apply sizes','primary')+appPort.btn('Cancel','Close')+'<button id=zeroAll>Reset all</button></div>')
@@ -53,12 +34,10 @@ appPort.actions['Text and formula sizes']=()=>{
  clearTimeout(pendingTimer)
  pendingTimer=setTimeout(()=>{
  if(!root.isConnected||!dialogsPort.modal.open)return
- if(!modelPort.projectSession.isCurrent(review.token)){renderPort.draw();modelPort.$("#sizeMessage").textContent="Document changed. Reopen sizes.";return}
- const draft=modelPort.copy(review.source)
  try{
- setAdjust(a,include.checked,draft);remeasureAll(draft);renderPort.draw(draft)
+ const draft=formatCommands.previewType(review,a,include.checked);renderPort.draw(draft)
  modelPort.$('#sizeMessage').textContent='Preview · '+layoutPort.validate(draft).length+' layout warnings'
- }catch(error){renderPort.draw();modelPort.$("#sizeMessage").textContent=error.message}
+ }catch(error){modelPort.reportFailure(error,'typography.command');renderPort.draw();modelPort.$("#sizeMessage").textContent=error.message}
  },170)
  }
  for(const key of keys){
@@ -77,13 +56,14 @@ appPort.actions['Text and formula sizes']=()=>{
  }
  include.oninput=()=>update()
  modelPort.$('#zeroAll').onclick=()=>{for(const n of Object.values(inputs))n.value='0.0';update()}
- dialogsPort.modal.addEventListener('close',function cancelReview(){if(dialogsPort.modal.open&&root.isConnected)return;clearTimeout(pendingTimer);modelPort.projectSession.cancel(review.token);dialogsPort.modal.removeEventListener('close',cancelReview);renderPort.draw();appPort.audit()})
+ dialogsPort.modal.addEventListener('close',function cancelReview(){if(dialogsPort.modal.open&&root.isConnected)return;clearTimeout(pendingTimer);formatCommands.cancel(review);dialogsPort.modal.removeEventListener('close',cancelReview);renderPort.draw();appPort.audit()})
  appPort.actions['Apply sizes']=()=>{
  const a=read()
- if(modelPort.currentProject().style.body+a.text<=0||modelPort.currentProject().style.formula+a.formula<=0||modelPort.currentProject().style.heading+a.text<=0)return alert('Each effective size must be positive.')
- if((modelPort.currentProject().style.body+a.text<modelPort.currentProject().style.minimum||modelPort.currentProject().style.formula+a.formula<modelPort.currentProject().style.minimum)&&!confirm('This goes below the minimum type size. Apply anyway?'))return
+ if(formatCommands.adjustmentProblem(modelPort.currentProject(),a))return alert('Each effective size must be positive.')
+ const below=formatCommands.adjustmentBelowMinimum(modelPort.currentProject(),a)
+ if(below&&!confirm('This goes below the minimum type size. Apply anyway?'))return
  clearTimeout(pendingTimer)
- try{const draft=modelPort.copy(review.source);setAdjust(a,include.checked,draft);remeasureAll(draft);modelPort.projectSession.commit(review.token,draft);dialogsPort.modal.close();appPort.refresh()}catch(error){modelPort.$("#sizeMessage").textContent=error.message}
+ try{modelPort.reportPersistence(formatCommands.applyType(review,a,include.checked,below));dialogsPort.modal.close();appPort.refresh()}catch(error){modelPort.reportFailure(error,'typography.command');modelPort.$("#sizeMessage").textContent=error.message}
  }
  update()
 }
@@ -95,7 +75,6 @@ document.addEventListener('keydown',e=>{
  n.dispatchEvent(new Event('input',{bubbles:true}))
 })
  return Object.freeze({
-  remeasureAll,
   setAdjust,
   smallestType,
   tenth,

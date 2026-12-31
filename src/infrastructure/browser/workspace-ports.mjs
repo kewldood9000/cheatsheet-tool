@@ -1,3 +1,4 @@
+import {diagnosticLogRecord} from '../../domain/shared/diagnostics.mjs'
 // Concrete browser capabilities. Call the live platform API at use time;
 // native picker availability and permission can change during a session.
 export function createBrowserWorkspacePorts(){
@@ -35,5 +36,8 @@ export function createBrowserWorkspacePorts(){
  const randomPort=Object.freeze({bytes:length=>crypto.getRandomValues(new Uint8Array(length))})
  const clipboardPort=Object.freeze({writeText:text=>navigator.clipboard.writeText(text)})
  const timerPort=Object.freeze({now:()=>performance.now()})
- return Object.freeze({preferencesPort,tabPort,filesPort,projectFilePort,monitorPort,formulaPort,randomPort,clipboardPort,timerPort})
+ const diagnosticPort=Object.freeze({report(record){
+  if(record?.severity==='error')try{console.warn('Cheatsheet Builder diagnostic',diagnosticLogRecord(record))}catch{}
+ }})
+ return Object.freeze({preferencesPort,tabPort,filesPort,projectFilePort,monitorPort,formulaPort,randomPort,clipboardPort,timerPort,diagnosticPort})
 }
