@@ -110,6 +110,7 @@ jobs:
             ln -s "$PWD/node_modules" "$isolated/node_modules"
             export OUTDIR="$RUNNER_TEMP/outputs/$test"
             mkdir -p "$OUTDIR"
+            export TEMP="$OUTDIR"
             (cd "$isolated" && node "$test")
             echo "::endgroup::"
           done
