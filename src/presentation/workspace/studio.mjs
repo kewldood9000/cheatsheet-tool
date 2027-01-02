@@ -14,17 +14,19 @@ const sectionKey=(p,name)=>'group:'+p.id+':'+name
 const sections=p=>[...new Set(p.boxes.map(b=>b.section||''))]
 function reveal(o,project=modelPort.currentProject()){
  if(!o)return
+ if(modelPort.logicalMode())for(const r of modelPort.logicalIndex(project).path(o.id))appPort.fold.delete(r.object.id)
  let p=modelPort.currentPage(project),b=modelPort.currentBox(project)
  for(let id of ['root',p.id,sectionKey(p,b?.groupId||b?.section||''),b?.id])appPort.fold.delete(id)
 }
 function navigate(){
  let row=(o,text)=>appPort.btn((appPort.alerts.some(x=>x[0]===o.id)?'⚠ ':'')+(modelPort.locked(o)?'◆ ':'')+(text||o.title||o.data?.name||o.data?.text?.slice(0,26)||o.data?.type||'Untitled'),'select:'+o.id,modelPort.selection.includes(o.id)?'on':'')
  let branch=(id,title,sub)=>'<details data-tree="'+modelPort.esc(id)+'" '+(appPort.fold.has(id)?'':'open')+'><summary>'+title+'</summary>'+sub+'</details>'
- let tree=modelPort.currentProject().pages.map((p,i)=>branch(p.id,row(p,(i+1)+' · '+modelPort.pageLabel(p)),groupsPort.groupTree(p,branch,row)+sections(p).map(name=>{
+ let tree=modelPort.currentProject().pages.map((p,i)=>branch(p.id,row(p,(i+1)+' · '+modelPort.pageLabel(p)),(modelPort.logicalMode()?'':groupsPort.groupTree(p,branch,row))+sections(p).map(name=>{
  let list=p.boxes.filter(b=>!b.groupId&&(b.section||'')===name);if(!list.length)return ''
  return branch(sectionKey(p,name),appPort.btn(name||'Ungrouped','group:'+list[0].id),list.map(b=>branch(b.id,row(b),b.elements.map(e=>row(e)).join(''))).join(''))
  }).join(''))).join('')
- if(searchTerm)tree=modelPort.objects().filter(o=>searchable(o).toLowerCase().includes(searchTerm.toLowerCase())).map(o=>row(o,(o.title||o.data?.type)+' · '+searchable(o).slice(0,55))).join('')||'No matches'
+ if(modelPort.logicalMode())tree=groupsPort.branchTree(branch,row)+tree
+ if(searchTerm)tree=[...modelPort.objects(),...(modelPort.logicalMode()?modelPort.currentProject().groups||[]:[])].filter(o=>searchable(o).toLowerCase().includes(searchTerm.toLowerCase())).map(o=>row(o,(o.title||o.data?.type)+' · '+searchable(o).slice(0,55))).join('')||'No matches'
  else tree=branch('root',appPort.btn('Document','Select document',modelPort.selection.length?'':'on'),tree)
  modelPort.$('#outline').innerHTML=(modelPort.excess()?'<div class=budget>'+modelPort.pageSummary()+appPort.btn('Remove empty placeholders')+'</div>':'')+tree
  for(const n of modelPort.all('#outline button.on'))n.setAttribute('aria-current','true')

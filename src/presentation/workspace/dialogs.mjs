@@ -85,7 +85,7 @@ appPort.actions['Preview import']=()=>{
  if(kind==='grouped'){
  pending=modelPort.validateV2(incoming)
 
- modelPort.$('#report').innerHTML='<h3>Grouped layout · 2.0</h3>'+pending.groups.map(g=>'<p>'+modelPort.esc(g.title)+' · '+g.boxes.length+' boxes</p>').join('')+appPort.btn('Apply import','Apply import','primary')
+ modelPort.$('#report').innerHTML='<h3>Grouped layout · '+pending.schemaVersion+'</h3>'+pending.groups.map(g=>'<p>'+modelPort.esc(g.title)+' · '+g.boxes.length+' boxes</p>').join('')+appPort.btn('Apply import','Apply import','primary')
  return
  }
  if(kind==='revision')return revisionsPort.reviewRevision(incoming)
@@ -110,7 +110,7 @@ async function applyImport(a,mode,opts={}){
  })
  modelPort.reportPersistence(result.commit);modelPort.selection=[];rawSource='';modal.close();appPort.refresh()
  if(result.kind==='supplemental'){
-  renderPort.node(modelPort.find(result.firstId))?.scrollIntoView({block:'nearest'})
+  if(result.firstId)renderPort.node(modelPort.find(result.firstId))?.scrollIntoView({block:'nearest'})
   modelPort.notice('Added '+result.total+' boxes · '+result.extra+' extra pages')
  }else if(result.kind==='grouped'){
   if(modelPort.excess()||appPort.alerts.length)modelPort.notice('Imported · '+modelPort.pageSummary()+' · '+appPort.alerts.length+' layout issues. Review before printing.')

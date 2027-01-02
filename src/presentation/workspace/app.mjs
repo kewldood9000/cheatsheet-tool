@@ -15,22 +15,26 @@ const download=filesPort.download
 function change(operation){
  finish()
  const ids=modelPort.selection.slice()
+ let success=true
  try{
   const result=modelPort.projectSession.execute(operation)
   if(result.selection)modelPort.selection=[...result.selection]
- }catch(error){modelPort.reportFailure(error,'editor.command');modelPort.selection=ids;alert(error.message)}
- refresh()
+ }catch(error){success=false;modelPort.reportFailure(error,'editor.command');modelPort.selection=ids;alert(error.message)}
+ refresh();return success
 }
 // Application commands return their new selection only after a successful
 // atomic commit. Selection, notices and rendering remain UI concerns.
 function runEdit(operation){
  finish()
+   let success=false
  try{
   const {result,commit}=operation()
   modelPort.reportPersistence(commit)
   if(Array.isArray(result))modelPort.selection=[...result]
+    success=true
  }catch(error){modelPort.reportFailure(error,'editor.command');alert(error.message)}
  refresh()
+   return success
 }
 function historyStep(direction){
  finish()
@@ -40,22 +44,24 @@ function historyStep(direction){
 function choose(o,go=false,multi=false){
  const id=o?.id;finish();o=id?modelPort.find(id):null
  if(!o)modelPort.selection=[]
- else if(multi&&modelPort.selected()&&modelPort.parent(o)===modelPort.parent(modelPort.selected())&&!o.boxes)modelPort.selection=modelPort.selection.includes(o.id)?modelPort.selection.filter(x=>x!==o.id):[o.id,...modelPort.selection]
+ else if(multi&&!modelPort.isBranch(o)&&!modelPort.isBranch(modelPort.selected())&&modelPort.selected()&&modelPort.parent(o)===modelPort.parent(modelPort.selected())&&!o.boxes)modelPort.selection=modelPort.selection.includes(o.id)?modelPort.selection.filter(x=>x!==o.id):[o.id,...modelPort.selection]
  else modelPort.selection=[o.id]
- studioPort.reveal(o);refresh();if(go&&o)renderPort.node(o)?.scrollIntoView({block:'nearest',inline:'nearest'})
+ studioPort.reveal(o);refresh();if(go&&o)renderPort.node(modelPort.isBranch(o)?modelPort.branchTopics(o.id)[0]||modelPort.currentPage():o)?.scrollIntoView({block:'nearest',inline:'nearest'})
 }
 const styleFields=o=>Object.entries(modelPort.style(o)).map(([k,v])=>field((inspectorPort.fieldNames[k]||k)+(o&&Object.hasOwn(o.style,k)?' •':''),v,'style.'+k,styleOpts[k])).join('')
 function inspect(){
  let o=modelPort.selected(),b=modelPort.currentBox(),d=o?.data
+ if(modelPort.isBranch(o)){modelPort.$('#editor').innerHTML='<h2><small>Inspector</small>Academic branch</h2>'+groupsPort.branchInspector(o);toolbarPort.renderFormatPanel(o);inspectorPort.bindInspector(null);return}
  let html='<h2>'+(d?modelPort.esc(d.type):b?'Topic box':o?'Page':'Document')+'</h2>'
  if(!o||o.boxes){
  html+=o?field('Page name',o.title,'title'):''
- html+=workspacePort.workspaceSummary(o)
+ html+=workspacePort.workspaceSummary(o)+(!o?btn('New academic branch'):'')
  }else{
  html+='<fieldset style="padding:0;border:0" '+(modelPort.locked(o)?'disabled':'')+'>'
  if(b===o)html+=field('Topic',o.title,'title')+groupsPort.groupTools(b)+field('Section',b.section,'section')+'<details><summary>＋ Add content</summary><div class=row>'+Object.keys(modelPort.types).map(t=>btn('+ '+t,'add:'+t)).join('')+'</div></details>'
  else{
  html+=field('Name',d.name,'data.name')
+ if(d.type==='graph')html+=field('Plot label points (pt)',d.labelPoints??Math.max(modelPort.currentProject().style.minimum,modelPort.currentProject().style.body),'data.labelPoints')
  if(['table','graph'].includes(d.type))html+='<div id=matrixEditor></div>'
  for(let [k,v] of Object.entries(modelPort.types[d.type])){
  if(d.type==='table'&&!['title','example'].includes(k)||['points','curves'].includes(k))continue
@@ -67,6 +73,7 @@ function inspect(){
  }
  }
  html+='</fieldset>'
+ html+=groupsPort.academicTools(o)
  }
  let removal=o?'<div class="remove">'+toolbarPort.toolIcon('Delete','Delete '+(modelPort.selection.length>1?'selection':o.boxes?'page':b===o?'topic':'element'),true)+'</div>':''
  if(modelPort.selection.length>1)html='<h2>'+modelPort.selection.length+' selected</h2>'+(o.elements?btn('Assign section','Group topics'):'')
@@ -158,12 +165,12 @@ function paste(){
 }
 Object.assign(actions,{
  'Remove empty placeholders':()=>change({type:'remove-empty-placeholders'}),
- 'Add page':()=>change({type:'insert-page',page:modelPort.page(),activePageId:modelPort.currentPage().id}),'Add topic':()=>runEdit(()=>editCommands.add(modelPort.box(),modelPort.selection[0])),
+ 'Add page':()=>change({type:'insert-page',page:modelPort.page(),activePageId:modelPort.currentPage().id}),'Add topic':()=>modelPort.isBranch(modelPort.selected())?actions['Add branch box']():runEdit(()=>editCommands.add(modelPort.box(),modelPort.selection[0])),
  'Whitespace':()=>{modelPort.heat=!modelPort.heat;audit();modelPort.$('#issues').scrollIntoView({block:'nearest'})},
  Validate:()=>{audit();modelPort.$('#issues').scrollIntoView({block:'nearest'});if(!alerts.length)modelPort.notice('No layout issues')},
  Undo:()=>historyStep('undo'),Redo:()=>historyStep('redo'),
- Copy:()=>clip=modelPort.copy(modelPort.selection.map(modelPort.find)),Paste:paste,Duplicate:()=>{actions.Copy();paste()},
- Delete:()=>change({type:'remove',ids:[...modelPort.selection]}),
+ Copy:()=>{if(modelPort.isBranch(modelPort.selected())){modelPort.notice('Select branch content boxes to copy.');return}clip=modelPort.copy(modelPort.selection.map(modelPort.find))},Paste:()=>modelPort.isBranch(modelPort.selected())?modelPort.notice('Select a physical destination box or page.'):paste(),Duplicate:()=>{if(!modelPort.isBranch(modelPort.selected())){actions.Copy();paste()}},
+ Delete:()=>modelPort.isBranch(modelPort.selected())?actions['Remove branch']():change({type:'remove',ids:[...modelPort.selection]}),
  'Reset overrides':()=>change({type:'reset-overrides',id:modelPort.selection[0]}),
  '−':()=>scale(-.1),'+':()=>scale(.1),'Fit width':()=>scale((modelPort.$('article').clientWidth-64)/(96*modelPort.currentProject().width)-modelPort.zoom),
  Preview:()=>previewPort.openPaperPreview(),
@@ -186,7 +193,7 @@ document.onkeydown=e=>{
  let cmd=e.ctrlKey&&!e.key.startsWith('Arrow')?({s:'Save',z:e.shiftKey?'Redo':'Undo',y:'Redo',c:'Copy',v:'Paste',d:'Duplicate'})[e.key.toLowerCase()]:e.key
  if(actions[cmd]){e.preventDefault();actions[cmd]()}
  if(cmd==='Escape')choose()
- if(cmd?.startsWith('Arrow')&&modelPort.selected()&&!modelPort.selected().boxes){
+ if(cmd?.startsWith('Arrow')&&modelPort.selected()&&!modelPort.selected().boxes&&!modelPort.isBranch(modelPort.selected())){
  e.preventDefault()
  runEdit(()=>gestures.nudge(modelPort.selection,/Left|Right/.test(cmd)?'x':'y',(/Up|Left/.test(cmd)?-1:1)*(e.shiftKey?10:e.ctrlKey?.1:1)))
  }

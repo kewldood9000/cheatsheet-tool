@@ -5,6 +5,8 @@ import {normalizeProjectDraft} from './validation.mjs'
 import {documentKey,revisionKey,stableJson} from './revision.mjs'
 import {adjustment} from '../typography/points.mjs'
 import {guard} from '../shared/diagnostics.mjs'
+import {hasLogicalFields,logicalFields} from './hierarchy.mjs'
+import {exportGrouped} from './grouped-codec.mjs'
 const check=guard('editable.decode')
 
 export const revisionOperations=Object.freeze({
@@ -17,6 +19,7 @@ export const revisionOperations=Object.freeze({
 // Renderer-dependent metrics and warnings are supplied by the caller; the codec
 // never queries a live renderer or session and returns detached exchange data.
 export function exportSheet(project,{full=true,embed=false,metrics={},warnings=[]}={}){
+ if(!full&&hasLogicalFields(project))return exportGrouped(project,undefined,{coordinateFree:true})
  const {pages,...settings}=project
  const sum=a=>a.reduce((x,y)=>x+y,0)
  const capacity=sum(pages.map(p=>safe(project,p).w*safe(project,p).h)),occupied=sum(boxes(project).map(b=>b.w*b.h))
@@ -55,6 +58,18 @@ export function restoreSheet(input){
 
 export function fullChanges(project,file){
  const ops=[],seen=new Set()
+ const logical=hasLogicalFields(project)
+ // Editable revisions are not authority to change relationships or academic
+ // links. Explicit logical commands own those mutations. Legacy files remain
+ // valid as before; full restoration preserves the optional native fields.
+ if(logical||file.settings?.groups?.some(g=>Object.keys(logicalFields(g,'group')).length)){
+  check(stableJson(file.settings?.groups)===stableJson(project.groups),'UNAUTHORIZED_SCOPE','Use logical branch commands to change the hierarchy',{constraint:'logical-revision'})
+ }
+ function associations(o,placement,kind){
+  const a=logicalFields(o||{},kind),b=logicalFields(placement||{},kind)
+  check(stableJson(a)===stableJson(b),'UNAUTHORIZED_SCOPE','Use explicit academic or logical commands to change associations',{constraint:'logical-revision'})
+  if(kind==='topic'&&(o?.groupId||placement?.groupId))check(o?.groupId===placement?.groupId,'UNAUTHORIZED_SCOPE','Use logical branch commands to change ownership',{constraint:'logical-revision'})
+ }
  function placement(o,p){
   if(!p)return
   const geo=Object.fromEntries(['x','y','w','h'].filter(k=>k in p&&p[k]!==o[k]).map(k=>[k,p[k]]))
@@ -66,6 +81,7 @@ export function fullChanges(project,file){
  for(const t of file.topics){
   rememberId(t.id)
   const b=find(project,t.id)
+  if(logical||Object.keys(logicalFields(t.placement||{},'topic')).length)associations(b,t.placement,'topic')
   if(!b)ops.push({operation:'addTopic',pageId:t.pageId,topic:{id:t.id,title:t.title,elements:[]}})
   else{
    check(b.elements,'MISSING_TARGET','ID is not a topic '+t.id)
@@ -77,6 +93,7 @@ export function fullChanges(project,file){
   for(const d of t.elements){
    rememberId(d.id)
    const e=find(project,d.id),data=dataFields(d)
+   associations(e,d.placement,'element')
    if(!e){ops.push({operation:'addElement',topicId:t.id,element:{id:d.id,...data}});continue}
    check(e.data?.type===d.type,'INVALID_SCHEMA','Element type mismatch '+d.id)
    placement(e,d.placement)

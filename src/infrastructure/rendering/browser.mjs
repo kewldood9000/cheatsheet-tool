@@ -4,7 +4,9 @@ import {groupDividerDefaults} from '../../domain/document/defaults.mjs'
 import {groupLabel} from '../../domain/layout/policy.mjs'
 import {folio} from '../../domain/layout/space.mjs'
 import {bounds} from '../../domain/layout/frame-sizing.mjs'
-import {printedStyle} from '../../domain/typography/points.mjs'
+import {printedStyle,graphLabelPoints} from '../../domain/typography/points.mjs'
+import {graphLabelMetrics} from './graph-metrics.mjs'
+import {branchHeadingVisible,helperCaptions,topicHelperCaptions} from '../../domain/document/hierarchy.mjs'
 import {guard} from '../../domain/shared/diagnostics.mjs'
 const check=guard('render.graph')
 
@@ -13,8 +15,9 @@ const check=guard('render.graph')
 // and page labels; no committed state or UI actions belong to this adapter.
 export function createBrowserRenderer({root,paperNode,formulaPort,esc}){
 const document=root.ownerDocument,all=(q,n)=>[...n.querySelectorAll(q)]
-function graph(d,s,w){
- let W=w,H=W/d.ratio,L=24,R=W-10,T=14,B=H-18
+function graph(d,s,w,font){
+ const k=Math.max(1,font/8)
+ let W=w,H=W/d.ratio,L=24*k,R=W-10*k,T=14*k,B=H-18*k
  check(d.xMax>d.xMin&&d.yMax>d.yMin&&B>T,'INVALID_GEOMETRY','Check graph range or size')
  let X=x=>L+(R-L)*(x-d.xMin)/(d.xMax-d.xMin),Y=y=>B-(B-T)*(y-d.yMin)/(d.yMax-d.yMin)
  let path=(a,color='#8896a2')=>'<path d="'+a+'" fill="none" stroke="'+color+'"/>'
@@ -35,7 +38,7 @@ function graph(d,s,w){
  for(let [x,y] of d.points){let a=X(x),b=Y(y);if(a<L||a>R||b<T||b>B)continue
  line+=(d.stem?'M'+a+' '+zero+'L':line?'L':'M')+a+' '+b
  out+='<circle cx="'+a+'" cy="'+b+'" r="2" fill="'+s.graphColor+'"/>'}
- return '<svg class="plot" viewBox="0 0 '+W+' '+H+'" font-size="'+s.body*4/3+'">'+out+path(line,s.graphColor)+label(0,10,d.yLabel)+label(0,B,d.yMin)+label(L,B+14,d.xMin)+label(R-15,B+14,d.xMax)+label(W/2,B+14,d.xLabel)+label(W*.35,11,d.annotation)+'</svg>'
+ return '<svg class="plot" viewBox="0 0 '+W+' '+H+'" font-size="'+font+'">'+out+path(line,s.graphColor)+label(0,10*k,d.yLabel)+label(0,B,d.yMin)+label(L,B+14*k,d.xMin)+label(R-15*k,B+14*k,d.xMax)+label(W/2,B+14*k,d.xLabel)+label(W*.35,11*k,d.annotation)+'</svg>'
 }
 const math=(v,displayMode=false)=>{try{return formulaPort.render(v,{displayMode,trust:false,maxSize:15,maxExpand:500,strict:'ignore'})}catch{return '<span class=bad>'+esc(v||'Invalid equation')+'</span>'}}
 function markdownRich(v){return String(v??'').split(/(\$[^$\n]+\$)/).map((x,i)=>i%2?math(x.slice(1,-1)):esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<em>$1</em>').replace(/^- /gm,'• ')).join('')}
@@ -78,15 +81,22 @@ function content(e,s,project){
  case 'example':body=['problem','given','formulas','calculations','answer'].filter(k=>d[k]).map(k=>'<div><b>'+k.toUpperCase()+'</b> '+rich(d[k])+'</div>').join('');break
  case 'subheading':body='<b style="font-size:'+s.heading+'pt">'+body+'</b>';break
  case 'divider':body='<div style="border-top:1px solid"></div>';break
- case 'graph':body=graph(d,s,w);break
+ case 'graph':{
+ const f=e.frame,pad=f?Math.max(0,+f.pad||0):0,weight=f?(+f.weight||1):0
+ // CSS border-box content width excludes horizontal frame padding/borders.
+ // Matching the SVG viewBox prevents a framed plot or element scale from
+ // silently reducing physical label points during print or measurement.
+ const inset=2*pad+weight*(f?.side==='left'||f?.side==='right'?1:f?.side==='top'||f?.side==='bottom'?0:2)
+ body=graph(d,s,w-inset,graphLabelPoints(project,e)*4/3/s.scale);break
+ }
  case 'diagram':case 'image':body=(d.src?'<img style="aspect-ratio:'+d.ratio+';object-fit:'+(e.imageMode==='Stretch'?'fill':e.imageMode==='Crop'||!e.imageMode&&d.crop?'cover':'contain')+'" src="'+esc(d.src)+'">':'<span class=bad>Choose image</span>')+rich(d.caption);break
  case 'table':body='<table>'+(d.title?'<caption>'+rich(d.title)+'</caption>':'')+(d.headers.length?[d.headers,...d.rows]:d.rows).map((r,i)=>'<tr>'+r.map((v,j)=>{let tag=i||!d.headers.length?'td':'th';return '<'+tag+' style="padding:'+s.cell+'px;width:'+(d.widths[j]?d.widths[j]+'%':'auto')+'">'+rich(v)+'</'+tag+'>'}).join('')+'</tr>').join('')+'</table>'+(d.example?'<div>'+rich(d.example)+'</div>':'')
  }}catch(err){body='<span class=bad>'+esc(err.message)+'</span>'}
- return '<div class="content" style="'+frameCSS(e)+'--math-size:'+s.formula+'pt;font:'+s.body+'pt/'+s.line+' '+s.font+';color:'+s.ink+';text-align:'+s.align+';width:'+w+'px;transform:scale('+s.scale+')">'+title+body+'</div>'
+ return '<div class="content" style="'+frameCSS(e)+'--math-size:'+s.formula+'pt;font:'+s.body+'pt/'+s.line+' '+s.font+';color:'+s.ink+';text-align:'+s.align+';width:'+w+'px;transform:scale('+s.scale+')">'+title+body+helperCaptions(project,e).map(c=>'<div>'+esc(c)+'</div>').join('')+'</div>'
 }
 const pos=o=>'left:'+o.x+'px;top:'+o.y+'px;width:'+o.w+'px;height:'+o.h+'px;'
 const node=o=>root.querySelector('[data-id="'+o.id+'"]')
-function head(b,s,project){s=printedStyle(project,b,s);return '<div class=head style="background:'+s.header+';color:'+s.ink+';font-size:'+s.heading+'pt;font-family:'+s.font+'">'+esc((b.sectionTitle&&b.section?b.section+' · ':'')+groupLabel(project,b))+'</div>'}
+function head(b,s,project){const visible=branchHeadingVisible(project,b),captions=topicHelperCaptions(project,b);if(!visible&&!captions.length)return '<div class=head style="display:none"></div>';s=printedStyle(project,b,s);return '<div class=head style="background:'+s.header+';color:'+s.ink+';font-size:'+s.heading+'pt;font-family:'+s.font+'">'+(visible?esc((b.sectionTitle&&b.section?b.section+' · ':'')+groupLabel(project,b)):'')+captions.map(c=>'<div>'+esc(c)+'</div>').join('')+'</div>'}
 function boxMarkup(b,project,handle=()=>''){
  let s=style(project,b)
  return '<div data-id="'+b.id+'" class=box style="'+pos(b)+'background:'+s.background+';border:'+s.border+'px '+s.borderStyle+' '+s.edge+'">'+head(b,s,project)+'<div class=inner style="position:relative;margin:'+s.padding+'px">'+b.elements.map(e=>'<div class=el data-id="'+e.id+'" style="'+pos(e)+'align-content:'+(e.vertical==='bottom'?'end':e.vertical==='middle'?'center':'start')+'">'+content(e,style(project,e),project)+handle(e,project)+'</div>').join('')+'</div>'+handle(b,project)+'</div>'
@@ -120,6 +130,8 @@ function drawGroups(project){
  const members=p.boxes.filter(b=>b.groupId===g.id)
  if(!members.length)continue
  const r=bounds(members),d={...groupDividerDefaults,...g.divider}
+ if(g.presentation?.borderVisible===false)continue
+ if(g.presentation?.compact){d.weight=Math.min(d.weight,1);d.outline=false}
  function line(x,y,w,h,outline){
  const n=document.createElement('div');n.className='groupLine'
  n.style.cssText=pos({x,y,w,h})
@@ -159,13 +171,31 @@ async function ready(){await Promise.all([document.fonts.ready,...[...root.query
 function clearWarnings(){root.querySelectorAll('.err').forEach(n=>n.classList.remove('err'))}
 function highlightWarnings(warnings){for(const [id] of warnings)node({id})?.classList.add('err')}
 function headingHeight(o,zoom){return node(o).querySelector('.head').getBoundingClientRect().height/zoom}
+function inkBounds(project,zoom){
+ const facts=new Map()
+ function ink(o,origin,selectors){
+  const root=node(o),out=[],base=origin.getBoundingClientRect()
+  const add=r=>{if(r.width>0&&r.height>0)out.push({x:(r.left-base.left)/zoom,y:(r.top-base.top)/zoom,w:r.width/zoom,h:r.height/zoom})}
+  for(const c of all(selectors,root)){
+   const walker=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),range=document.createRange()
+   let t;while(t=walker.nextNode())if(t.textContent.trim()&&!t.parentElement.closest('.katex,svg')){range.selectNodeContents(t);for(const r of range.getClientRects())add(r)}
+   for(const n of all('.katex,img,svg.plot',c))add(n.getBoundingClientRect())
+  }
+  facts.set(o.id,out)
+ }
+ for(const p of project.pages)for(const b of p.boxes){
+  ink(b,node(p),'.head,.content')
+  for(const e of b.elements)ink(e,node(b).querySelector('.inner'),'.content')
+ }
+ return facts
+}
 function elementMetrics(o,zoom){
  const c=node(o).querySelector('.content')
  const formulas=[...c.querySelectorAll('.katex')].map(m=>{
   const cell=m.closest('td,th')
   return {width:m.getBoundingClientRect().width/zoom,cell:cell?{scrollWidth:cell.scrollWidth,clientWidth:cell.clientWidth}:null}
  })
- return {formulas,scrollWidth:c.scrollWidth,height:c.getBoundingClientRect().height/zoom,invalid:!!(c.querySelector('.bad')||[...c.querySelectorAll('img')].some(i=>i.complete&&!i.naturalWidth))}
+ return {formulas,scrollWidth:c.scrollWidth,height:c.getBoundingClientRect().height/zoom,graphLabels:graphLabelMetrics(c),invalid:!!(c.querySelector('.bad')||[...c.querySelectorAll('img')].some(i=>i.complete&&!i.naturalWidth))}
 }
 // Sample usable cells only. Text ranges leave line tails and unused heading space free.
 function analyze(project,p,zoom,step){
@@ -192,5 +222,5 @@ function analyze(project,p,zoom,step){
  return area.toFixed(2)+' in² usable · '+ink.toFixed(1)+' occupied · '+(area-ink).toFixed(1)+' unused · '+ratio(map.length-counts[0])+' boxed · '+Math.round(100*counts[3]/Math.max(1,map.length-counts[0]))+'% internal use · '+ratio(counts[0]+counts[1])+' potentially recoverable'
 }
 
-return Object.freeze({boxMarkup,content,draw,head,markdownRich,math,renderRich,frameCSS,inkSVG,node,pos,ready,withRenderedCandidate,clearWarnings,highlightWarnings,headingHeight,elementMetrics,analyze})
+ return Object.freeze({boxMarkup,content,draw,head,markdownRich,math,renderRich,frameCSS,inkSVG,node,pos,ready,withRenderedCandidate,clearWarnings,highlightWarnings,headingHeight,elementMetrics,analyze,inkBounds})
 }

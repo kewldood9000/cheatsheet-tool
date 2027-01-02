@@ -1,5 +1,5 @@
 import {layoutIndex} from './policy.mjs'
-import {layoutPrintedPoints,layoutTypeChannels} from '../typography/points.mjs'
+import {layoutPrintedPoints,layoutTypeChannels,proceduralContent,proceduralSpacing} from '../typography/points.mjs'
 import {packMedia} from './pack.mjs'
 const cramKeys=Object.freeze(['body','formula','heading'])
 export function createTypePlan(context){
@@ -18,7 +18,10 @@ function cramObject(m,o,plan,shift,inherited,compact){
  const styles={...o.style},out={...o,style:styles}
  if(compact){
    if(r.kind==='box'){styles.padding=Math.min(r.s.padding,1);styles.spacing=m.opts.gap}
-   else if(!packMedia(o)){styles.cell=Math.min(r.s.cell,1);styles.line=Math.min(r.s.line,1.08);styles.paragraph=0}
+   else if(!packMedia(o)){
+     styles.cell=Math.min(r.s.cell,1)
+     Object.assign(styles,proceduralContent(o)?proceduralSpacing(m.source,r,true):{line:Math.min(r.s.line,1.08),paragraph:0})
+   }
  }
  const scale=r.kind==='element'?r.s.scale:1,offset=o.frozenType||adjustment()
  for(const [i,key] of cramKeys.entries()){

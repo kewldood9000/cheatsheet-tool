@@ -1,8 +1,38 @@
 import {numberingDefaults as defaults,inkDefaults} from '../../domain/document/drawing.mjs'
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
-export function createPaper({appPort,dialogsPort,layoutPort,modelPort,renderPort,writingPort,paperCommands}){
+export function createPaper({appPort,dialogsPort,layoutPort,modelPort,renderPort,writingPort,paperCommands,filesPort}){
 function obstacles(p,items){
  return layoutPort.layoutPageObstacles(p,items)
+}
+appPort.actions['Exam-ready PDF']=()=>{
+ appPort.finish()
+ const source=modelPort.currentProject()
+ dialogsPort.show('Exam-ready PDF',appPort.field('Required paper width (in)',source.width,'width')+appPort.field('Required paper height (in)',source.height,'height')+
+ appPort.field('Page limit','exact','countMode',['exact','maximum'])+appPort.field('Permitted printed sides',modelPort.targetCount(),'count')+
+ '<p>Check technical layout against the supplied exam limits. Academic accuracy and the final printer/PDF output still require verification. For the checked print use 100% scaling, the declared paper size, no browser margins or headers/footers, and enabled background graphics.</p><div id=examCheck role=status></div>'+appPort.btn('Check exam layout','Check exam layout','primary')+appPort.btn('Print checked PDF','Print checked PDF')+appPort.btn('Cancel','Close'))
+ const print=modelPort.$('[data-cmd="Print checked PDF"]',dialogsPort.modal),host=modelPort.$('#examCheck')
+ let checked
+ print.disabled=true
+ const invalidate=()=>{checked=null;print.disabled=true;host.textContent='Check the current limits before printing.'}
+ for(const n of modelPort.all('[data-key]',dialogsPort.modal))n.oninput=invalidate
+ async function check(){
+  checked=null;print.disabled=true
+  const project=modelPort.currentProject(),limits=dialogsPort.values(),signature=JSON.stringify(limits)
+  await appPort.ready()
+  if(!host.isConnected||project!==modelPort.currentProject()||signature!==JSON.stringify(dialogsPort.values()))return null
+  const result=layoutPort.examPreflight(limits,project)
+  const reason=d=>d.constraint==='exam-paper'?'Paper dimensions do not match the declared exam size.':d.constraint==='exam-page-count'?'Printed page count exceeds or does not match the declared allocation.':d.constraint==='unresolved-helper'?'Unresolved helper reference.':d.message
+  const line=d=>d.targetIds[0]&&modelPort.find(d.targetIds[0])?appPort.btn(reason(d)+' · '+(modelPort.pathLabel(d.targetIds[0])||modelPort.find(d.targetIds[0]).title||d.targetIds[0]),'select:'+d.targetIds[0]):'<p>'+modelPort.esc(reason(d))+'</p>'
+  host.innerHTML='<p>'+result.pages+' pages · '+result.width+' × '+result.height+' in</p><strong>'+(result.ok?'Technical preflight passed':'Exam-ready export blocked')+'</strong>'+result.errors.map(line).join('')+(result.advisories.length?'<h3>Review notes</h3>'+result.advisories.map(line).join(''):'')
+  if(result.ok){checked={project,signature};print.disabled=false}
+  return result
+ }
+ appPort.actions['Check exam layout']=check
+ appPort.actions['Print checked PDF']=async()=>{
+  if(!checked||checked.project!==modelPort.currentProject()||checked.signature!==JSON.stringify(dialogsPort.values()))return invalidate()
+  const result=await check()
+  if(result?.ok){dialogsPort.modal.close();filesPort.print()}
+ }
 }
 appPort.actions['Page numbers']=()=>{
  let v=modelPort.currentProject().numbers||defaults

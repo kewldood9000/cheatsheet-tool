@@ -1,5 +1,5 @@
 import {layoutIndex,layoutPermissions,layoutKey,layoutWithout,layoutContentRecord} from './policy.mjs'
-import {layoutPrintedPoints,layoutTypeChannels,fillCeiling} from '../typography/points.mjs'
+import {layoutPrintedPoints,layoutTypeChannels,fillCeiling,graphLabelPoints,proceduralContent,proceduralSpacing} from '../typography/points.mjs'
 import {guard} from '../shared/diagnostics.mjs'
 const check=guard('layout.contract')
 
@@ -31,6 +31,11 @@ export function layoutContract(source,scope,mode,opts,measureOne){
      if(['pack','cram','fill','fit','repair'].includes(mode)&&o.data?.type==='table'&&o.data.widths?.length)require(same(o.data.widths,after.o.data.widths),'authored table widths changed: '+id,'authored-table-widths',id)
      if(['pack','cram','fill','fit','repair'].includes(mode)&&o.data&&['image','diagram','graph'].includes(o.data.type))require(o.w===after.o.w&&after.o.h>=o.h-.001,'protected media dimensions changed: '+id,'protected-media',id)
      if(before.kind==='box')require(same(o.elements.map(e=>e.id),after.o.elements.map(e=>e.id)),'element order changed: '+id,'element-order',id)
+     if(o.data?.type==='graph')require(Math.abs(graphLabelPoints(source,o)-graphLabelPoints(candidate,after.o))<.001,'protected graph labels changed: '+id,'graph-label-points',id)
+     if(proceduralContent(o)){
+       const floor=proceduralSpacing(source,before,mode==='cram')
+       require(after.s.line>=floor.line-.001&&after.s.paragraph>=floor.paragraph-.001,'procedure or example spacing reduced below its protected limit: '+id,'procedural-readability',id)
+     }
      // An element-scoped operation may change a selected child of an otherwise
      // protected box. Validate the box shell here and every child independently.
      if(!authorized.has(id)||perms.locked||o.manual){
@@ -79,7 +84,7 @@ export function layoutContract(source,scope,mode,opts,measureOne){
          const value=actual[i].points
          require(value>=opts.minimum-.001,'type below selected minimum: '+id,'minimum-points',id)
          require(value<=ch.points+.001,'Auto-Cram increased type: '+id,'cram-type-growth',id)
-         if(!opts[ch.category]||o.frozenType||!perms.move||!perms.resize)require(Math.abs(value-ch.points)<.001,'protected type category changed: '+id,'frozen-type',id)
+         if(ch.protected||!opts[ch.category]||o.frozenType||!perms.move||!perms.resize)require(Math.abs(value-ch.points)<.001,'protected type category changed: '+id,'frozen-type',id)
        })
      }
      if(mode==='fill'&&authorized.has(id)){
@@ -89,7 +94,7 @@ export function layoutContract(source,scope,mode,opts,measureOne){
          const value=actual[i].points
          require(value>=ch.points-.001,'Auto-Fill reduced type: '+id,'fill-type-reduction',id)
          require(value<=Math.max(ch.points,fillCeiling(before,source,ch,opts.boost))+.001,'Auto-Fill exceeded the chosen growth cap: '+id,'growth-cap',id)
-         if(!opts[ch.category]||o.frozenType||!perms.move||!perms.resize)require(Math.abs(value-ch.points)<.001,'protected type category changed: '+id,'frozen-type',id)
+         if(ch.protected||!opts[ch.category]||o.frozenType||!perms.move||!perms.resize)require(Math.abs(value-ch.points)<.001,'protected type category changed: '+id,'frozen-type',id)
        })
        if(scope.global&&before.kind==='box')require(candidate.pages.indexOf(after.page)<opts.target,'topic outside the requested allocation: '+id,'fill-allocation',id)
      }

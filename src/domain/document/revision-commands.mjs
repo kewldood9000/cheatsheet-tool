@@ -1,19 +1,20 @@
 import {isValidId} from './identity.mjs'
-import {dataFields,validateData,imported,contentDefaults} from './content.mjs'
+import {dataFields,validateData,imported,contentFieldNames} from './content.mjs'
 import {box,element,baseStyle} from './defaults.mjs'
 import {objects,find as findIn,locked as isLocked,parent as parentOf,safe as safeArea,style as resolvedStyle,siblings as siblingsOf} from './queries.mjs'
 import {normalizeProjectDraft} from './validation.mjs'
 import {revisionOperations as opFields} from './editable-codec.mjs'
 import {place} from '../layout/policy.mjs'
 import {guard} from '../shared/diagnostics.mjs'
+import {retireReferences,subtreeObjectIds} from './hierarchy.mjs'
 const check=guard('revision.apply')
 
 // Apply only to a caller-owned draft. Geometry-dependent facts come from the
 // supplied measurement/placement port; the command owns all mutation rules.
-export function applyRevisionMutations(project,ops,{uid,room,measure,pageObstacles,clamp}){
+export function applyRevisionMutations(project,ops,{uid,room,measure,pageObstacles,clamp},{allowed}={}){
  const find=id=>findIn(project,id),locked=o=>isLocked(project,o),parent=o=>parentOf(project,o),safe=p=>safeArea(project,p),style=o=>resolvedStyle(project,o),siblings=o=>siblingsOf(project,o)
  const base=baseStyle()
- const touched=new Set(),affected=new Set(),reserved=new Set(objects(project).map(o=>o.id))
+ const touched=new Set(),affected=new Set(),reserved=new Set([...objects(project),...(project.groups||[])].map(o=>o.id)),warnings=[]
  const take=(id,kind)=>{
  const item=find(id)
  check(item&&(!kind||item[kind]),'MISSING_TARGET','Missing or incompatible target '+id,{targetIds:[id]})
@@ -46,7 +47,7 @@ export function applyRevisionMutations(project,ops,{uid,room,measure,pageObstacl
  case 'addElement':add(take(topicId,'elements'),op.element,op.index);break
  case 'updateElement':{
  const e=take(elementId,'data')
- check(Object.keys(c).every(f=>f==='name'||Object.hasOwn(contentDefaults(e.data.type),f)),'INVALID_INPUT','Unsupported element field')
+ check(Object.keys(c).every(f=>f==='name'||contentFieldNames(e.data.type).includes(f)),'INVALID_INPUT','Unsupported element field')
  e.data={...e.data,...c};validateData(e.data);mark(parent(e));break}
  case 'updateTopic':{
  const b=take(topicId,'elements')
@@ -57,6 +58,7 @@ export function applyRevisionMutations(project,ops,{uid,room,measure,pageObstacl
  check(!o.elements?.some(e=>e.locked),'LOCKED_TARGET','Topic contains locked elements',{targetIds:[o.id],constraint:'child-lock'})
  if(topic)affected.add(from.id);else mark(from)
  const dest=k.startsWith('move')?(topic?take(pageId,'boxes'):take(topicId,'elements')):null
+ if(!dest)warnings.push(...retireReferences(project,subtreeObjectIds(o),{allowed}))
  siblings(o).splice(siblings(o).indexOf(o),1)
  if(dest){
  insertAt(topic?dest.boxes:dest.elements,o,op.index)
@@ -80,5 +82,5 @@ export function applyRevisionMutations(project,ops,{uid,room,measure,pageObstacl
  }
  }
  normalizeProjectDraft(project)
- return {touched,affected}
+ return {touched,affected,...(warnings.length?{warnings}:{})}
 }

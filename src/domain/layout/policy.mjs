@@ -1,14 +1,15 @@
 import {visitDocument,targetCount,groupFor} from '../document/queries.mjs'
+import {groupLockIndex,hierarchyIndex} from '../document/hierarchy.mjs'
 
 import {layoutFits} from '../geometry/rectangles.mjs'
 import {guard,diagnostic} from '../shared/diagnostics.mjs'
 const check=guard('layout.scope')
 
 export function layoutIndex(project){
- const records=new Map()
+ const records=new Map(),groupLocks=groupLockIndex(project)
  visitDocument(project,(o,parent,page,kind)=>{
   const inherited=parent?records.get(parent.id):null
-  records.set(o.id,{o,kind:kind==='topic'?'box':kind,page,parent,s:{...inherited?.s||project.style,...o.style},locked:!!(inherited?.locked||o.locked)})
+  records.set(o.id,{o,kind:kind==='topic'?'box':kind,page,parent,s:{...inherited?.s||project.style,...o.style},locked:!!(inherited?.locked||o.locked||kind==='topic'&&groupLocks.get(o.groupId))})
  })
  return records
 }
@@ -48,7 +49,9 @@ export function automaticLimitProblem(project,mode,v){
  return null
 }
 export function autoScope(project,kind,ids){
- const index=layoutIndex(project),roots=kind==='document'?project.pages:ids.map(id=>index.get(id)?.o)
+ const index=layoutIndex(project),logical=kind==='branch'?hierarchyIndex(project):null
+ if(logical)check(ids.length===1&&logical.records.get(ids[0])?.kind==='group','INVALID_SELECTION','Choose an existing branch.')
+ const roots=kind==='document'?project.pages:logical?logical.topics(ids[0]).map(r=>r.object):ids.map(id=>index.get(id)?.o)
  check(roots.length&&roots.every(Boolean),'INVALID_SELECTION','Choose an existing target.')
  const items=roots[0].data?roots:[]
  const topics=items.length?[]:roots.flatMap(o=>o.boxes||[o])
@@ -80,7 +83,7 @@ export function place(o,a,used,g,vertical=false){
  }}
 export function groupLabel(project,b){
  const g=groupFor(project,b)
- return [b.label||g?.reference,b.title].filter(Boolean).join(' · ')
+ return [b.label||g?.label||g?.reference,b.title].filter(Boolean).join(' · ')
 }
 export const automaticColumns=Object.freeze({Readable:1,Balanced:2,Dense:3,'Maximum Density':4,Manual:0})
 export const sum=a=>a.reduce((x,y)=>x+y,0)

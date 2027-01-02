@@ -4,6 +4,7 @@ import {boxes,find,parent,style,locked,safe} from '../../domain/document/queries
 import {box} from '../../domain/document/defaults.mjs'
 import {insertRecord,copiedRecord,relocateRecord,editField,setImageContent,pageSetupProblem,configurePageSetup} from '../../domain/document/editing.mjs'
 import {failure,diagnostic,describeFailure} from '../../domain/shared/diagnostics.mjs'
+import {hierarchyIndex} from '../../domain/document/hierarchy.mjs'
 
 // Discrete manual edits and transient live-field tickets use the single
 // application session. Measurement and decode are explicit browser ports.
@@ -30,6 +31,14 @@ export function createEditCommands({session,uid,geometry,decodeImage}){
   return object.id
  }
  function add(object,activeId){return transaction(project=>[insert(project,structuredClone(object),activeId)])}
+ function addBranchTopic(branchId,pageId,title){
+  return transaction(project=>{
+   const index=hierarchyIndex(project),r=index.records.get(branchId)
+   if(r?.kind!=='group'||index.effectiveLock(branchId))throw failure('LOCKED_TARGET','document.edit-command','Choose an unlocked branch.')
+   return [insert(project,{...box(uid),title,groupId:branchId},pageId)]
+  })
+ }
+ function transformBranch(id,change){return transaction(project=>geometry.transformBranch(project,id,change))}
  function paste(records,activeId){
   return transaction(project=>{
    const ids=[]
@@ -118,6 +127,6 @@ export function createEditCommands({session,uid,geometry,decodeImage}){
    return {kind:'committed',commit:session.commit(token,draft)}
   }catch(error){session.cancel(token);return {kind:'failed',message:error.message,diagnostic:describeFailure(error,'image.replace')}}
  }
- return Object.freeze({add,paste,move,resize,createGroupFoundation,addSubBox,pageSetup,pageSetupProblem,beginLive,isLive,updateLiveField,updateMatrix,updateLiveMatrix,updateLiveFrame,frame,finishLive,cancelLive,replaceImage,
+ return Object.freeze({add,addBranchTopic,transformBranch,paste,move,resize,createGroupFoundation,addSubBox,pageSetup,pageSetupProblem,beginLive,isLive,updateLiveField,updateMatrix,updateLiveMatrix,updateLiveFrame,frame,finishLive,cancelLive,replaceImage,
   get hasLive(){return live!==null},get liveId(){return live?.id}})
 }

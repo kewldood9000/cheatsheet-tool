@@ -4,6 +4,7 @@ import {applyPreset} from '../../domain/document/presets.mjs'
 import {normalizeProjectDraft} from '../../domain/document/validation.mjs'
 import {autoOptions,autoScope,automaticLimitProblem} from '../../domain/layout/policy.mjs'
 import {failure,diagnostic} from '../../domain/shared/diagnostics.mjs'
+import {hierarchyIndex} from '../../domain/document/hierarchy.mjs'
 
 // A review owns one detached candidate and one session ticket. The renderer's
 // callback runs only while the candidate is displayed; the view never commits it.
@@ -43,10 +44,11 @@ export function createLayoutCommands({session,resultMemory,candidateLayout,contr
   opts.minimum=Math.max(opts.minimum,source.style.minimum)
   if(mode==='cram'){opts.text=(opts.shrink??true)&&(opts.cramText??true);opts.formula=(opts.shrink??true)&&(opts.cramFormula??true)}
   opts.group=group
-  const ids=group?boxes(source).filter(b=>b.groupId===group).map(b=>b.id):[...selection]
-  if(group)kind='multiple'
+  const branch=group||(kind==='branch'?selection[0]:null)
+  const ids=branch?[branch]:[...selection]
+  if(branch){kind='branch';opts.group=branch}
   const keyFor=project=>JSON.stringify([mode,ids,opts,revisionKey(project)]),key=keyFor(source)
-  const roots=kind==='document'?source.pages:ids.map(id=>find(source,id)).filter(Boolean)
+  const roots=kind==='document'?source.pages:branch?hierarchyIndex(source).topics(branch).map(r=>r.object):ids.map(id=>find(source,id)).filter(Boolean)
   const affected=roots.flatMap(o=>o.boxes||[o]),elements=affected.reduce((n,o)=>n+(o.elements?.length||1),0)
   const sourceSnapshot=JSON.stringify(source)
   let info,run,finished=false
@@ -60,7 +62,7 @@ export function createLayoutCommands({session,resultMemory,candidateLayout,contr
    try{
     if(!run){
      const beforeWarnings=readWarnings(source),scope=autoScope(draft,kind,ids)
-     if(group)scope.pages=draft.pages
+     if(branch)scope.pages=draft.pages
      const contract=contractFor(source,scope,mode,opts)
      info={scope,mode,opts,contract,beforeWarnings}
      run=search(scope,mode,opts,beforeWarnings,draft)

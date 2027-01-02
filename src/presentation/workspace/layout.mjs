@@ -8,7 +8,7 @@ const [layoutHit,layoutOutside,layoutFits,layoutClip,layoutUnionArea,layoutLarge
  layoutContract,layoutDrawingObstacles,layoutPageObstacles,layoutPageSpace,layoutDocumentSpace,layoutRenderedRects,
  layoutMeasurementKey,layoutMeasureBatch,layoutMeasureOne,room,place,printed,adjustment,folio,groupLabel,
  fixedGeometry,pinned,anchored,automaticColumns,fillDefaults,autoOptions,autoScope,tableChoices,problems,
- packMedia,packShapeJob,packContext,packChoices,packMeasureExisting,packPlace,reflowAffectedTopic,
+ packMedia,packShapeJob,packContext,packChoices,packMeasureExisting,packPlace,reflowAffectedTopic,optimizePack,
  fillPages,fillPercent,solvePackElements,searchLayout,overflowIds,repairTopic,printedStyle,clamp,fit,shrinkBox,columnWidth,sectionPlace,bounds,repairScaleFloor]=(()=>{
  const api=layoutApi
  const {automaticColumns,fillDefaults}=api
@@ -32,6 +32,7 @@ const [layoutHit,layoutOutside,layoutFits,layoutClip,layoutUnionArea,layoutLarge
   call('packMedia'),call('packShapeJob'),(scope,opts,warnings,project=modelPort.currentProject())=>engine(project).packContext(scope,opts,warnings),
   (c,...args)=>engine(c.project).packChoices(c,...args),(b,s,session,project=modelPort.currentProject())=>engine(project).packMeasureExisting(b,s,session),
   (c,...args)=>engine(c.project).packPlace(c,...args),(b,session=createLayoutMeasurements(),warnings=[],project=modelPort.currentProject())=>engine(project).reflowAffectedTopic(b,session,warnings),
+  (scope,opts,warnings,project)=>{const run=engine(project).optimizePack(scope,opts,warnings,createLayoutMeasurements(true));let r;do{r=run.next()}while(!r.done);return r.value},
   (scope,opts,project=modelPort.currentProject())=>api.fillPages(scope,opts,project),call('fillPercent'),
   (scope,opts,session,warnings,project=modelPort.currentProject())=>engine(project).solvePackElements(scope,opts,session,warnings),
   (scope,mode,opts,warnings,project=modelPort.currentProject())=>engine(project).searchLayout(scope,mode,opts,warnings,createLayoutMeasurements(true)),
@@ -44,14 +45,15 @@ const hit=layoutHit,outside=layoutOutside
 const area=(o,project=modelPort.currentProject())=>{const {parent,safe}=modelPort.projectQueries(project);return o.data?room(parent(o),project):safe(parent(o))}
 // Manual editor measurement accepts malformed content for correction.
 function measure(e,s,project=modelPort.currentProject()){const r=layoutMeasureOne(e,s,false,e.w,project);return {h:r.h,wide:r.widthOverflow}}
-const importPlacement=layoutApi.createImportPlacement({uid:modelPort.uid,room,measure,fit,shrinkBox,columnWidth,sectionPlace,pageObstacles:layoutPageObstacles,packContext,packChoices,packMeasureExisting,packPlace})
+const importPlacement=layoutApi.createImportPlacement({uid:modelPort.uid,room,measure,fit,shrinkBox,columnWidth,sectionPlace,pageObstacles:layoutPageObstacles,packContext,packChoices,packMeasureExisting,packPlace,optimizePack})
 function pack(targets,pages,auto=true,spill=false,rebuild=false,project=modelPort.currentProject()){
  return importPlacement.pack(targets,pages,auto,spill,rebuild,project)
 }
-function validate(project=modelPort.currentProject()){
+function layoutDiagnostics(project){return layoutApi.collectLayoutDiagnostics(project,{headingHeight:o=>renderPort.headingHeight(o,modelPort.zoom),elementMetrics:o=>renderPort.elementMetrics(o,modelPort.zoom),drawingObstacles:layoutDrawingObstacles})}
+ function examPreflight(limits,project=modelPort.currentProject()){return layoutApi.examPreflight(project,limits,layoutDiagnostics(project),renderPort.inkBounds(project,modelPort.zoom))}
+ function validate(project=modelPort.currentProject()){
  renderPort.clearWarnings()
- const diagnostics=layoutApi.collectLayoutDiagnostics(project,{headingHeight:o=>renderPort.headingHeight(o,modelPort.zoom),elementMetrics:o=>renderPort.elementMetrics(o,modelPort.zoom),drawingObstacles:layoutDrawingObstacles})
- const warnings=layoutApi.warningTuples(diagnostics)
+ const warnings=layoutApi.warningTuples(layoutDiagnostics(project))
  renderPort.highlightWarnings(warnings)
  return warnings
 }
@@ -133,6 +135,6 @@ async function fixAllOverflow(){
   searchLayout,
   solvePackElements,
   smallestType,
-  validate
+  examPreflight,validate
  })
 }

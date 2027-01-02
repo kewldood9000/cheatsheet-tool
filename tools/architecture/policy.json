@@ -80,7 +80,8 @@
         "box"
       ],
       "domain": [
-        "page"
+        "page",
+        "baseStyle"
       ],
       "infrastructure": [
         "groupDividerDefaults"
@@ -239,10 +240,16 @@
         "layoutPrintedPoints",
         "layoutTypeChannels",
         "fillCeiling",
-        "smallestType"
+        "smallestType",
+        "graphLabelPoints",
+        "graphLabelsFit",
+        "proceduralContent",
+        "proceduralSpacing"
       ],
       "infrastructure": [
-        "printedStyle"
+        "printedStyle",
+        "graphLabelPoints",
+        "graphLabelsFit"
       ],
       "application": [
         "layoutPrintedPoints",
@@ -303,11 +310,33 @@
       ]
     },
     "src/domain/document/grouped-codec.mjs": {
+      "application": [
+        "isGrouped"
+      ],
       "presentation": [
         "schema2",
         "validateV2",
         "exportGrouped"
       ]
+    },
+    "src/domain/document/hierarchy.mjs": {
+      "domain": [
+        "groupLockIndex",
+        "logicalFields",
+        "continuationOrder",
+        "hierarchyIndex",
+          "branchHeadingVisible",
+          "topicHelperCaptions"
+      ],
+      "application": ["hierarchyIndex"],
+      "presentation": ["hierarchyIndex", "hasLogicalFields", "academicLocations", "referencedLocations"],
+        "infrastructure": ["branchHeadingVisible", "helperCaptions", "topicHelperCaptions"]
+    },
+    "src/domain/layout/exam-preflight.mjs": {
+      "application": ["examPreflight"]
+    },
+    "src/infrastructure/rendering/graph-metrics.mjs": {
+      "infrastructure": ["graphLabelMetrics"]
     },
     "src/presentation/workspace/compose.mjs": {
       "bootstrap": [

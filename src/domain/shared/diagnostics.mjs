@@ -37,6 +37,8 @@ const vocabulary=Object.freeze({
  OVERLAP:['geometry','warning','Overlap'],
  OUTSIDE_COLUMN_GRID:['geometry','warning','Outside column grid'],
  EMPTY_TOPIC:['content','warning','Empty topic'],
+ UNRESOLVED_HELPER:['content','warning','A helper reference no longer resolves.'],
+ ACADEMIC_ASSOCIATION_REMOVED:['content','warning','An academic association was removed.'],
  SMALL_HEADING:['typography','warning','Small heading'],
  CONTENT_OVERFLOW:['geometry','warning','Content overflow'],
  FORMULA_OVERFLOW:['geometry','warning','Formula overflow - widen the box or reduce formula size'],

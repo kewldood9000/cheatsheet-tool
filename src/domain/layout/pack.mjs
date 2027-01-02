@@ -1,5 +1,6 @@
 import {layoutFits,layoutHit,layoutLargestFree,layoutOutside} from '../geometry/rectangles.mjs'
 import {anchored,automaticColumns,layoutKey,problems,sum,tableChoices} from './policy.mjs'
+import {createRegionPolicy,measuredRegion,seatRegion} from './regions.mjs'
 export const packMedia=e=>['image','diagram','graph'].includes(e.data.type)
 export const packCompare=(a,b)=>{for(let i=0;i<a.length;i++){const d=a[i]-b[i];if(Math.abs(d)>.001)return d}return 0}
 
@@ -47,7 +48,7 @@ function* packMeasureExisting(b,s,session){
 
 function packContext(scope,opts,warnings){
  const movable=new Set(scope.mutable),byId=new Map(scope.topics.map(b=>[b.id,b])),originalPage=new Map(),rules=new Map()
- const areas=scope.pages.map(safe),indices=scope.pages.map(p=>project.pages.indexOf(p))
+ const areas=scope.pages.map(p=>scope.placementAreas?.get(p.id)||safe(p)),indices=scope.pages.map(p=>project.pages.indexOf(p))
  const fixed=scope.pages.map((p,i)=>p.boxes.filter(b=>!movable.has(b)))
  const reserved=scope.pages.map(p=>layoutPageObstacles(p))
  const issues=new Set(problems(scope,warnings).map(([id])=>id))
@@ -63,7 +64,8 @@ function packContext(scope,opts,warnings){
    }))
  }
  const initial=scope.pages.map(p=>p.boxes.slice()),readingOrder=initial.flatMap(list=>list.slice().sort((a,b)=>a.y-b.y||a.x-b.x)).map(b=>b.id)
- return {project,scope,opts,movable,byId,originalPage,areas,indices,fixed,reserved,issues,configs,rules,initial,readingOrder,freeCache:new Map(),
+ const regions=project.groups?.length?createRegionPolicy(project,scope):null
+ return {project,scope,opts,movable,byId,originalPage,areas,indices,fixed,reserved,issues,configs,rules,initial,readingOrder,regions,freeCache:new Map(),
    invalid:b=>issues.has(b.id)||b.elements.some(e=>issues.has(e.id)),
    gap:(b,t)=>({x:Math.max(opts.gap,configs.get(b.id)?.columnGap||0,configs.get(t.id)?.columnGap||0),y:opts.gap})}
 }
@@ -139,7 +141,7 @@ function packPlace(c,b,shapes,i,used,axis,heuristic,anchor=null,fixedX=false){
      const extent=direction==='Vertical'?(x-a.x)*a.h+(y-a.y)+r.h:(y-a.y)*a.w+(x-a.x)+r.w
      const edge=direction==='Vertical'?(x+r.w-a.x)*a.h+y-a.y:(y+r.h-a.y)*a.w+x-a.x
      const compact=r.w*r.h,near=anchor?Math.abs(x-anchor.x)+Math.abs(y-anchor.y):0
-     const key=heuristic==='area'?[compact,edge,near,extent]:heuristic==='edge'?[edge,compact,near,extent]:[extent+compact*.65,compact,near,edge]
+     const key=heuristic==='related'?[c.regions?.proximity(r,used)||0,compact,edge,extent]:heuristic==='area'?[compact,edge,near,extent]:heuristic==='edge'?[edge,compact,near,extent]:[extent+compact*.65,compact,near,edge]
      if(!bestKey||packCompare(key,bestKey)<0){best=r;bestKey=key}
    }
  }
@@ -147,6 +149,7 @@ function packPlace(c,b,shapes,i,used,axis,heuristic,anchor=null,fixedX=false){
 }
 
 function packUnits(c){
+ if(c.regions?.active)return c.regions.units()
  const groups=new Map()
  for(const b of c.scope.topics){
    const key=b.groupId?'g:'+b.groupId:b.section?'s:'+c.originalPage.get(b.id).id+':'+b.section:b.id
@@ -155,7 +158,7 @@ function packUnits(c){
  return [...groups.values()].sort((a,b)=>(groupFor(a[0])?.order??Infinity)-(groupFor(b[0])?.order??Infinity))
    .map(list=>list.slice().sort((a,b)=>Number(!!b.foundation)-Number(!!a.foundation)))
 }
-function packPreferred(b){return groupFor(b)?.preferredPage||b.meta?.preferredPage||0}
+function packPreferred(b,c){return c.regions?.preferred(b)||groupFor(b)?.preferredPage||b.meta?.preferredPage||0}
 function packScore(c,bins,units){
  const locations=new Map();let overflow=0,used=0,last=0,stranded=0,area=0,pref=0,travel=0,adjacency=0,splits=0,reading=0,disorder=0
  for(const [i,list] of bins.entries()){
@@ -174,7 +177,7 @@ function packScore(c,bins,units){
      if(c.indices[i]>=c.opts.target)overflow++
      const orig=c.byId.get(b.id)
      if(orig&&c.movable.has(orig)){
-       const preferred=packPreferred(orig);if(preferred&&preferred!==c.indices[i]+1)pref++
+       const preferred=packPreferred(orig,c);if(preferred&&preferred!==c.indices[i]+1)pref++
        travel+=Math.abs(b.x-orig.x)+Math.abs(b.y-orig.y)+Math.abs(c.indices[i]-project.pages.indexOf(c.originalPage.get(b.id)))*region.h
      }
    }
@@ -196,6 +199,16 @@ function packScore(c,bins,units){
    if(b.i<a.i||b.i===a.i&&(b.b.y<a.b.y-.01||Math.abs(b.b.y-a.b.y)<.01&&b.b.x<a.b.x-.01))disorder++
  }
  return [overflow,used,splits,pref,last,Math.round(stranded*100)/100,Math.round(area*100)/100,reading,adjacency,disorder,travel]
+}
+// Keep the old objective tuple for ungrouped and legacy consumers. Related
+// regions compete on cohesion before minor differences in free rectangles;
+// occupied pages and preference/feasibility still take precedence.
+function packRank(c,bins,units,mode='pack'){
+ const s=packScore(c,bins,units)
+ if(!c.regions?.active)return mode==='fill'?[s[2],s[3],s[10],s[8],s[6]]:s
+ const cohesion=c.regions.score(bins).cost,capacity=sum(c.areas.map(a=>a.w*a.h))||1
+ if(mode==='fill')return [s[2],s[3],cohesion+.2*s[5]/capacity,s[10],s[8],s[6]]
+ return [s[0],s[1],s[2],s[3],s[4],cohesion+.5*s[5]/capacity,s[5],s[6],s[7],s[8],s[9],s[10]]
 }
 function packValid(c,bins){
  const seen=new Set()
@@ -224,25 +237,36 @@ function* packInPlace(c,choices,axis){
  return bins
 }
 
-function* packDistribute(c,choices,units,axis,heuristic,order,grouped=true,prefer=true,prefix=Infinity){
+function* packDistribute(c,choices,units,axis,heuristic,order,grouped=true,prefer=true,prefix=Infinity,fraction=0){
  const bins=c.fixed.map(list=>list.slice())
+ const envelopes=bins.map(()=>[])
  const difficulty=unit=>sum(unit.filter(b=>c.movable.has(b)).map(b=>{const r=choices.get(b.id)[0];return r?r.w*r.h:Infinity}))
  const list=units.slice();if(order==='large')list.sort((a,b)=>difficulty(b)-difficulty(a))
  for(const unit of list){
    const members=unit.filter(b=>c.movable.has(b));if(!members.length)continue
-   const fixed=unit.filter(b=>!c.movable.has(b)),pref=packPreferred(unit[0])
-   const rank=()=>c.scope.pages.map((p,i)=>i).filter(i=>i<prefix).sort((i,j)=>{
+   const fixed=unit.filter(b=>!c.movable.has(b)),pref=packPreferred(unit[0],c)
+   const rank=items=>c.scope.pages.map((p,i)=>i).filter(i=>i<prefix).sort((i,j)=>{
      const key=k=>{
-       const empty=Number(!bins[k].length&&!c.scope.pages[k].ink?.length),miss=Number(prefer&&!!pref&&pref!==c.indices[k]+1)
+       const empty=Number(!bins[k].length&&!c.scope.pages[k].ink?.length),miss=c.regions?.active?Number(prefer)*items.filter(b=>packPreferred(b,c)&&packPreferred(b,c)!==c.indices[k]+1).length:Number(prefer&&!!pref&&pref!==c.indices[k]+1)
        return [Number(c.indices[k]>=c.opts.target),Number(!!fixed.length&&!fixed.some(b=>c.originalPage.get(b.id)===c.scope.pages[k])),
          ...(Number.isFinite(prefix)?[miss,empty]:[empty,miss]),c.indices[k]]
      }
      return packCompare(key(i),key(j))
    })
    function* allocate(items){
-     for(const i of rank()){
+     for(const i of rank(items)){
        if(items.some(b=>!c.rules.get(b.id)[i]))continue
-       const placed=[],used=[...c.reserved[i],...bins[i]]
+       const placed=[],used=[...c.reserved[i],...bins[i],...envelopes[i]]
+       if(fraction&&items.length>1&&c.regions?.active&&items.every(b=>{const r=c.rules.get(b.id)[i];return !r.strict&&r.manual===null&&(r.cfg.order==='Auto'||r.cfg.order===axis)})){
+         const a=c.areas[i],gap={x:Math.max(c.opts.gap,...items.map(b=>c.configs.get(b.id).columnGap||0),...bins[i].map(b=>c.configs.get(b.id)?.columnGap||0)),y:c.opts.gap}
+         const allowed=new Map(items.map(b=>[b.id,choices.get(b.id).filter(s=>packRuleFits({...s,x:a.x,y:a.y},c.rules.get(b.id)[i]))]))
+         const region=measuredRegion(items,allowed,c.regions,{width:a.w,height:a.h,gapX:gap.x,gapY:gap.y,axis,fraction})
+         const seated=region&&seatRegion(region,a,used,gap,axis)
+         if(seated&&seated.items.every((b,j)=>packFits(c,b,i,[...used,...seated.items.filter((_,k)=>j!==k)]))){bins[i].push(...seated.items);envelopes[i].push(seated.bounds);return true}
+         // Try other pages and, after exhausting them, split at a logical
+         // boundary. Other search passes retain the irregular fallback.
+         yield;continue
+       }
        let previous=fixed.find(b=>b.foundation&&c.originalPage.get(b.id)===c.scope.pages[i])
        for(const b of items){
          let r=packPlace(c,b,choices.get(b.id),i,used,axis,heuristic,previous)
@@ -258,7 +282,15 @@ function* packDistribute(c,choices,units,axis,heuristic,order,grouped=true,prefe
    if(grouped&&(yield* allocate(members)))continue
    // Oversized or constrained groups may span pages, but their foundations
    // remain first in the allocation sequence and splitting incurs a penalty.
-   for(const b of members)if(!(yield* allocate([b])))return
+   function* split(items){
+     if(items.length===1)return yield* allocate(items)
+     for(const part of c.regions?.active?c.regions.parts(items):items.map(b=>[b])){
+       if(yield* allocate(part))continue
+       if(part.length===1||!(yield* split(part)))return false
+     }
+     return true
+   }
+   if(!(yield* split(members)))return
  }
  return bins
 }
@@ -269,7 +301,7 @@ function* optimizePack(scope,opts,warnings,session){
  let best,bestScore
  function consider(bins){
    if(!bins||!packValid(c,bins))return
-   const score=packScore(c,bins,units)
+   const score=packRank(c,bins,units)
    if(!bestScore||packCompare(score,bestScore)<0){best=bins;bestScore=score}
  }
  if(!c.issues.size)consider(c.initial)
@@ -283,6 +315,11 @@ function* optimizePack(scope,opts,warnings,session){
    ['Horizontal','edge','semantic',false],['Vertical','edge','semantic',false],
    ['Horizontal','balanced','semantic',true,false],['Vertical','edge','large',true,false]]){
    consider(yield* packDistribute(c,choices,units,axis,heuristic,order,grouped,prefer));yield
+ }
+ // Bounded local region alternatives. Each pass evaluates its whole-page
+ // result, not just the most attractive isolated rectangle.
+ if(c.regions?.active)for(const [axis,fraction] of [['Horizontal',.33],['Horizontal',.5],['Horizontal',.75],['Vertical',.33],['Vertical',.5],['Vertical',.75]]){
+   consider(yield* packDistribute(c,choices,units,axis,'balanced','semantic',true,true,Infinity,fraction));yield
  }
  // Once a viable page count is known, try the same count in a contiguous
  // prefix. Within that limited budget honor preferred pages before opening
@@ -306,10 +343,10 @@ function reflowAffectedTopic(b,session,warnings=[]){
  if(result.value&&packFits(c,b,0,used))return true
  const run=packChoices(c,session,v=>v,()=>false);do{result=run.next()}while(!result.done)
  const shapes=result.value.get(b.id).slice().sort((a,r)=>Math.abs(a.w-b.w)-Math.abs(r.w-b.w)||a.h-r.h)
- const placed=shapes.map(r=>({...r,x:b.x,y:b.y})).find(r=>packFits(c,r,0,used))||packPlace(c,b,shapes,0,used,'Horizontal','balanced')
+ const placed=shapes.map(r=>({...r,x:b.x,y:b.y})).find(r=>packFits(c,r,0,used))||packPlace(c,b,shapes,0,used,'Horizontal',c.regions?.active?'related':'balanced')
  if(!placed)return false
  Object.assign(b,placed);return true
 }
 
-return Object.freeze({packContext,packChoices,packMeasureExisting,packPlace,packFits,packUnits,packScore,packValid,packInPlace,packDistribute,optimizePack,reflowAffectedTopic})
+return Object.freeze({packContext,packChoices,packMeasureExisting,packPlace,packFits,packUnits,packScore,packRank,packValid,packInPlace,packDistribute,optimizePack,reflowAffectedTopic})
 }

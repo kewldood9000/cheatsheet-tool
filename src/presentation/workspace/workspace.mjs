@@ -12,12 +12,12 @@ function mountWorkspace(size){
  menu('Edit',appPort.buttons('Copy|Paste|Duplicate|Find and replace'))+
  menu('Review',appPort.buttons('Whitespace|Validate'))+menu('View',appPort.buttons('Preview|Interface size|Help'))+'</div>'
  modelPort.$('#file').innerHTML=menu('Project',appPort.btn('New project','New')+appPort.btn('Open project / restore backup','Open')+appPort.btn('Save project to file','Save')+appPort.btn('Save project as…','Save As'))+
- '<div id="transfer">'+appPort.btn('Import','Import Content')+menu('Export',appPort.btn('JSON / project backup','Export Content')+appPort.btn('Print / PDF','Export PDF'))+'</div>'+
+ '<div id="transfer">'+appPort.btn('Import','Import Content')+menu('Export',appPort.btn('JSON / project backup','Export Content')+appPort.btn('Draft print / PDF','Export PDF')+appPort.btn('Exam-ready PDF'))+'</div>'+
  dialogsPort.ai.replace('>Generate AI Prompt<',' aria-label="Generate AI Prompt">'+chromeIcon('M10 3Q10 11 2 12Q10 13 10 21Q11 13 19 12Q11 11 10 3 M19 2v6 M16 5h6')+'<span>Generate AI Prompt</span><')
  modelPort.$('header').insertAdjacentHTML('beforeend',menu('Menu','','mainMore'))
  modelPort.$('nav').innerHTML=panelButton('showTree','outline',9)+
  '<details id="target" class="drop"><summary title="Change formatting scope"><span id="scope" aria-live="polite"></span></summary><div id="parents" class="ui-menu"></div></details>'+
- menu('Insert',appPort.buttons('Add page|Add topic|New topic group|Drawing')+'<section id="inserts"></section>','insertMenu')+
+ menu('Insert',appPort.buttons('Add page|Add topic|New topic group|New academic branch|Drawing')+'<section id="inserts"></section>','insertMenu')+
  '<div id=sizes>'+size('Text','body')+size('Formula','formula')+'<small id=unit></small></div><div id=formatTools></div><div id=marks></div>'+
  '<div id="autos">'+['Auto-Pack','Auto-Fill','Auto-Cram'].map(k=>toolbarPort.toolIcon(k,k,true)).join('')+
  menu('Options','<section id=autoFit>'+appPort.btn('Auto-Fit · Tighten boxes','Auto-Fit')+'</section>'+appPort.btn('Fit limits'),'autoOptions')+'</div>'+
@@ -76,6 +76,7 @@ function updateScope(kind,label,page,o){
  root.innerHTML='<strong>'+modelPort.esc(label)+'</strong>'+appPort.btn('Document','Select document')+
    (one&&page&&page!==o?appPort.btn('Page '+(modelPort.currentProject().pages.indexOf(page)+1)+' · '+page.title,'select:'+page.id):'')+
    (one&&o?.data?appPort.btn('Box · '+modelPort.parent(o).title,'select:'+modelPort.parent(o).id):'')
+ if(one&&o&&modelPort.logicalMode())root.insertAdjacentHTML('beforeend',modelPort.logicalIndex().path(o.id).filter(r=>r.kind==='group'&&r.object!==o).map(r=>appPort.btn(r.object.title,'select:'+r.object.id)).join(''))
  const b=modelPort.currentBox()
  modelPort.$('#inserts').innerHTML=one&&b&&!modelPort.locked(b)?'<small>Inside selected box</small>'+Object.keys(modelPort.types).map(k=>appPort.btn(k,'add:'+k)).join(''):''
 }

@@ -1,88 +1,136 @@
-name: DDD non-deploying validation
+name: Spatial release pinned validation
 
-# This workflow is deliberately isolated from main and Pages deployment.
-# First authorized run creates a lockfile artifact if one is not yet present.
+# Isolated validation; never deploy from this branch.
 on:
   push:
     branches:
-      - 'ddd-validation/**'
+      - 'ddd-validation/spatial-20270101'
 
 permissions:
   contents: read
 
 jobs:
-  architecture:
+  validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: candidate
     steps:
       - uses: actions/checkout@v4
         with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: '8227debcc3b3290681cea599d45faafba76ffe96'
+          path: baseline
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '24.22.3'
-      - name: Check whether lockfile is present
-        id: lock_check
-        shell: pwsh
-        run: |
-          $present = (Test-Path -LiteralPath package-lock.json).ToString().ToLowerInvariant()
-          "present=$present" >> $env:GITHUB_OUTPUT
-      - name: Generate missing lockfile for review (not phase acceptance)
-        if: steps.lock_check.outputs.present == 'false'
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Upload generated lockfile
-        if: steps.lock_check.outputs.present == 'false'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ddd-development-package-lock
-          path: package-lock.json
-      - name: Report lockfile digest and transferable chunks
-        if: steps.lock_check.outputs.present == 'false'
-        shell: pwsh
-        run: |
-          $bytes = [System.IO.File]::ReadAllBytes((Resolve-Path -LiteralPath package-lock.json))
-          $encoded = [Convert]::ToBase64String($bytes)
-          "DDD_LOCK_SHA256=$((Get-FileHash -LiteralPath package-lock.json -Algorithm SHA256).Hash.ToLowerInvariant())"
-          for ($i=0; $i -lt $encoded.Length; $i+=2048) {
-            "DDD_LOCK_PART=$($i/2048):$($encoded.Substring($i,[Math]::Min(2048,$encoded.Length-$i)))"
-          }
-      - name: Require committed lockfile
-        shell: pwsh
+      - name: Verify no Markdown and require pinned lockfile
         run: |
           git ls-files --error-unmatch package-lock.json
-          if ($LASTEXITCODE -ne 0) {
-            throw "Lockfile is not committed. Retrieve and review the artifact, then validate the exact locked revision."
-          }
+          if git ls-tree -r --name-only HEAD | grep -Ei '\.(md|markdown)$'; then
+            echo "Unexpected Markdown in validation tree"
+            exit 1
+          fi
+          git rev-parse HEAD
+          git -C ../baseline rev-parse HEAD
       - name: Install pinned development dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Architecture and domain checks
-        shell: pwsh
+      - name: Native architecture, domain and application tests
         run: |
           npm run test:architecture
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run test:domain
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           npm run test:application
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node tools/architecture/check.mjs --completed-phase=6 --require-complete
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Install Chrome for hosted smoke test
+      - name: Install Chrome for hosted regression
         run: npx playwright install chrome
-      - name: Hosted entry smoke test
-        run: npm run test:hosted
-      - name: Stage and smoke test clean runtime
-        shell: pwsh
+      - name: Stage clean hosted runtime
         run: |
-          $env:DDD_RELEASE_DIR = Join-Path $env:RUNNER_TEMP "ddd-phase6-static"
-          npm run stage:release -- $env:DDD_RELEASE_DIR
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          export DDD_RELEASE_DIR="$RUNNER_TEMP/spatial-static"
+          npm run stage:release -- "$DDD_RELEASE_DIR"
           npm run test:release-smoke
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          npm run test:edit-smoke
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          npm run test:gesture-smoke
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          npm run test:format-smoke
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          npm run test:exchange-smoke
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Full functional regression on unchanged source
+        run: |
+          for test in \
+            tests/browser/hosted-smoke.cjs \
+            tests/browser/release-smoke.cjs \
+            tests/browser/edit-smoke.cjs \
+            tests/browser/gesture-smoke.cjs \
+            tests/browser/format-smoke.cjs \
+            tests/browser/exchange-smoke.cjs \
+            studio.test.cjs \
+            controls.test.cjs \
+            workspace.test.cjs \
+            workflow.test.cjs \
+            presets.test.cjs \
+            transaction.test.cjs \
+            automatic.test.cjs \
+            auto-integration.test.cjs \
+            auto-pack.test.cjs \
+            auto-cram.test.cjs \
+            auto-fill.test.cjs \
+            cram.test.cjs \
+            packing.test.cjs \
+            drag.test.cjs \
+            displacement.test.cjs \
+            scope.test.cjs \
+            revision.test.cjs \
+            surfaces.test.cjs \
+            version.test.cjs \
+            layout-core.test.cjs \
+            overflow.test.cjs \
+            imports.test.cjs \
+            ai.test.cjs \
+            ai-explorer.test.cjs \
+            print.test.cjs \
+            tests/browser/hierarchy-smoke.cjs \
+            tests/browser/spatial-smoke.cjs \
+            tests/browser/phase4-workflow-smoke.cjs \
+            tests/browser/exam-workflow-smoke.cjs \
+            tests/browser/exam-dense-workflow.cjs
+          do
+            echo "::group::$test"
+            export OUTDIR="$RUNNER_TEMP/outputs/${test//\//_}"
+            mkdir -p "$OUTDIR"
+            node "$test"
+            echo "::endgroup::"
+          done
+      - name: Run fixture-generating legacy suites in separate exact copies
+        run: |
+          for test in test.cjs groups.test.cjs; do
+            echo "::group::$test"
+            isolated="$RUNNER_TEMP/isolated-$test"
+            mkdir -p "$isolated"
+            git archive HEAD | tar -x -C "$isolated"
+            ln -s "$PWD/node_modules" "$isolated/node_modules"
+            export OUTDIR="$RUNNER_TEMP/outputs/$test"
+            mkdir -p "$OUTDIR"
+            (cd "$isolated" && node "$test")
+            echo "::endgroup::"
+          done
+      - name: Legacy compatibility and scoped performance
+        run: |
+          export OUTDIR="$RUNNER_TEMP/outputs/parity"
+          mkdir -p "$OUTDIR"
+          export LAYOUT_BASE_APP="$GITHUB_WORKSPACE/baseline"
+          export IMPORT_BASE_APP="$GITHUB_WORKSPACE/baseline"
+          export RELEASE_BASE_APP="$GITHUB_WORKSPACE/baseline"
+          export AUTO_BASE_APP="$GITHUB_WORKSPACE/baseline"
+          export AUTO_BENCH_REPEATS=3
+          node tests/browser/layout-parity.cjs
+          node tests/browser/import-parity.cjs
+          node release.test.cjs
+          node auto-performance.test.cjs
+          node tests/browser/hierarchy-performance.cjs
+      - name: Visual capture and metrics
+        run: |
+          export OUTDIR="$RUNNER_TEMP/outputs/visual"
+          mkdir -p "$OUTDIR"
+          node visual.test.cjs
+      - name: Verify checkout remained unchanged
+        run: git diff --exit-code HEAD --

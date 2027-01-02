@@ -1,6 +1,6 @@
 import {contentTypes,validateData} from './content.mjs'
 import {isValidId} from './identity.mjs'
-import {validateV2} from './grouped-codec.mjs'
+import {isGrouped,validateV2} from './grouped-codec.mjs'
 import {guard,failure} from '../shared/diagnostics.mjs'
 const check=guard('content.decode')
 
@@ -8,7 +8,7 @@ export function parseContent(raw,uid){
  let a
  try{a=raw.trim().startsWith('{')?JSON.parse(raw):markdown(raw)}catch(error){if(error instanceof SyntaxError)throw failure('INVALID_SCHEMA','content.decode',error.message);throw error}
  const ids=new Set()
- if(a.schemaVersion==='2.0')return validateV2(a)
+ if(isGrouped(a))return validateV2(a)
  check(a.schemaVersion==='1.0'&&Array.isArray(a.topics)&&a.topics.length,'INVALID_SCHEMA','Expected schemaVersion 1.0 and topics')
  if(a.document!==undefined){
  check(a.document&&typeof a.document==='object'&&!Array.isArray(a.document),'INVALID_SCHEMA','Invalid document')

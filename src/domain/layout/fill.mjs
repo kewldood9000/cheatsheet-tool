@@ -12,7 +12,7 @@ export function fillPercent(space,key){return 100*space[key]/(space.usable||1)}
 
 export function createFillSearch(context,pack,typePlan){
  const {project,adjustment,area,find,measureBatch,measureCandidate,parent,style}=context
- const {packChoices,packContext,packDistribute,packFits,packPlace,packScore,packUnits,packValid}=pack
+ const {packChoices,packContext,packDistribute,packFits,packPlace,packRank,packUnits,packValid}=pack
  const {cramObject,cramPlanMatches,cramSetShift,cramTopic}=typePlan
 function fillModel(scope,opts,warnings){
  const source={...project,adjustments:project.adjustments&&{...project.adjustments}},index=layoutIndex(project)
@@ -20,7 +20,7 @@ function fillModel(scope,opts,warnings){
  for(const [id,r] of index){
    if(!eligible.has(id)||r.o.frozenType)continue
    for(const ch of layoutTypeChannels(r,source)){
-     if(!opts[ch.category])continue
+     if(ch.protected||!opts[ch.category])continue
      const cap=Math.max(0,Math.floor((fillCeiling(r,source,ch,opts.boost)-ch.points)*10+.0001)),topic=r.kind==='box'?id:r.parent.id
      const value={...ch,id,topic,cap,i:channels.length};channels.push(value)
      if(!byId.has(id))byId.set(id,[]);byId.get(id).push(value)
@@ -62,7 +62,9 @@ function fillGroupsPreserved(m,bins){
    return groups
  }
  const before=groupPages(m.c.initial),after=groupPages(bins)
- return [...before].every(([id,pages])=>after.get(id)?.size<=pages.size)
+ if(![...before].every(([id,pages])=>after.get(id)?.size<=pages.size))return false
+ if(m.c.regions?.active){const old=m.c.regions.pageSets(m.c.initial),next=m.c.regions.pageSets(bins);return [...old].every(([id,pages])=>next.get(id)?.size<=pages.size)}
+ return true
 }
 // First try the user's positions. Recover internal frame slack and use the
 // measured width alternatives; if neighboring frames constrain growth, reflow
@@ -72,10 +74,9 @@ function* fillArrangement(m,choices,thorough=false){
  let best,score
  const consider=bins=>{
    if(!bins||bins.slice(prefix).some(list=>list.length)||!packValid(c,bins)||!fillGroupsPreserved(m,bins))return false
-   const s=packScore(c,bins,units)
    // Unlike Pack, Fill does not reward merging occupied pages and stranding
    // an allocated page. Retain logical groups and existing page preferences.
-   const rank=[s[2],s[3],s[10],s[8],s[6]]
+   const rank=packRank(c,bins,units,'fill')
    if(!score||packCompare(rank,score)<0){best=bins;score=rank}
    return true
  }
@@ -104,6 +105,10 @@ function* fillArrangement(m,choices,thorough=false){
  for(const [axis,heuristic,order,prefer] of [
    ['Horizontal','balanced','semantic',true],['Vertical','edge','large',true],['Horizontal','area','large',false],['Vertical','balanced','semantic',false]]){
    consider(yield* packDistribute(c,choices,units,axis,heuristic,order,true,prefer,prefix));yield
+   if(best&&!thorough)return best
+ }
+ if(c.regions?.active)for(const [axis,fraction] of [['Horizontal',.5],['Vertical',.5],['Horizontal',.33],['Horizontal',.75]]){
+   consider(yield* packDistribute(c,choices,units,axis,'balanced','semantic',true,true,prefix,fraction));yield
    if(best&&!thorough)return best
  }
  return best
@@ -147,7 +152,7 @@ function* optimizeFill(scope,opts,warnings,session){
  // Prefer a goal-reaching candidate over one that misses it. Once the goal
  // is reached, stop at the smallest useful growth; otherwise maximize actual
  // printed point growth, then measured coverage, not frame area.
- const rank=r=>[goalHit(r)?0:1,goalHit(r)?gain(r.plan):-gain(r.plan),-coverage(r.space),-r.spacingGain]
+ const rank=r=>[goalHit(r)?0:1,goalHit(r)?gain(r.plan):-gain(r.plan),...(m.c?.regions?.active&&r.bins?[m.c.regions.score(r.bins).cost]:[]),-coverage(r.space),-r.spacingGain]
  function* trial(plan,spacing=false,thorough=false){
    const key=spacing+'|'+plan.join(',');if(memo.has(key)&&!thorough)return memo.get(key)
    const loss=plan.map(v=>-v),shift=fillShift(m,plan);cramSetShift(m,shift)
@@ -215,6 +220,9 @@ function* optimizeFill(scope,opts,warnings,session){
    check(!invalid.length,'LAYOUT_CONSTRAINT','Resolve existing overflow or collisions before expanding. No changes applied.')
    return (max?'No safe expansion found within these bounds.':'The selected size limit is already reached.')+' Printed content covers '+percent(start)+'; blank frames do not count.'
  }
+ // Compare bounded coherent rearrangements at the winning growth plan, not
+ // merely the first feasible geometry from the font-growth probes.
+ if(m.c?.regions?.active)yield* trial(best.plan,best.spacing,true)
  // Materialize only the winning plan and geometry; never leave offsets from
  // a failed trial in the draft. Page allocation and native content stay intact.
  cramSetShift(m,best.shift)

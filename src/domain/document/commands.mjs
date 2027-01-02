@@ -1,5 +1,7 @@
 import {documentIndex,find,boxes,objects,locked,siblings,targetCount,excess} from './queries.mjs'
 import {guard,failure} from '../shared/diagnostics.mjs'
+import {applyHierarchyCommand,hierarchyCommandTypes} from './hierarchy-commands.mjs'
+import {retireReferences,subtreeObjectIds,logicalGroupLocked,logicalFields} from './hierarchy.mjs'
 const check=guard('document.command')
 
 function record(project,id){
@@ -11,6 +13,7 @@ function record(project,id){
 // Pure document commands. Measured geometry and rendering are separate ports
 // used by application operations instead of this structural dispatcher.
 export function applyStructuralCommand(draft,command){
+ if(hierarchyCommandTypes.includes(command.type))return applyHierarchyCommand(draft,command)
  switch(command.type){
   case 'insert-page': {
    const {object:active,kind}=record(draft,command.activePageId)
@@ -25,15 +28,18 @@ export function applyStructuralCommand(draft,command){
    check(Array.isArray(command.ids)&&new Set(command.ids).size===command.ids.length,'INVALID_SELECTION','Invalid selection')
    // Validate the explicit scope before making any change.
    for(const id of command.ids)record(draft,id)
+   const warnings=[]
    for(const id of command.ids){
     const o=find(draft,id)
     check(o,'INVALID_SELECTION','Overlapping removal scope')
     if(locked(draft,o)||o.boxes&&draft.pages.length===1)continue
+    if(o.boxes&&o.boxes.some(b=>logicalGroupLocked(draft,b.groupId)))check(false,'LOCKED_TARGET','Page contains a locked branch',{constraint:'logical-lock'})
+    warnings.push(...retireReferences(draft,subtreeObjectIds(o)))
     const list=siblings(draft,o)
     list.splice(list.indexOf(o),1)
     if(o.boxes&&draft.targetPages>=draft.pages.length)delete draft.targetPages
    }
-   return {selection:[]}
+   return {selection:[],...(warnings.length?{warnings}:{})}
   }
   case 'reorder': {
    const {object:o}=record(draft,command.id),list=siblings(draft,o),i=list.indexOf(o)
@@ -48,6 +54,9 @@ export function applyStructuralCommand(draft,command){
    check(kind==='topic','INVALID_SELECTION','Select a topic')
    const {label,groupId,foundation}=command.values
    check(!groupId||draft.groups?.some(g=>g.id===groupId),'MISSING_TARGET','Unknown group '+groupId)
+   check(!logicalGroupLocked(draft,topic.groupId)&&!logicalGroupLocked(draft,groupId),'LOCKED_TARGET','Logical branch is locked',{constraint:'logical-lock'})
+   const structuredGroup=id=>Object.keys(logicalFields(draft.groups?.find(g=>g.id===id)||{},'group')).length>0
+   if((topic.groupId||null)!==(groupId||null)&&(topic.logicalOrder!==undefined||structuredGroup(topic.groupId)||structuredGroup(groupId)))check(false,'INVALID_OPERATION','Use the logical reparent command to change ownership',{constraint:'logical-parent'})
    // Legacy Box settings clears any previous foundation, even if it is locked.
    if(foundation&&groupId)boxes(draft).filter(t=>t.groupId===groupId).forEach(t=>t.foundation=false)
    Object.assign(topic,{label,groupId,foundation})
@@ -57,8 +66,10 @@ export function applyStructuralCommand(draft,command){
    const {id,create,ids,title,reference,order,inside,divider}=command
    const item=create?{id}:draft.groups?.find(g=>g.id===id)
    check(item,'MISSING_TARGET','Unknown group '+id)
+   check(create||!logicalGroupLocked(draft,id),'LOCKED_TARGET','Logical branch is locked',{constraint:'logical-lock'})
    const members=create?ids.map(target=>record(draft,target)):[]
    check(!create||members.length&&members.every(r=>r.kind==='topic'&&!locked(draft,r.object)),'LOCKED_TARGET','Select unlocked topics')
+   check(!create||members.every(r=>r.object.logicalOrder===undefined&&!Object.keys(logicalFields(draft.groups?.find(g=>g.id===r.object.groupId)||{},'group')).length),'INVALID_OPERATION','Use the logical branch command to regroup structured topics',{constraint:'logical-parent'})
    if(create)check(!draft.groups?.some(g=>g.id===id),'INVALID_ID','Invalid group '+id)
    Object.assign(item,{title,reference,order,layout:{...item.layout,inside},divider:structuredClone(divider)})
    if(create){

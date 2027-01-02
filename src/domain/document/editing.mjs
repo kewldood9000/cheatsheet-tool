@@ -2,6 +2,7 @@ import {find,parent,locked,siblings,excess} from './queries.mjs'
 import {page} from './defaults.mjs'
 import {validateData} from './content.mjs'
 import {guard,diagnostic} from '../shared/diagnostics.mjs'
+import {appendTopicOrder,logicalGroupLocked,remapHelperRefs} from './hierarchy.mjs'
 const check=guard('document.edit')
 
 // The insertion destination follows the same explicit selection rules as the
@@ -15,15 +16,22 @@ export function insertionTarget(project,activeId,object){
 }
 export function insertRecord(project,object,activeId){
  const destination=insertionTarget(project,activeId,object)
+ const topics=object.boxes|| (object.elements?[object]:[])
+ check(topics.every(b=>!logicalGroupLocked(project,b.groupId)),'LOCKED_TARGET','Logical branch is locked',{constraint:'logical-lock'})
+ if(topics.length)appendTopicOrder(project,topics)
  if(object.boxes&&project.targetPages)destination.list.splice(project.targetPages++,0,object)
  else destination.list.push(object)
  return destination
 }
 export function copiedRecord(record,uid){
  const object=structuredClone(record)
- function renew(o){o.id=uid();(o.boxes||o.elements||[]).forEach(renew)}
+ const ids=new Map(),records=[]
+ function renew(o){const old=o.id;o.id=uid();ids.set(old,o.id);records.push(o);(o.boxes||o.elements||[]).forEach(renew)}
  if(object.elements)object.foundation=false
  renew(object)
+ // Exact copies retain the same method associations (not new method IDs).
+ // Remap links within the copy; links to external helpers stay external.
+ for(const o of records)remapHelperRefs(o,ids)
  return object
 }
 
@@ -31,6 +39,8 @@ export function relocateRecord(project,id,destinationId){
  const object=find(project,id),destination=find(project,destinationId)
  check(object&&destination,'MISSING_TARGET','Unknown document object')
  check(!locked(project,destination),'LOCKED_TARGET','Destination locked')
+ const topic=object.elements?object:parent(project,object)
+ check(!logicalGroupLocked(project,topic?.groupId),'LOCKED_TARGET','Logical branch is locked',{constraint:'logical-lock'})
  const list=destination.boxes||destination.elements
  check(Array.isArray(list)&&(object.elements?!!destination.boxes:object.data&&!!destination.elements),'INVALID_SELECTION','Invalid destination')
  const old=siblings(project,object);old.splice(old.indexOf(object),1);list.push(object)
@@ -42,6 +52,9 @@ export function relocateRecord(project,id,destinationId){
 export function editField(project,id,key,value){
  if(key==='project'){project.title=value;return {kind:'project'}}
  const object=find(project,id);check(object,'MISSING_TARGET','Unknown document object')
+ check(!['groupId','parentId','logicalOrder','methodIds','helperRefs','presentation','order'].includes(key.replace(/^data\./,'')),'INVALID_OPERATION','Use the dedicated logical or academic edit command',{constraint:'logical-edit'})
+ const topic=object.elements?object:object.data?parent(project,object):null
+ check(!logicalGroupLocked(project,topic?.groupId),'LOCKED_TARGET','Logical branch is locked',{constraint:'logical-lock'})
  if(key.startsWith('data.')){
   const name=key.slice(5)
   if(Array.isArray(object.data[name]))value=['rows','points','widths'].includes(name)?JSON.parse(value):value?value.split('\n'):[]

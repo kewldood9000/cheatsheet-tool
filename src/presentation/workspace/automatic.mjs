@@ -105,6 +105,7 @@ Object.assign(appPort.actions,{
  'Pack page':()=>contextAutomatic('pack',modelPort.currentPage()),
  'Fit selected':()=>modelPort.selection.length?previewAutomatic('fit'):modelPort.notice('Select an existing target first.'),
  'Pack selected':()=>modelPort.selection.length?previewAutomatic('pack'):modelPort.notice('Select an existing target first.'),
+ 'Repack branch':()=>previewAutomatic('pack'),
  'Repack group':()=>modelPort.currentBox()?.groupId?previewAutomatic('pack',undefined,modelPort.currentBox().groupId):modelPort.notice('Select a topic in a group first.')
 })
  return Object.freeze({

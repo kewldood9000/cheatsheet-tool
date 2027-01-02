@@ -56,6 +56,7 @@ export function createWorkspace({documentView,session,recoveryFailed,layoutApi,c
   get fresh(){return model.fresh},
   get grid(){return model.grid},set grid(value){model.grid=value},
   get groupFor(){return model.groupFor},
+  get logicalIndex(){return model.logicalIndex},get logicalMode(){return model.logicalMode},get isBranch(){return model.isBranch},get branchTopics(){return model.branchTopics},get pathLabel(){return model.pathLabel},
   get heat(){return model.heat},set heat(value){model.heat=value},
   get imported(){return model.imported},
   get layoutDefaults(){return model.layoutDefaults},
@@ -101,7 +102,7 @@ export function createWorkspace({documentView,session,recoveryFailed,layoutApi,c
   get ready(){return render.ready},
   get clearWarnings(){return render.clearWarnings},
   get highlightWarnings(){return render.highlightWarnings},
-  get headingHeight(){return render.headingHeight},
+  get headingHeight(){return render.headingHeight},get inkBounds(){return render.inkBounds},
   get elementMetrics(){return render.elementMetrics},
   get analyze(){return render.analyze},
   get node(){return render.node},
@@ -144,7 +145,7 @@ export function createWorkspace({documentView,session,recoveryFailed,layoutApi,c
   get searchLayout(){return layout.searchLayout},
   get solvePackElements(){return layout.solvePackElements},
   get smallestType(){return layout.smallestType},
-  get validate(){return layout.validate}
+  get validate(){return layout.validate},get examPreflight(){return layout.examPreflight}
  })
  const appPort=Object.freeze({
   get actions(){return app.actions},
@@ -276,6 +277,7 @@ export function createWorkspace({documentView,session,recoveryFailed,layoutApi,c
   get groupPrompt(){return groups.groupPrompt},
   get groupTools(){return groups.groupTools},
   get groupTree(){return groups.groupTree},
+  get branchTree(){return groups.branchTree},get branchInspector(){return groups.branchInspector},get academicTools(){return groups.academicTools},
  })
  const surfacesPort=Object.freeze({
   get dialogFrame(){return surfaces.dialogFrame},
@@ -327,7 +329,7 @@ export function createWorkspace({documentView,session,recoveryFailed,layoutApi,c
  const layoutCommands=createLayoutCommands({session,resultMemory,candidateLayout,contractFor:layout.layoutContract,search:layout.searchLayout,readWarnings:layout.validate,renderCandidate:render.withRenderedCandidate,pack:layout.pack})
  const manual=createManualGeometry({room:layout.room,measure:layout.measure,fit:layout.fit,fixedGeometry:layout.fixedGeometry,outside:layout.outside,hit:layout.hit,layoutPageObstacles:layout.layoutPageObstacles,area:layout.area,clamp:layout.clamp})
  const gestures=createGestureCommands({session,geometry:{clamp:layout.clamp,hit:layout.hit},manual})
- const editCommands=createEditCommands({session,uid:model.uid,geometry:{area:layout.area,measure:layout.measure,place:layout.place,clamp:layout.clamp,fitTopic:(topic,project)=>layout.fit(topic,undefined,false,undefined,undefined,project),constrainTopic:manual.constrainTopic,remeasure:manual.remeasure},decodeImage:file=>new Promise((resolve,reject)=>filesPort.readImage(file,resolve,reject))})
+ const editCommands=createEditCommands({session,uid:model.uid,geometry:{area:layout.area,measure:layout.measure,place:layout.place,clamp:layout.clamp,fitTopic:(topic,project)=>layout.fit(topic,undefined,false,undefined,undefined,project),constrainTopic:manual.constrainTopic,transformBranch:manual.transformBranch,remeasure:manual.remeasure},decodeImage:file=>new Promise((resolve,reject)=>filesPort.readImage(file,resolve,reject))})
  const formatCommands=createFormatCommands({session,geometry:{measure:layout.measure,room:layout.room,fitTopic:(topic,project)=>layout.fit(topic,undefined,false,undefined,undefined,project),packPage:(page,project)=>layout.pack(page.boxes,[page],true,false,true,project)},manual,resize:editCommands.resize})
  const exchangeOperations=createExchangeOperations({geometry:{uid:model.uid,room:layout.room,measure:layout.measure,pageObstacles:layout.layoutPageObstacles,clamp:layout.clamp},layout:candidateLayout,session,ticketRegistry})
  const importOperations=createImportOperations({session,uid:model.uid,placement:{...layout.importPlacement,pack:layout.pack,room:layout.room,measure:layout.measure,fit:layout.fit},ready:project=>app.readyCandidate(project),measurements:layout.createLayoutMeasurements,readWarnings:layout.validate,inspectCandidate:project=>render.withRenderedCandidate(project,()=>layout.validate(project)),clearFileAssociation:projectFiles.clearAssociation})
@@ -339,7 +341,7 @@ export function createWorkspace({documentView,session,recoveryFailed,layoutApi,c
  studio=createStudio({appPort,dialogsPort,groupsPort,layoutPort,modelPort,paperPort,renderPort,settingsPort,surfacesPort,typographyPort,workspacePort,projectFiles,preferencesPort})
  writing=createWriting({appPort,controlsPort,dialogsPort,modelPort,renderPort,editCommands})
  controls=createControls({appPort,modelPort,renderPort,editCommands})
- paper=createPaper({appPort,dialogsPort,layoutPort,modelPort,renderPort,writingPort,paperCommands:createPaperCommands({session,uid:model.uid})})
+ paper=createPaper({appPort,dialogsPort,layoutPort,modelPort,renderPort,writingPort,paperCommands:createPaperCommands({session,uid:model.uid}),filesPort})
  settings=createSettings({appPort,dialogsPort,layoutPort,modelPort,paperPort,studioPort,presetOperations,layoutCommands,editCommands})
  inspector=createInspector({appPort,dialogsPort,layoutPort,modelPort,renderPort,settingsPort,surfacesPort,formatCommands})
  interactions=createInteractions({appPort,layoutPort,modelPort,renderPort,gestures})

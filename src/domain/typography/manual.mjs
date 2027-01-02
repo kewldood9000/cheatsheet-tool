@@ -1,4 +1,4 @@
-import {boxes,parent,style,locked,find} from '../document/queries.mjs'
+import {boxes,style,locked,find} from '../document/queries.mjs'
 
 import {adjustment,printed} from './points.mjs'
 import {guard} from '../shared/diagnostics.mjs'
@@ -14,16 +14,16 @@ export function adjustmentBelowMinimum(project,a){
 }
 export function setAdjustment(project,a,includeLocked=false){
  for(const b of boxes(project))for(const o of [b,...b.elements]){
-  if(!includeLocked&&(b.locked||parent(project,b).locked||o.locked))o.frozenType??={...adjustment(project)}
+  if(!includeLocked&&locked(project,o))o.frozenType??={...adjustment(project)}
   else delete o.frozenType
  }
  project.adjustments={...a}
 }
 const sizeKey=(o,key)=>key==='body'&&o.data?.type==='subheading'?'heading':key
-const containsLock=t=>t.locked||(t.boxes||t.elements||[]).some(containsLock)
+const containsLock=(project,t)=>locked(project,t)||(t.boxes||t.elements||[]).some(child=>containsLock(project,child))
 function sizeTargets(project,ids,key){
  return ids.map(id=>find(project,id)).filter(Boolean).flatMap(o=>o.boxes?[o,...o.boxes.flatMap(b=>[b,...b.elements])]:o.elements?[o,...o.elements]:[o])
- .filter(t=>!locked(project,t)&&t.data?.type!=='divider'&&(key!=='formula'||!t.data||t.data.type==='formula'||Object.values(t.data).some(x=>String(x).includes('$')))&&!containsLock(t))
+ .filter(t=>!locked(project,t)&&t.data?.type!=='divider'&&(key!=='formula'||!t.data||t.data.type==='formula'||Object.values(t.data).some(x=>String(x).includes('$')))&&!containsLock(project,t))
 }
 function points(project,t,key){
  const s=style(project,t)

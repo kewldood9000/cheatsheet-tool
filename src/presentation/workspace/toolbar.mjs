@@ -28,6 +28,7 @@ function selectionContext(){
  modelPort.check(kind!=='missing','Select a current target.')
  return modelPort.copy({kind,label,documentId:revisionsPort.documentKey(),revision:revisionsPort.revisionKey(),settings:{pages:modelPort.targetCount(),mode:modelPort.currentProject().mode,width:modelPort.currentProject().width,height:modelPort.currentProject().height,margins:modelPort.currentProject().margins,layout:modelPort.layoutOf(),style:modelPort.currentProject().style,adjustments:layoutPort.adjustment()},
  targets:targets.map(o=>{
+ if(modelPort.isBranch(o))return {id:o.id,parentId:o.parentId,locked:!!modelPort.locked(o),path:modelPort.pathLabel(o.id),topicIds:modelPort.branchTopics(o.id).map(b=>b.id)}
  const b=o.data?modelPort.parent(o):o.elements?o:null,p=b?modelPort.parent(b):o
  return {id:o.id,parentId:modelPort.parent(o)?.id,pageId:p.id,groupId:b?.groupId,type:o.data?.type,locked:!!modelPort.locked(o),
  bounds:o.boxes?modelPort.safe(o):o.elements?layoutPort.room(o):layoutPort.area(o),style:modelPort.style(o),layout:modelPort.layoutOf(b||o)}
@@ -54,8 +55,8 @@ function buildToolbar(){
 }
 function applyQuickSize(key,input){
  const {kind,targets}=modelPort.selectionScope(),n=+input.value
- if(input.value===''||!Number.isFinite(n)||kind==='missing')return syncToolbar()
- appPort.runEdit(()=>formatCommands.quickSize(kind==='document'?[]:targets.map(t=>t.id),key,n))
+ if(input.value===''||!Number.isFinite(n)||kind==='missing'||kind==='branch'&&!modelPort.branchTopics(targets[0].id).length)return syncToolbar()
+ appPort.runEdit(()=>formatCommands.quickSize(kind==='document'?[]:kind==='branch'?modelPort.branchTopics(targets[0].id).map(t=>t.id):targets.map(t=>t.id),key,n))
 
 }
 function syncToolbar(){
@@ -67,7 +68,7 @@ function syncToolbar(){
  workspacePort.updateScope(kind,label,page,o)
  modelPort.$('#unit').textContent=global?'Δ pt':'pt'
  for(const key of ['body','formula']){
- const n=modelPort.$('#quick'+key),values=global?[layoutPort.adjustment()[key==='body'?'text':'formula']]:kind==='missing'?[]:formatCommands.selectedSizeValues(modelPort.currentProject(),targets.map(t=>t.id),key)
+ const n=modelPort.$('#quick'+key),values=global?[layoutPort.adjustment()[key==='body'?'text':'formula']]:kind==='missing'||kind==='branch'&&!modelPort.branchTopics(o.id).length?[]:formatCommands.selectedSizeValues(modelPort.currentProject(),kind==='branch'?modelPort.branchTopics(o.id).map(t=>t.id):targets.map(t=>t.id),key)
  n.disabled=!values.length
  n.dataset.start=values[0]??0
  if(document.activeElement!==n)n.value=values.every(v=>v===values[0])?values[0]??'':''
@@ -76,7 +77,7 @@ function syncToolbar(){
  }
  for(const cmd of ['Auto-Pack','Auto-Cram','Auto-Fill']){
  const b=modelPort.$('nav [data-cmd="'+cmd+'"]')
- const reason=global?'':!o||targets.every(o=>modelPort.locked(o))?'Select an unlocked object.':''
+ const reason=global?'':!o||kind==='branch'&&!modelPort.branchTopics(o.id).length||targets.every(o=>modelPort.locked(o))?'Select an unlocked object.':''
  b.disabled=!!reason
  if(reason)b.setAttribute('aria-description',reason)
  else if(b.dataset.hint)b.setAttribute('aria-description',b.dataset.hint)
@@ -88,6 +89,7 @@ function renderFormatPanel(o){
  root.ontoggle=null
  if(root.matches(':popover-open'))root.hidePopover()
  modelPort.$('#marks').replaceChildren()
+ if(modelPort.isBranch(o)){root.replaceChildren();modelPort.$('#formatTools').innerHTML=appPort.btn('Branch settings');modelPort.$('#autoFit').hidden=true;return}
  modelPort.$('#formatTools').innerHTML=o?'<button popovertarget="formatPanel">Style &amp; layout</button>':
  workspacePort.workspaceMenu('Format',appPort.btn('Styles','Formatting')+appPort.btn('Text and formula sizes'))+
  workspacePort.workspaceMenu('Layout',appPort.btn('Columns and spacing','Layout settings')+appPort.buttons('Page setup|Page numbers'))

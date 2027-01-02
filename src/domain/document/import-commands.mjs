@@ -2,7 +2,8 @@ import {fresh,box,page,element} from './defaults.mjs'
 import {dataFields,imported} from './content.mjs'
 import {objects,boxes,find,parent,locked,siblings,style} from './queries.mjs'
 import {applyPreset} from './presets.mjs'
-import {validateV2} from './grouped-codec.mjs'
+import {isGrouped,validateV2} from './grouped-codec.mjs'
+import {hierarchyIndex,logicalFields,logicalGroupLocked,materializeLogicalOrder,remapHelperRefs} from './hierarchy.mjs'
 import {normalizeProjectDraft} from './validation.mjs'
 import {layoutIndex,layoutKey,layoutWithout} from '../layout/policy.mjs'
 import {guard} from '../shared/diagnostics.mjs'
@@ -63,7 +64,7 @@ function setGeometry(o,input,existing){
 export function prepareGroupedImport(project,a,mode,uid){
  validateV2(a)
  check(['New document','Append','Update by ID'].includes(mode),'INVALID_OPERATION','Choose New document, Append or Update by ID for groups.')
- const v=a.document||{},update=mode==='Update by ID'
+ const v=a.document||{},update=mode==='Update by ID',empty=!project.groups?.length&&!boxes(project).length
  if(mode==='New document'){
   project=fresh(uid)
   for(const k of ['title','subject','width','height','margins','layout','adjustments'])if(v[k]!==undefined)project[k]=structuredClone(v[k])
@@ -78,10 +79,16 @@ export function prepareGroupedImport(project,a,mode,uid){
   while(n>project.pages.length)project.pages.push(page(uid))
   return project.pages[n-1]
  }
- for(const {boxes:list,...spec} of [...a.groups].sort((a,b)=>(a.order||0)-(b.order||0))){
+ const specs=a.schemaVersion==='2.1'?a.groups:[...a.groups].sort((a,b)=>(a.order||0)-(b.order||0))
+ for(const {boxes:list,...spec} of specs){
   let g=update&&project.groups.find(t=>t.id===spec.id)
   if(!g){reserve(spec.id);g=structuredClone(spec);project.groups.push(g)}
-  else{const divider={...g.divider,...spec.divider},layout={...g.layout,...spec.layout};Object.assign(g,spec,{divider,layout})}
+  else{
+   check(!logicalGroupLocked(project,g.id),'LOCKED_TARGET','Logical branch is locked',{constraint:'logical-lock'})
+   check(spec.parentId===undefined||spec.parentId===g.parentId,'UNAUTHORIZED_SCOPE','Use a logical branch command to change parentage',{constraint:'logical-parent'})
+   check(spec.locked===undefined||spec.locked===g.locked,'UNAUTHORIZED_SCOPE','Use branch settings to change a logical lock',{constraint:'logical-lock'})
+   const divider={...g.divider,...spec.divider},layout={...g.layout,...spec.layout};Object.assign(g,spec,{divider,layout})
+  }
   for(const input of list){
    let b=update&&find(project,input.id),existing=!!b
    if(b?.elements&&!b.groupId&&spec.id===('g_'+b.id).slice(0,100))b.groupId=spec.id
@@ -93,14 +100,16 @@ export function prepareGroupedImport(project,a,mode,uid){
    }else{
     reserve(input.id);b={...box(uid),id:input.id,groupId:g.id};getPage(input.page||g.preferredPage||1).boxes.push(b);freshBoxes.push([b,input])
    }
-   b.title=input.title;setGeometry(b,input,existing)
+   b.title=input.title;setGeometry(b,input,existing);Object.assign(b,logicalFields(input,'topic'))
    for(const d of input.elements){
     let e=update&&find(project,d.id)
     if(e){check(e.data?.type===d.type&&parent(project,e)===b&&!locked(project,e),'LOCKED_TARGET','Wrong parent, type or locked element '+d.id);Object.assign(e.data,dataFields(d));setGeometry(e,d,true)}
     else{reserve(d.id);e={...element(uid,d.type),id:d.id,data:imported({...dataFields(d),id:d.id})};setGeometry(e,d,false);b.elements.push(e);newElements.push([b,e,d])}
+    Object.assign(e,logicalFields(d,'element'))
    }
   }
  }
+ if(a.schemaVersion==='2.1'&&(mode==='New document'||empty))materializeLogicalOrder(project)
  normalizeProjectDraft(project)
  return {project,freshBoxes,newElements}
 }
@@ -111,7 +120,7 @@ export function stageSupplement(project,data,opts,uid){
  const a=structuredClone(data)
  check(project.pages.some(p=>!p.locked),'LOCKED_TARGET','Unlock a page before importing supplemental content.')
  const stage=page(uid),staged={...project,pages:[stage],groups:[],targetPages:1}
- if(a.schemaVersion==='2.0'){
+ if(isGrouped(a)){
   for(const g of a.groups){
    delete g.preferredPage
    for(const b of g.boxes){
@@ -128,19 +137,26 @@ export function stageSupplement(project,data,opts,uid){
  return {a,staged,stage}
 }
 
-export function reserveSupplement(project,staged,uid){
+export function reserveSupplement(project,staged,uid,{allowPlanned=false}={}){
  const incoming=boxes(staged),groups=staged.groups
- check(incoming.length,'NO_CHANGES','There are no boxes to import.')
+ check(incoming.length||allowPlanned&&groups.length,'NO_CHANGES','There are no boxes to import.')
  const taken=new Set([...objects(project),...(project.groups||[])].map(o=>o.id))
+ if(allowPlanned){
+  const roots=hierarchyIndex(project).members(null)
+  let rank=Math.max(0,...roots.map((r,i)=>r.order??i+1))
+  for(const r of hierarchyIndex(staged).members(null))r.object[r.kind==='group'?'order':'logicalOrder']=++rank
+ }
  function unique(id){while(taken.has(id))id=uid();taken.add(id);return id}
  const map=new Map()
  for(const g of groups){const id=g.id;g.id=unique(id);map.set(id,g.id)}
+ for(const g of groups)if(g.parentId)g.parentId=map.get(g.parentId)
  if(groups.length)(project.groups??=[]).push(...groups)
  for(const b of incoming){
   if(b.groupId)b.groupId=map.get(b.groupId)
-  b.id=unique(b.id);if(b.meta)b.meta.id=b.id
-  for(const e of b.elements){e.id=unique(e.id);e.data.id=e.id}
+  const old=b.id;b.id=unique(b.id);map.set(old,b.id);if(b.meta)b.meta.id=b.id
+  for(const e of b.elements){const old=e.id;e.id=unique(e.id);map.set(old,e.id);e.data.id=e.id}
  }
+ for(const o of [...groups,...incoming.flatMap(b=>[b,...b.elements])])remapHelperRefs(o,map)
  return incoming
 }
 

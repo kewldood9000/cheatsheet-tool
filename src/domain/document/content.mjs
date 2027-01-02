@@ -12,9 +12,10 @@ const types={
  warning:{text:'Common mistake'},condition:{text:'Applies when…'},variables:{definitions:['$F_s$: sampling frequency']},subheading:{text:'Section'},divider:{}}
 export function contentTypes(){return structuredClone(types)}
 export function contentDefaults(type){return structuredClone(types[type])}
+export const contentFieldNames=type=>[...Object.keys(types[type]||{}),...(type==='graph'?['labelPoints']:[])]
 export function dataFields(d){
  check(d&&Object.hasOwn(types,d.type),'INVALID_SCHEMA','Unknown element type')
- return Object.fromEntries(['type','name',...Object.keys(types[d.type])].filter(k=>Object.hasOwn(d,k)).map(k=>[k,d[k]]))
+ return Object.fromEntries(['type','name',...contentFieldNames(d.type)].filter(k=>Object.hasOwn(d,k)).map(k=>[k,d[k]]))
 }
 const requiredFields=['latex','steps','text','definitions','rows','problem','src']
 export function importSchema(){
@@ -26,7 +27,7 @@ export function importSchema(){
  props[k]=Array.isArray(v)?{type:'array',items:k==='points'?{type:'array',minItems:2,maxItems:2,items:{type:'number'}}:k==='rows'?{type:'array',items:{type:'string'}}:{type:k==='widths'?'number':'string'}}:{type:typeof v}
  }
  let item=record(props,['type',...Object.keys(fields).filter(k=>requiredFields.includes(k))])
- if(type==='graph')item.anyOf=['curves','points'].map(k=>({required:[k],properties:{[k]:{minItems:1}}}))
+ if(type==='graph'){item.anyOf=['curves','points'].map(k=>({required:[k],properties:{[k]:{minItems:1}}}));props.labelPoints={type:'number',exclusiveMinimum:0,maximum:100}}
  return item
  })
  let topic=record({id,title:{type:'string',minLength:1},elements:{type:'array',items:{oneOf}}},['title','elements'])
@@ -42,7 +43,10 @@ export function validateData(d){
  }
  if(d.src)check(/^data:image\/(png|jpe?g|svg\+xml|webp|gif);base64,[a-zA-Z0-9+/=]+$/i.test(d.src),'INVALID_INPUT','Use embedded image data')
  if(d.ratio!==undefined)check(d.ratio>=.1&&d.ratio<=30,'INVALID_INPUT','Invalid aspect ratio')
- if(d.type==='graph')check(d.curves?.length||d.points?.length,'INVALID_INPUT','Supply curves or points')
+ if(d.type==='graph'){
+  check(d.curves?.length||d.points?.length,'INVALID_INPUT','Supply curves or points')
+  check(d.labelPoints===undefined||Number.isFinite(d.labelPoints)&&d.labelPoints>0&&d.labelPoints<=100,'INVALID_INPUT','Invalid graph label size',{constraint:'graph-label-points'})
+ }
 }
 export function imported(d){
  let defaults=structuredClone(types[d.type])

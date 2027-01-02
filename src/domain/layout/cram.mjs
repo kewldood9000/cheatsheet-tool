@@ -9,7 +9,7 @@ const cramLoss=plan=>[sum(plan),Math.max(0,...plan),plan.filter(Boolean).length]
 
 export function createCramSearch(context,pack,typePlan){
  const {project,adjustment,area,find,measureBatch,parent,siblings,style}=context
- const {packChoices,packContext,packDistribute,packFits,packInPlace,packScore,packUnits,packValid}=pack
+ const {packChoices,packContext,packDistribute,packFits,packInPlace,packRank,packUnits,packValid}=pack
  const {cramObject,cramSetShift,cramTopic,cramPlanMatches}=typePlan
 function cramModel(scope,opts,warnings){
  const source={...project,adjustments:project.adjustments&&{...project.adjustments}},index=layoutIndex(project)
@@ -20,7 +20,7 @@ function cramModel(scope,opts,warnings){
    const list=layoutTypeChannels(r,source)
    for(const ch of list){
      check(ch.points>=opts.minimum-.001,'TYPE_MINIMUM','Existing '+ch.category+' type is below the chosen '+opts.minimum+' pt minimum. Raise that size or choose a lower minimum before Cram. No changes applied.',{targetIds:[id],constraint:'minimum-points'})
-     if(!eligible.has(id)||r.o.frozenType||!opts[ch.category])continue
+     if(ch.protected||!eligible.has(id)||r.o.frozenType||!opts[ch.category])continue
      const scale=r.kind==='element'?r.s.scale:1,offset=adjustment(source)[ch.category]
      const bonus=r.kind==='box'&&r.o.foundation&&ch.key==='heading'?1.5:0
      // Keep the stored baseline positive as well as the rendered point floor.
@@ -95,7 +95,7 @@ function* cramArrangement(m,choices,thorough,reduced){
  let best,score
  function consider(bins){
    if(!bins||m.scope.global&&bins.slice(prefix).some(list=>list.length)||!packValid(c,bins))return
-   const next=packScore(c,bins,units)
+   const next=packRank(c,bins,units)
    if(!score||packCompare(next,score)<0){best=bins;score=next}
  }
  if(!reduced)consider(yield* packInPlace(c,choices,'Horizontal'))
@@ -105,6 +105,10 @@ function* cramArrangement(m,choices,thorough,reduced){
    ['Horizontal','area','semantic',false,false],['Vertical','area','large',false,false]]
  for(const [axis,heuristic,order,grouped,prefer] of passes){
    consider(yield* packDistribute(c,choices,units,axis,heuristic,order,grouped,prefer,prefix));yield
+   if(best&&!thorough)return best
+ }
+ if(c.regions?.active)for(const [axis,fraction] of [['Horizontal',.5],['Vertical',.5],['Horizontal',.33],['Horizontal',.75]]){
+   consider(yield* packDistribute(c,choices,units,axis,'balanced','semantic',true,true,prefix,fraction));yield
    if(best&&!thorough)return best
  }
  return best

@@ -1,8 +1,39 @@
 import {parent,safe,style,siblings} from '../document/queries.mjs'
+import {hierarchyIndex} from '../document/hierarchy.mjs'
+import {guard} from '../shared/diagnostics.mjs'
+const check=guard('layout.branch-transform')
 
 // Measured manual geometry policy; all coordinates are document pixels.
 // The geometry port supplies the same engine and measurement facts as automatic layout.
 export function createManualGeometry(geometry){
+// Page-local branch envelopes share a translation and scale. The existing
+// smart resize policy measures each box; no nonmember may be displaced.
+function transformBranch(project,id,{dx=0,dy=0,sx=1,sy=1}){
+ const index=hierarchyIndex(project),topics=index.topics(id)
+ check(index.records.get(id)?.kind==='group'&&topics.length,'INVALID_SELECTION','Select a nonempty academic branch.')
+ check([dx,dy,sx,sy].every(Number.isFinite)&&sx>0&&sy>0,'INVALID_INPUT','Enter finite positive resize percentages and valid offsets.')
+ const resize=sx!==1||sy!==1
+ const members=new Set(topics.map(r=>r.object.id))
+ for(const {object:b} of topics){
+  check(!index.effectiveLock(b.id)&&!b.manual&&!b.positionLock&&(!resize||!b.sizeLock)&&!b.elements.some(e=>e.locked||e.manual||e.positionLock||resize&&e.sizeLock),'LOCKED_TARGET','Unlock all protected branch contents before transforming the branch.',{targetIds:[b.id]})
+ }
+ for(const p of project.pages){
+  const boxes=p.boxes.filter(b=>members.has(b.id));if(!boxes.length)continue
+  const x=Math.min(...boxes.map(b=>b.x)),y=Math.min(...boxes.map(b=>b.y)),bounds=safe(project,p)
+  const before=new Map(boxes.map(b=>[b.id,structuredClone(b)]))
+  const obstacles=geometry.layoutPageObstacles(p,p.boxes.filter(b=>!members.has(b.id)),project)
+  for(const b of boxes){
+   const old=before.get(b.id),target={...old,x:x+(old.x-x)*sx+dx,y:y+(old.y-y)*sy+dy,w:old.w*sx,h:old.h*sy}
+   check(!geometry.outside(target,bounds),'LAYOUT_CONSTRAINT','The requested branch transform exceeds the page bounds.',{targetIds:[b.id]})
+   if(resize)constrainTopic(b,{...old,x:target.x,y:target.y},target.w,target.h,project)
+   else Object.assign(b,{x:target.x,y:target.y})
+   check(['x','y','w','h'].every(k=>Math.abs(b[k]-target[k])<=.05),'LAYOUT_CONSTRAINT','A branch box cannot fit at its requested size. Try a smaller change.',{targetIds:[b.id]})
+  }
+  for(const b of boxes){
+   check(!obstacles.some(t=>geometry.hit(b,t)&&!(b.overlap&&t.overlap&&geometry.hit(before.get(b.id),t)))&&!boxes.some(t=>t!==b&&geometry.hit(b,t)&&!(b.overlap&&t.overlap&&geometry.hit(before.get(b.id),before.get(t.id)))),'LAYOUT_CONSTRAINT','The branch transform would create a collision. Other content stays unchanged.',{targetIds:[b.id]})
+  }
+ }
+}
 function constrainTopic(b,start,w,h,project){
 
  const a=safe(project,parent(project,b)),maxW=a.x+a.w-start.x,maxH=a.y+a.h-start.y
@@ -236,5 +267,5 @@ function moveItems(state,dx,dy,{snap,grid,zoom,ids,alt}){
  }
  return {guides,plan:state.groupMove?.plan}
 }
-return Object.freeze({constrainTopic,pushPlan,applyPush,remeasure,alignGuide,shapeImage,dragImage,planMove,resizeWithPush,columnWidths,moveItems})
+return Object.freeze({constrainTopic,transformBranch,pushPlan,applyPush,remeasure,alignGuide,shapeImage,dragImage,planMove,resizeWithPush,columnWidths,moveItems})
 }

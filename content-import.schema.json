@@ -213,6 +213,11 @@
                     },
                     "ratio": {
                       "type": "number"
+                    },
+                    "labelPoints": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 100
                     }
                   },
                   "required": [

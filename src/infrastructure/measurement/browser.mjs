@@ -1,7 +1,9 @@
 import {layoutClip,layoutUnionArea} from '../../domain/geometry/rectangles.mjs'
 import {layoutKey,layoutWithout,groupLabel} from '../../domain/layout/policy.mjs'
 import {layoutPageSpace,layoutDocumentSpace} from '../../domain/layout/space.mjs'
-import {printedStyle} from '../../domain/typography/points.mjs'
+import {printedStyle,graphLabelPoints,graphLabelsFit} from '../../domain/typography/points.mjs'
+import {graphLabelMetrics} from '../rendering/graph-metrics.mjs'
+import {branchHeadingVisible,helperCaptions,topicHelperCaptions} from '../../domain/document/hierarchy.mjs'
 
 const $=(q,n)=>n.querySelector(q),all=(q,n)=>[...n.querySelectorAll(q)]
 export function layoutMeasurementKey(project,r,session){
@@ -21,15 +23,15 @@ export function layoutMeasurementKey(project,r,session){
    }
  }
  const payload=layoutKey(r.head?
-   [groupLabel(project,o),o.sectionTitle,o.section,o.foundation]:
-   [dataKey,o.boxed,o.imageMode,o.frame])
+   [groupLabel(project,o),o.sectionTitle,o.section,o.foundation,branchHeadingVisible(project,o),topicHelperCaptions(project,o)]:
+   [dataKey,o.boxed,o.imageMode,o.frame,helperCaptions(project,o)])
  // Intern large embedded assets only once per search, rather than including
  // their entire data URL in every width/type-size cache key.
  let key=payload
  if(session){if(!session.contentKeys.has(payload))session.contentKeys.set(payload,session.contentKeys.size);key=session.contentKeys.get(payload)}
  const s=printedStyle(project,o,r.s)
  if(r.head){return layoutKey(['head',r.w,s.font,s.heading,s.header,s.ink,key])}
- return layoutKey(['content',r.w,s.font,s.body,s.heading,s.formula,s.line,s.align,s.scale,s.ink,s.names,s.paragraph,s.cell,s.graphColor,key])
+ return layoutKey(['content',r.w,s.font,s.body,s.heading,s.formula,s.line,s.align,s.scale,s.ink,s.names,s.paragraph,s.cell,s.graphColor,key,...(o.data?.type==='graph'?[graphLabelPoints(project,o)]:[])])
 }
 export function createLayoutMeasurements(immutableData=false){
  return {cache:new Map(),contentKeys:new Map(),dataKeys:new WeakMap(),markup:new Map(),immutableData,requests:0,hits:0,measured:0,batches:0,markupHits:0,rendered:0}
@@ -73,7 +75,7 @@ function layoutMeasurementMarkup(project,r,session){
 }
 function readLayoutMeasurement(c,r){
  const h=Math.ceil(c.getBoundingClientRect().height)+(r.head?0:1)
- const widthOverflow=!r.head&&(c.scrollWidth*r.s.scale>r.w+1||all('td,th',c).some(t=>t.scrollWidth>t.clientWidth+1))
+ const widthOverflow=!r.head&&(c.scrollWidth*r.s.scale>r.w+1||all('td,th',c).some(t=>t.scrollWidth>t.clientWidth+1)||!graphLabelsFit(graphLabelMetrics(c)))
  const formulaOverflow=!r.head&&all('.katex',c).some(m=>m.getBoundingClientRect().width>r.w+1)
  const invalid=!r.head&&!!($('.bad',c)||all('img',c).some(i=>i.complete&&!i.naturalWidth))
  return {h,widthOverflow,formulaOverflow,invalid,wide:widthOverflow||formulaOverflow||invalid}

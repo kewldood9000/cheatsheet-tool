@@ -1,9 +1,10 @@
 // Feature instance; explicit peer capabilities are supplied by workspace composition.
 export function createAiExplorer({aiPort,appPort,dialogsPort,modelPort,revisionsPort,workspacePort}){
 // Browsing is a presentation hierarchy, not an authorization hierarchy.
-// Native groups have one foundation and page-local related boxes, not recursive boxes.
+// Legacy groups retain their page-local grouping. Logical branches use the
+// canonical academic order independently of physical page allocation.
 const aiRoot='@document'
-const aiTypeLabel=t=>({'document':'Document','page':'Page','topic':'Content box','sub-box':'Sub-box','multiple':'Multiple selection'}[t]||t.charAt(0).toUpperCase()+t.slice(1))
+const aiTypeLabel=t=>({'document':'Document','page':'Page','topic':'Content box','sub-box':'Sub-box','branch':'Academic branch','multiple':'Multiple selection'}[t]||t.charAt(0).toUpperCase()+t.slice(1))
 const aiIconPaths={
  document:'M6 2h9l5 5v15H6z M15 2v5h5 M9 12h8 M9 16h8',
  page:'M5 3h14v18H5z M8 7h8 M8 10h8',
@@ -36,6 +37,8 @@ function aiTree(){
   return n
  }
  add(aiRoot,null,'document',modelPort.currentProject().title,'Document — '+modelPort.currentProject().title,true)
+ const logical=modelPort.logicalMode()?modelPort.logicalIndex():null
+ if(logical)for(const r of logical.records.values())if(r.kind==='group')add(r.object.id,r.parentId||aiRoot,'branch',r.object.title,r.object.title,true,r.object.label||'')
  modelPort.currentProject().pages.forEach((p,i)=>{
   add(p.id,aiRoot,'page','Page '+(i+1)+' — '+p.title,'Page '+(i+1)+' — '+p.title,true)
   const bases=new Map(p.boxes.filter(b=>b.groupId&&b.foundation).map(b=>[b.groupId,b]))
@@ -44,7 +47,7 @@ function aiTree(){
    const name=(b.label?b.label+' ':'')+b.title
    const alias=sub?g?.title||'':''
    const segment=(sub?'Sub-box ':'Content box ')+(j+1)+' — '+name+(!base&&alias?' ('+alias+')':'')
-   add(b.id,sub&&base?base.id:p.id,sub?'sub-box':'topic',name,segment,true,alias,(sub?'Sub-box ':'Content box ')+(j+1))
+   add(b.id,logical&&b.groupId?b.groupId:sub&&base?base.id:p.id,sub?'sub-box':'topic',name,segment,true,alias,(sub?'Sub-box ':'Content box ')+(j+1))
    b.elements.forEach((e,k)=>{
     const d=e.data
     const preview=String(d.text||d.latex||d.caption||d.steps?.[0]||d.problem||d.definitions?.[0]||d.curves?.[0]||aiTypeLabel(d.type))
@@ -54,8 +57,14 @@ function aiTree(){
   }
  })
  for(const n of nodes.values())if(n.parent)nodes.get(n.parent).children.push(n.id)
+ if(logical){
+  for(const r of logical.records.values())if(r.kind==='group')
+   nodes.get(r.object.id).children=logical.members(r.object.id).map(c=>c.object.id)
+  const root=nodes.get(aiRoot),groups=logical.members(null).filter(r=>r.kind==='group').map(r=>r.object.id)
+  root.children=[...groups,...root.children.filter(id=>nodes.get(id).type!=='branch')]
+ }
  function path(n){return n.path??=(n.parent?path(nodes.get(n.parent))+' > ':'')+n.segment}
- for(const n of nodes.values()){path(n);n.search=(n.path+' '+n.alias+' '+aiTypeLabel(n.type)+' '+n.id).toLowerCase()}
+ for(const n of nodes.values()){path(n);n.search=(n.path+' '+n.alias+' '+aiTypeLabel(n.type)+' '+n.id+' '+(modelPort.find(n.id)?.methodIds||[]).join(' ')).toLowerCase()}
  return nodes
 }
 function cancelAIExplorerClick(ex=aiPort.aiDialog?.explorer){
